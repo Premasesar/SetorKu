@@ -24,7 +24,7 @@ class WithdrawalService
         $amountNum = round((float) $amount, 2);
         if ($amountNum <= 0) {
             throw ValidationException::withMessages([
-                'amount' => 'Nominal penarikan harus lebih besar dari 0.',
+                'amount' => __('app.withdrawals.err_amount_positive'),
             ]);
         }
 
@@ -33,7 +33,7 @@ class WithdrawalService
 
             if ($customer === null || ! $customer->is_active) {
                 throw ValidationException::withMessages([
-                    'customer_id' => 'Nasabah tidak ditemukan atau sedang nonaktif.',
+                    'customer_id' => __('app.deposits.err_customer_inactive'),
                 ]);
             }
 
@@ -41,7 +41,7 @@ class WithdrawalService
 
             if ($amountNum > $currentBalance) {
                 throw ValidationException::withMessages([
-                    'amount' => 'Saldo nasabah tidak mencukupi untuk penarikan ini.',
+                    'amount' => __('app.withdrawals.err_insufficient_balance'),
                 ]);
             }
 
@@ -49,7 +49,7 @@ class WithdrawalService
 
             if ($newBalance < 0) {
                 throw ValidationException::withMessages([
-                    'amount' => 'Saldo nasabah tidak boleh menjadi negatif.',
+                    'amount' => __('app.withdrawals.err_negative_balance'),
                 ]);
             }
 

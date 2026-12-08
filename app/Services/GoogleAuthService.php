@@ -41,7 +41,7 @@ class GoogleAuthService
     public function handleCallback(SocialiteUserContract $googleUser, Session $session): array
     {
         if (! $this->isEmailVerified($googleUser)) {
-            throw new GoogleAuthException('Email akun Google belum terverifikasi oleh Google.');
+            throw new GoogleAuthException(__('app.auth.google_email_unverified'));
         }
 
         $googleId = trim((string) $googleUser->getId());
@@ -49,14 +49,14 @@ class GoogleAuthService
         $name = trim((string) ($googleUser->getName() ?? ''));
 
         if ($googleId === '' || $email === '') {
-            throw new GoogleAuthException('Data akun Google tidak lengkap (email atau ID Google tidak tersedia).');
+            throw new GoogleAuthException(__('app.auth.google_data_incomplete'));
         }
 
         $user = User::whereRaw('LOWER(TRIM(email)) = ?', [$email])->first();
 
         if ($user !== null) {
             if ($user->google_id !== null && $user->google_id !== '' && ! hash_equals((string) $user->google_id, $googleId)) {
-                throw new GoogleAuthException('Email ini sudah terhubung dengan akun Google yang berbeda.');
+                throw new GoogleAuthException(__('app.auth.google_email_other_google'));
             }
 
             $googleIdUsedByOther = User::where('google_id', $googleId)
@@ -64,11 +64,11 @@ class GoogleAuthService
                 ->exists();
 
             if ($googleIdUsedByOther) {
-                throw new GoogleAuthException('Akun Google ini sudah terhubung dengan akun pengguna lain.');
+                throw new GoogleAuthException(__('app.auth.google_account_other_user'));
             }
 
             if (! $user->isActiveAccount()) {
-                throw new GoogleAuthException('Akun dinonaktifkan. Hubungi admin.');
+                throw new GoogleAuthException(__('app.auth.account_deactivated'));
             }
 
             $dirty = false;
@@ -93,7 +93,7 @@ class GoogleAuthService
         }
 
         if (User::where('google_id', $googleId)->exists()) {
-            throw new GoogleAuthException('Akun Google ini sudah terhubung dengan akun pengguna lain.');
+            throw new GoogleAuthException(__('app.auth.google_account_other_user'));
         }
 
         $session->put(self::PENDING_SESSION_KEY, [
@@ -126,12 +126,12 @@ class GoogleAuthService
             || empty($pending['expires_at'])
         ) {
             $session->forget(self::PENDING_SESSION_KEY);
-            throw new GoogleAuthException('Sesi pendaftaran Google tidak ditemukan. Silakan klik Masuk dengan Google terlebih dahulu.');
+            throw new GoogleAuthException(__('app.auth.google_pending_missing'));
         }
 
         if (now()->getTimestamp() > (int) $pending['expires_at']) {
             $session->forget(self::PENDING_SESSION_KEY);
-            throw new GoogleAuthException('Sesi pendaftaran Google telah kedaluwarsa (lebih dari 15 menit). Silakan ulangi Masuk dengan Google.');
+            throw new GoogleAuthException(__('app.auth.google_pending_expired'));
         }
 
         return [
@@ -160,7 +160,7 @@ class GoogleAuthService
                     ->exists();
 
                 if ($emailAlreadyUsed) {
-                    throw new GoogleAuthException('Email ini sudah terdaftar. Silakan langsung masuk menggunakan Google.');
+                    throw new GoogleAuthException(__('app.auth.google_email_registered'));
                 }
 
                 $googleIdAlreadyUsed = User::where('google_id', $pending['google_id'])
@@ -168,7 +168,7 @@ class GoogleAuthService
                     ->exists();
 
                 if ($googleIdAlreadyUsed) {
-                    throw new GoogleAuthException('Akun Google ini sudah terdaftar. Silakan langsung masuk menggunakan Google.');
+                    throw new GoogleAuthException(__('app.auth.google_account_registered'));
                 }
 
                 return $this->customerService->createCustomerAccount(
@@ -190,7 +190,7 @@ class GoogleAuthService
             throw $e;
         } catch (UniqueConstraintViolationException) {
             $session->forget(self::PENDING_SESSION_KEY);
-            throw new GoogleAuthException('Email atau akun Google ini sudah terdaftar. Silakan masuk melalui halaman login.');
+            throw new GoogleAuthException(__('app.auth.google_already_registered'));
         }
 
         $session->forget(self::PENDING_SESSION_KEY);

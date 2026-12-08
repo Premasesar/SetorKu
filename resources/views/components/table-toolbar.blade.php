@@ -3,15 +3,18 @@
     'method' => 'GET',
     'searchName' => 'q',
     'searchValue' => null,
-    'placeholder' => 'Cari data...',
-    'submitLabel' => 'Cari',
+    'placeholder' => null,
+    'submitLabel' => null,
     'resetUrl' => null,
-    'resetLabel' => 'Reset',
+    'resetLabel' => null,
     'showReset' => true,
 ])
 
 @php
     $currentSearch = $searchValue ?? request($searchName);
+    $placeholder = $placeholder ?? __('app.common.search_placeholder');
+    $submitLabel = $submitLabel ?? __('app.common.search');
+    $resetLabel = $resetLabel ?? __('app.common.reset');
 @endphp
 
 <form method="{{ strtoupper($method) === 'GET' ? 'GET' : 'POST' }}"

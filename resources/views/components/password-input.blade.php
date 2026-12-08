@@ -57,7 +57,9 @@
         type="button"
         class="input-group-text password-toggle-btn"
         data-password-toggle="{{ $inputId }}"
-        aria-label="Tampilkan password"
+        data-label-show="{{ __('app.auth.show_password') }}"
+        data-label-hide="{{ __('app.auth.hide_password') }}"
+        aria-label="{{ __('app.auth.show_password') }}"
         aria-pressed="false"
     >
         <i class="bi bi-eye" aria-hidden="true"></i>
@@ -96,9 +98,11 @@
     window.__setorkuPasswordToggleBound = true;
 
     function syncToggleState(btn, input, isVisible) {
+        var labelShow = btn.getAttribute('data-label-show') || @json(__('app.auth.show_password'));
+        var labelHide = btn.getAttribute('data-label-hide') || @json(__('app.auth.hide_password'));
         input.type = isVisible ? 'text' : 'password';
         btn.setAttribute('aria-pressed', isVisible ? 'true' : 'false');
-        btn.setAttribute('aria-label', isVisible ? 'Sembunyikan password' : 'Tampilkan password');
+        btn.setAttribute('aria-label', isVisible ? labelHide : labelShow);
 
         var icon = btn.querySelector('i');
         if (icon) {

@@ -55,15 +55,15 @@ class AdminRouteController extends Controller
             'date' => ['required', 'date_format:Y-m-d'],
             'officer_id' => ['required', 'integer'],
         ], [
-            'date.required' => 'Tanggal jadwal wajib dipilih.',
-            'date.date_format' => 'Format tanggal tidak valid.',
-            'officer_id.required' => 'Petugas wajib dipilih.',
+            'date.required' => __('app.routes.err_date_required'),
+            'date.date_format' => __('app.routes.err_date_format'),
+            'officer_id.required' => __('app.routes.err_officer_required'),
         ]);
 
         $officer = User::activeOfficers()->whereKey((int) $validated['officer_id'])->first();
         if ($officer === null) {
             throw ValidationException::withMessages([
-                'officer_id' => 'Petugas tidak valid atau sedang nonaktif.',
+                'officer_id' => __('app.admin_pickups.err_invalid_officer'),
             ]);
         }
 
@@ -78,6 +78,6 @@ class AdminRouteController extends Controller
                 'date' => $validated['date'],
                 'officer_id' => $officer->id,
             ])
-            ->with('success', "Urutan rute penjemputan berhasil disimpan ({$result['valid_count']} titik diurutkan).");
+            ->with('success', __('app.routes.flash_saved', ['count' => $result['valid_count']]));
     }
 }

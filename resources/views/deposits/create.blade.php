@@ -1,20 +1,20 @@
 @extends('layouts.ui-staff')
 
-@section('title', 'Catat Setoran Sampah')
+@section('title', __('app.deposits.create_title'))
 
 @section('content')
 <x-page-hero
-    title="Catat Setoran Sampah"
-    subtitle="Pencatatan setoran sampah nasabah dengan kalkulasi otomatis harga snapshot dan saldo."
+    :title="__('app.deposits.create_title')"
+    :subtitle="__('app.deposits.create_subtitle')"
     icon="bi-plus-circle"
     :breadcrumbs="[
-        ['label' => 'Riwayat Setoran', 'url' => route('petugas.setoran.index')],
-        ['label' => 'Catat Setoran'],
+        ['label' => __('app.deposits.title'), 'url' => route('petugas.setoran.index')],
+        ['label' => __('app.deposits.create_crumb')],
     ]"
 >
     <x-slot:actions>
         <a href="{{ route('petugas.setoran.index') }}" class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-arrow-left"></i> Riwayat Setoran
+            <i class="bi bi-arrow-left"></i> {{ __('app.deposits.title') }}
         </a>
     </x-slot:actions>
 </x-page-hero>
@@ -27,13 +27,13 @@
 ])
 
 <div class="card shadow-sm">
-    <div class="card-header bg-white fw-semibold">
-        <i class="bi bi-clipboard-plus"></i> Formulir Transaksi Setoran
+    <div class="card-header fw-semibold">
+        <i class="bi bi-clipboard-plus"></i> {{ __('app.deposits.form_title') }}
     </div>
     <div class="card-body">
         @if($errors->any())
             <div class="alert alert-danger">
-                <i class="bi bi-exclamation-triangle-fill"></i> Setoran gagal disimpan. Periksa kembali isian berikut.
+                <i class="bi bi-exclamation-triangle-fill"></i> {{ __('app.deposits.save_error') }}
             </div>
         @endif
 
@@ -41,9 +41,9 @@
             @csrf
 
             <div class="mb-3">
-                <label for="customer_id" class="form-label">Nasabah Aktif <span class="text-danger">*</span></label>
+                <label for="customer_id" class="form-label">{{ __('app.deposits.active_customer') }} <span class="text-danger">*</span></label>
                 <select id="customer_id" name="customer_id" class="form-select @error('customer_id') is-invalid @enderror" required>
-                    <option value="">-- Pilih Nasabah --</option>
+                    <option value="">{{ __('app.deposits.select_customer') }}</option>
                     @foreach($customers as $customer)
                         <option value="{{ $customer->id }}"
                             @selected((int) old('customer_id', $selectedCustomerId) === $customer->id)>
@@ -53,14 +53,14 @@
                 </select>
                 @error('customer_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 @if($customers->isEmpty())
-                    <div class="form-text text-danger">Tidak ada nasabah aktif yang cocok.</div>
+                    <div class="form-text text-danger">{{ __('app.deposits.no_matching_customer') }}</div>
                 @endif
             </div>
 
             <div class="mb-3">
-                <label for="waste_type_id" class="form-label">Jenis Sampah Aktif <span class="text-danger">*</span></label>
+                <label for="waste_type_id" class="form-label">{{ __('app.deposits.active_waste_type') }} <span class="text-danger">*</span></label>
                 <select id="waste_type_id" name="waste_type_id" class="form-select @error('waste_type_id') is-invalid @enderror" required>
-                    <option value="" data-price="0" data-unit="kg">-- Pilih Jenis Sampah --</option>
+                    <option value="" data-price="0" data-unit="kg">{{ __('app.deposits.select_waste_type') }}</option>
                     @foreach($wasteTypes as $wt)
                         <option value="{{ $wt->id }}"
                                 data-price="{{ $wt->price_per_unit }}"
@@ -75,25 +75,25 @@
 
             <div class="row g-3 mb-3">
                 <div class="col-md-6">
-                    <label for="weight" class="form-label">Berat Setoran <span class="text-danger">*</span></label>
+                    <label for="weight" class="form-label">{{ __('app.deposits.field_weight') }} <span class="text-danger">*</span></label>
                     <div class="input-group">
                         <input type="number" step="0.001" min="0.001" id="weight" name="weight"
                                class="form-control @error('weight') is-invalid @enderror"
-                               value="{{ old('weight') }}" placeholder="Contoh: 2.500" required>
+                               value="{{ old('weight') }}" placeholder="{{ __('app.deposits.weight_placeholder') }}" required>
                         <span class="input-group-text" id="unit-label">kg</span>
                         @error('weight') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">Perkiraan Nilai Setoran</label>
-                    <div class="form-control bg-light fw-bold text-success" id="estimated-total">Rp 0</div>
-                    <div class="form-text">Nilai resmi dihitung ulang oleh server dari harga master saat disimpan.</div>
+                    <label class="form-label">{{ __('app.deposits.estimated_value') }}</label>
+                    <div class="form-control bg-body-tertiary fw-bold text-success" id="estimated-total">Rp 0</div>
+                    <div class="form-text">{{ __('app.deposits.server_calc_note') }}</div>
                 </div>
             </div>
 
             <div class="mt-4 d-flex flex-wrap gap-2">
-                <button type="submit" class="btn btn-success"><i class="bi bi-save"></i> Simpan Setoran</button>
-                <a href="{{ route('petugas.setoran.index') }}" class="btn btn-outline-secondary">Batal</a>
+                <button type="submit" class="btn btn-success"><i class="bi bi-save"></i> {{ __('app.deposits.submit_btn') }}</button>
+                <a href="{{ route('petugas.setoran.index') }}" class="btn btn-outline-secondary">{{ __('app.common.cancel') }}</a>
             </div>
         </form>
     </div>

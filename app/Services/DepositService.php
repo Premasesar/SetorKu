@@ -30,7 +30,7 @@ class DepositService
         $weightNum = round((float) $weight, 3);
         if ($weightNum <= 0) {
             throw ValidationException::withMessages([
-                'weight' => 'Berat setoran harus lebih besar dari 0.',
+                'weight' => __('app.deposits.err_weight_positive'),
             ]);
         }
 
@@ -39,7 +39,7 @@ class DepositService
 
             if ($customer === null || ! $customer->is_active) {
                 throw ValidationException::withMessages([
-                    'customer_id' => 'Nasabah tidak ditemukan atau sedang nonaktif.',
+                    'customer_id' => __('app.deposits.err_customer_inactive'),
                 ]);
             }
 
@@ -47,7 +47,7 @@ class DepositService
 
             if ($wasteType === null || ! $wasteType->is_active) {
                 throw ValidationException::withMessages([
-                    'waste_type_id' => 'Jenis sampah tidak ditemukan atau sedang nonaktif.',
+                    'waste_type_id' => __('app.deposits.err_waste_inactive'),
                 ]);
             }
 

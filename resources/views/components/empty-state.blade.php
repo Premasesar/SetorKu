@@ -1,11 +1,12 @@
 @props([
     'icon' => 'bi-inbox',
     'title' => null,
-    'message' => 'Belum ada data.',
+    'message' => null,
     'compact' => false,
 ])
 
 @php
+    $resolvedMessage = $message ?? __('app.common.no_data');
     $iconClass = null;
     if ($icon !== null && $icon !== '') {
         $iconClass = str_starts_with($icon, 'bi ') || str_contains($icon, ' bi-')
@@ -25,7 +26,7 @@
         <div class="sk-empty__title">{{ $title }}</div>
     @endif
 
-    <p class="sk-empty__text">{{ $message }}</p>
+    <p class="sk-empty__text">{{ $resolvedMessage }}</p>
 
     @if(!$slot->isEmpty())
         <div class="mt-3">

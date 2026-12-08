@@ -36,24 +36,16 @@ class UpdateCustomerProfileRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name' => 'nama',
-            'address' => 'alamat',
-            'phone' => 'nomor HP',
-            'latitude' => 'latitude',
-            'longitude' => 'longitude',
+            'name' => __('validation.attributes.name'),
+            'address' => __('validation.attributes.address'),
+            'phone' => __('validation.attributes.phone'),
+            'latitude' => __('validation.attributes.latitude'),
+            'longitude' => __('validation.attributes.longitude'),
         ];
     }
 
     public function messages(): array
     {
-        return [
-            'required' => 'Kolom :attribute wajib diisi.',
-            'string' => 'Kolom :attribute harus berupa teks.',
-            'max' => 'Kolom :attribute maksimal :max karakter.',
-            'numeric' => 'Kolom :attribute harus berupa angka.',
-            'between' => 'Kolom :attribute harus bernilai antara :min sampai :max.',
-            'required_with' => 'Kolom :attribute wajib diisi jika :values diisi.',
-            'regex' => 'Format :attribute tidak valid.',
-        ];
+        return [];
     }
 }

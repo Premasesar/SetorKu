@@ -41,21 +41,14 @@ abstract class WasteTypeRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name' => 'nama jenis sampah',
-            'unit' => 'satuan',
-            'price_per_unit' => 'harga per satuan',
+            'name' => __('validation.attributes.waste_type_name'),
+            'unit' => __('validation.attributes.unit'),
+            'price_per_unit' => __('validation.attributes.price_per_unit'),
         ];
     }
 
     public function messages(): array
     {
-        return [
-            'required' => 'Kolom :attribute wajib diisi.',
-            'string' => 'Kolom :attribute harus berupa teks.',
-            'max' => 'Kolom :attribute maksimal :max.',
-            'unique' => ':attribute sudah terdaftar.',
-            'numeric' => 'Kolom :attribute harus berupa angka.',
-            'gt' => 'Kolom :attribute harus lebih besar dari 0.',
-        ];
+        return [];
     }
 }

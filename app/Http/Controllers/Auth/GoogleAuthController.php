@@ -35,7 +35,7 @@ class GoogleAuthController extends Controller
             Log::warning('Konfigurasi Google OAuth belum lengkap pada server.');
 
             return redirect()->route('login')->withErrors([
-                'email' => 'Fitur Masuk dengan Google belum dikonfigurasi pada server. Silakan masuk menggunakan email dan password.',
+                'email' => __('app.auth.google_not_configured_login'),
             ]);
         }
 
@@ -47,7 +47,7 @@ class GoogleAuthController extends Controller
             ]);
 
             return redirect()->route('login')->withErrors([
-                'email' => 'Tidak dapat menghubungkan ke Google saat ini. Silakan coba lagi.',
+                'email' => __('app.auth.google_connect_failed'),
             ]);
         }
     }
@@ -62,7 +62,7 @@ class GoogleAuthController extends Controller
 
             if ($oauthError === 'access_denied') {
                 return redirect()->route('login')->withErrors([
-                    'email' => 'Proses masuk dengan Google dibatalkan.',
+                    'email' => __('app.auth.google_cancelled'),
                 ]);
             }
 
@@ -71,7 +71,7 @@ class GoogleAuthController extends Controller
             ]);
 
             return redirect()->route('login')->withErrors([
-                'email' => 'Autentikasi Google tidak dapat dilanjutkan. Silakan coba lagi.',
+                'email' => __('app.auth.google_auth_failed'),
             ]);
         }
 
@@ -79,7 +79,7 @@ class GoogleAuthController extends Controller
             Log::warning('Callback Google OAuth dipanggil saat konfigurasi server belum lengkap.');
 
             return redirect()->route('login')->withErrors([
-                'email' => 'Fitur Masuk dengan Google belum dikonfigurasi pada server.',
+                'email' => __('app.auth.google_not_configured'),
             ]);
         }
 
@@ -89,7 +89,7 @@ class GoogleAuthController extends Controller
             Log::warning('State OAuth Google tidak valid atau telah kedaluwarsa.');
 
             return redirect()->route('login')->withErrors([
-                'email' => 'Sesi autentikasi Google tidak valid atau telah kedaluwarsa. Silakan coba lagi.',
+                'email' => __('app.auth.google_invalid_state'),
             ]);
         } catch (Throwable $e) {
             Log::error('Gagal memverifikasi respons pengguna dari Google OAuth.', [
@@ -97,7 +97,7 @@ class GoogleAuthController extends Controller
             ]);
 
             return redirect()->route('login')->withErrors([
-                'email' => 'Gagal terhubung ke layanan Google. Silakan coba lagi atau gunakan login email dan password.',
+                'email' => __('app.auth.google_verify_failed'),
             ]);
         }
 
@@ -154,7 +154,7 @@ class GoogleAuthController extends Controller
 
         return redirect()
             ->route('nasabah.dashboard')
-            ->with('success', 'Pendaftaran berhasil! Selamat datang di Portal Nasabah SetorKu.');
+            ->with('success', __('app.auth.google_register_success'));
     }
 
     private function isGoogleConfigured(): bool

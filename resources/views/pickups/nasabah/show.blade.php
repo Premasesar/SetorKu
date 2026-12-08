@@ -1,6 +1,6 @@
 @extends('layouts.ui-nasabah')
 
-@section('title', 'Detail Penjemputan ' . $pickupRequest->code)
+@section('title', __('app.pickups.show_title', ['code' => $pickupRequest->code]))
 
 @push('styles')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -12,11 +12,11 @@
 
 @section('hero')
 <x-page-hero
-    :title="'Penjemputan ' . $pickupRequest->code"
+    :title="__('app.pickups.show_hero_title', ['code' => $pickupRequest->code])"
     icon="bi-truck"
     :breadcrumbs="[
-        ['label' => 'Portal Nasabah', 'url' => route('nasabah.dashboard')],
-        ['label' => 'Penjemputan Saya', 'url' => route('nasabah.penjemputan.index')],
+        ['label' => __('app.portal_nasabah'), 'url' => route('nasabah.dashboard')],
+        ['label' => __('app.pickups.nasabah_breadcrumb'), 'url' => route('nasabah.penjemputan.index')],
         $pickupRequest->code,
     ]"
 >
@@ -24,11 +24,11 @@
         <x-status-pill :status="$pickupRequest->status" :label="$pickupRequest->statusLabel()" />
     </x-slot:meta>
 
-    Rincian status pengajuan, jadwal petugas, lokasi penjemputan, dan hasil setoran.
+    {{ __('app.pickups.show_subtitle') }}
 
     <x-slot:actions>
         <a href="{{ route('nasabah.penjemputan.index') }}" class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-arrow-left me-1"></i>Kembali ke daftar penjemputan
+            <i class="bi bi-arrow-left me-1"></i>{{ __('app.pickups.back_to_list') }}
         </a>
     </x-slot:actions>
 </x-page-hero>
@@ -38,45 +38,45 @@
 @if($pickupRequest->status === \App\Models\PickupRequest::STATUS_DITOLAK && $pickupRequest->rejection_reason)
     <div class="alert alert-danger" role="alert">
         <i class="bi bi-exclamation-octagon-fill me-1"></i>
-        <strong>Alasan Penolakan:</strong> {{ $pickupRequest->rejection_reason }}
+        <strong>{{ __('app.pickups.rejection_reason') }}</strong> {{ $pickupRequest->rejection_reason }}
     </div>
 @endif
 
 <div class="row g-3">
     <div class="col-lg-6">
         <div class="card shadow-sm h-100">
-            <div class="card-header bg-white py-3">
+            <div class="card-header py-3">
                 <h2 class="h6 fw-bold mb-0">
-                    <i class="bi bi-info-circle me-2 text-success"></i>Informasi Penjemputan
+                    <i class="bi bi-info-circle me-2 text-success"></i>{{ __('app.pickups.info_title') }}
                 </h2>
             </div>
             <div class="card-body">
                 <dl class="row mb-0 g-2">
-                    <dt class="col-sm-5 text-muted">Kode Pengajuan</dt>
+                    <dt class="col-sm-5 text-muted">{{ __('app.pickups.code_label') }}</dt>
                     <dd class="col-sm-7 mb-1"><code>{{ $pickupRequest->code }}</code></dd>
 
-                    <dt class="col-sm-5 text-muted">Status</dt>
+                    <dt class="col-sm-5 text-muted">{{ __('app.common.status') }}</dt>
                     <dd class="col-sm-7 mb-1"><x-status-pill :status="$pickupRequest->status" :label="$pickupRequest->statusLabel()" /></dd>
 
-                    <dt class="col-sm-5 text-muted">Tanggal Diajukan</dt>
-                    <dd class="col-sm-7 mb-1">{{ $pickupRequest->requested_date?->format('d-m-Y') }}</dd>
+                    <dt class="col-sm-5 text-muted">{{ __('app.pickups.requested_date_label') }}</dt>
+                    <dd class="col-sm-7 mb-1">{{ format_tanggal($pickupRequest->requested_date) }}</dd>
 
-                    <dt class="col-sm-5 text-muted">Jadwal Penjemputan</dt>
-                    <dd class="col-sm-7 mb-1">{{ $pickupRequest->scheduled_date?->format('d-m-Y') ?? '-' }}</dd>
+                    <dt class="col-sm-5 text-muted">{{ __('app.pickups.scheduled_date_label') }}</dt>
+                    <dd class="col-sm-7 mb-1">{{ format_tanggal($pickupRequest->scheduled_date) }}</dd>
 
-                    <dt class="col-sm-5 text-muted">Petugas Penjemput</dt>
+                    <dt class="col-sm-5 text-muted">{{ __('app.pickups.officer_label') }}</dt>
                     <dd class="col-sm-7 mb-1">{{ $pickupRequest->officer?->name ?? '-' }}</dd>
 
-                    <dt class="col-sm-5 text-muted">Waktu Selesai</dt>
-                    <dd class="col-sm-7 mb-1">{{ $pickupRequest->completed_at?->format('d-m-Y H:i') ?? '-' }}</dd>
+                    <dt class="col-sm-5 text-muted">{{ __('app.pickups.completed_at_label') }}</dt>
+                    <dd class="col-sm-7 mb-1">{{ format_waktu($pickupRequest->completed_at) }}</dd>
 
-                    <dt class="col-sm-5 text-muted">Alamat</dt>
+                    <dt class="col-sm-5 text-muted">{{ __('app.pickups.col_address') }}</dt>
                     <dd class="col-sm-7 mb-1">{!! nl2br(e($pickupRequest->address)) !!}</dd>
 
-                    <dt class="col-sm-5 text-muted">Koordinat</dt>
+                    <dt class="col-sm-5 text-muted">{{ __('app.customers.coordinates') }}</dt>
                     <dd class="col-sm-7 mb-1"><code>{{ $pickupRequest->latitude }}, {{ $pickupRequest->longitude }}</code></dd>
 
-                    <dt class="col-sm-5 text-muted">Catatan Sampah</dt>
+                    <dt class="col-sm-5 text-muted">{{ __('app.pickups.notes_label') }}</dt>
                     <dd class="col-sm-7 mb-0">{{ $pickupRequest->notes ?: '-' }}</dd>
                 </dl>
             </div>
@@ -85,9 +85,9 @@
 
     <div class="col-lg-6">
         <div class="card shadow-sm h-100">
-            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
                 <h2 class="h6 fw-bold mb-0">
-                    <i class="bi bi-geo-alt me-2 text-success"></i>Lokasi Penjemputan
+                    <i class="bi bi-geo-alt me-2 text-success"></i>{{ __('app.pickups.location_title') }}
                 </h2>
                 <small class="text-muted"><code>{{ $pickupRequest->latitude }}, {{ $pickupRequest->longitude }}</code></small>
             </div>
@@ -100,9 +100,9 @@
 
 @if($pickupRequest->deposits->isNotEmpty())
     <div class="card shadow-sm mt-3">
-        <div class="card-header bg-white py-3">
+        <div class="card-header py-3">
             <h2 class="h6 fw-bold mb-0">
-                <i class="bi bi-receipt me-2 text-success"></i>Daftar Bukti Setoran Hasil Penjemputan
+                <i class="bi bi-receipt me-2 text-success"></i>{{ __('app.pickups.deposits_heading') }}
             </h2>
         </div>
         <div class="card-body">
@@ -110,12 +110,12 @@
                 <table class="table table-hover align-middle sk-table mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th>Kode Setoran</th>
-                            <th>Jenis Sampah</th>
-                            <th class="text-end">Berat</th>
-                            <th class="text-end">Harga Snapshot</th>
-                            <th class="text-end">Total Nilai</th>
-                            <th class="text-end">Bukti</th>
+                            <th>{{ __('app.pickups.col_deposit_code') }}</th>
+                            <th>{{ __('app.pickups.col_waste_type') }}</th>
+                            <th class="text-end">{{ __('app.pickups.col_weight') }}</th>
+                            <th class="text-end">{{ __('app.pickups.col_snapshot_price') }}</th>
+                            <th class="text-end">{{ __('app.pickups.col_total_value') }}</th>
+                            <th class="text-end">{{ __('app.common.receipt') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -123,12 +123,12 @@
                             <tr>
                                 <td><code>{{ $deposit->code }}</code></td>
                                 <td>{{ $deposit->wasteType?->name }}</td>
-                                <td class="text-end">{{ number_format($deposit->weight, 3, ',', '.') }} {{ $deposit->wasteType?->unit }}</td>
-                                <td class="text-end">Rp {{ number_format($deposit->price_per_unit, 2, ',', '.') }}</td>
-                                <td class="text-end fw-semibold text-success">Rp {{ number_format($deposit->total_value, 2, ',', '.') }}</td>
+                                <td class="text-end">{{ format_angka($deposit->weight, 3) }} {{ $deposit->wasteType?->unit }}</td>
+                                <td class="text-end">{{ format_rupiah($deposit->price_per_unit) }}</td>
+                                <td class="text-end fw-semibold text-success">{{ format_rupiah($deposit->total_value) }}</td>
                                 <td class="text-end">
                                     <a href="{{ route('nasabah.riwayat.deposit', $deposit) }}" class="btn btn-sm btn-outline-primary">
-                                        <i class="bi bi-receipt me-1"></i>Bukti
+                                        <i class="bi bi-receipt me-1"></i>{{ __('app.common.receipt') }}
                                     </a>
                                 </td>
                             </tr>
@@ -142,23 +142,23 @@
                     <div class="sk-mobile-card">
                         <div class="sk-mobile-card__head">
                             <code>{{ $deposit->code }}</code>
-                            <span class="fw-semibold text-success">Rp {{ number_format($deposit->total_value, 2, ',', '.') }}</span>
+                            <span class="fw-semibold text-success">{{ format_rupiah($deposit->total_value) }}</span>
                         </div>
                         <div class="sk-mobile-card__row">
-                            <span class="sk-mobile-card__label">Jenis Sampah</span>
+                            <span class="sk-mobile-card__label">{{ __('app.pickups.col_waste_type') }}</span>
                             <span class="sk-mobile-card__value">{{ $deposit->wasteType?->name }}</span>
                         </div>
                         <div class="sk-mobile-card__row">
-                            <span class="sk-mobile-card__label">Berat</span>
-                            <span class="sk-mobile-card__value">{{ number_format($deposit->weight, 3, ',', '.') }} {{ $deposit->wasteType?->unit }}</span>
+                            <span class="sk-mobile-card__label">{{ __('app.pickups.col_weight') }}</span>
+                            <span class="sk-mobile-card__value">{{ format_angka($deposit->weight, 3) }} {{ $deposit->wasteType?->unit }}</span>
                         </div>
                         <div class="sk-mobile-card__row">
-                            <span class="sk-mobile-card__label">Harga Snapshot</span>
-                            <span class="sk-mobile-card__value">Rp {{ number_format($deposit->price_per_unit, 2, ',', '.') }}</span>
+                            <span class="sk-mobile-card__label">{{ __('app.pickups.col_snapshot_price') }}</span>
+                            <span class="sk-mobile-card__value">{{ format_rupiah($deposit->price_per_unit) }}</span>
                         </div>
                         <div class="sk-mobile-card__actions">
                             <a href="{{ route('nasabah.riwayat.deposit', $deposit) }}" class="btn btn-sm btn-outline-primary w-100">
-                                <i class="bi bi-receipt me-1"></i>Bukti
+                                <i class="bi bi-receipt me-1"></i>{{ __('app.common.receipt') }}
                             </a>
                         </div>
                     </div>
@@ -170,7 +170,7 @@
 
 <div class="mt-3">
     <a href="{{ route('nasabah.penjemputan.index') }}" class="btn btn-outline-secondary btn-sm">
-        <i class="bi bi-arrow-left me-1"></i>Kembali ke daftar penjemputan
+        <i class="bi bi-arrow-left me-1"></i>{{ __('app.pickups.back_to_list') }}
     </a>
 </div>
 @endsection

@@ -1,20 +1,20 @@
 @extends('layouts.ui-staff')
 
-@section('title', 'Data Nasabah')
+@section('title', __('app.customers.title'))
 
 @section('content')
 @php($routePrefix = auth()->user()->isAdmin() ? 'admin.nasabah' : 'petugas.nasabah')
-@php($portalLabel = auth()->user()->isAdmin() ? 'Portal Admin' : 'Portal Petugas')
+@php($portalLabel = auth()->user()->isAdmin() ? __('app.portal_admin') : __('app.portal_petugas'))
 
 <x-page-hero
-    title="Data Nasabah"
-    subtitle="Kelola direktori nasabah, pantau saldo tabungan sampah, dan periksa status akun."
+    :title="__('app.customers.title')"
+    :subtitle="__('app.customers.subtitle')"
     icon="bi-people"
-    :breadcrumbs="[$portalLabel, 'Data Nasabah']"
+    :breadcrumbs="[$portalLabel, __('app.customers.title')]"
 >
     <x-slot:actions>
         <a href="{{ route($routePrefix . '.create') }}" class="btn btn-success">
-            <i class="bi bi-person-plus"></i> Tambah Nasabah
+            <i class="bi bi-person-plus"></i> {{ __('app.customers.add') }}
         </a>
     </x-slot:actions>
 </x-page-hero>
@@ -25,10 +25,10 @@
             :action="route($routePrefix . '.index')"
             search-name="q"
             :search-value="$search"
-            placeholder="Cari nama atau alamat..."
-            submit-label="Cari"
+            :placeholder="__('app.customers.search_placeholder')"
+            :submit-label="__('app.common.search')"
             :reset-url="$search !== '' ? route($routePrefix . '.index') : null"
-            reset-label="Reset"
+            :reset-label="__('app.common.reset')"
             class="mb-3"
         />
 
@@ -38,9 +38,9 @@
                     <i class="bi bi-inbox"></i>
                 </div>
                 @if($search !== '')
-                    <p class="sk-empty__text">Tidak ada nasabah yang cocok dengan pencarian "<strong>{{ $search }}</strong>".</p>
+                    <p class="sk-empty__text">{!! __('app.customers.empty_search', ['query' => '<strong>' . e($search) . '</strong>']) !!}</p>
                 @else
-                    <p class="sk-empty__text">Belum ada data nasabah.</p>
+                    <p class="sk-empty__text">{{ __('app.customers.empty') }}</p>
                 @endif
             </div>
         @else
@@ -48,14 +48,14 @@
                 <table class="table table-hover align-middle sk-table">
                     <thead class="table-light">
                         <tr>
-                            <th>No</th>
-                            <th>Kode</th>
-                            <th>Nama</th>
-                            <th>Email</th>
-                            <th>Alamat</th>
-                            <th class="text-end">Saldo</th>
-                            <th>Status</th>
-                            <th class="text-end">Aksi</th>
+                            <th>{{ __('app.customers.col_no') }}</th>
+                            <th>{{ __('app.customers.col_code') }}</th>
+                            <th>{{ __('app.customers.col_name') }}</th>
+                            <th>{{ __('app.customers.col_email') }}</th>
+                            <th>{{ __('app.customers.col_address') }}</th>
+                            <th class="text-end">{{ __('app.customers.col_balance') }}</th>
+                            <th>{{ __('app.common.status') }}</th>
+                            <th class="text-end">{{ __('app.common.actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -66,17 +66,17 @@
                                 <td class="fw-semibold">{{ $customer->name }}</td>
                                 <td>{{ $customer->user?->email ?? '-' }}</td>
                                 <td>{{ \Illuminate\Support\Str::limit($customer->address, 40) }}</td>
-                                <td class="text-end fw-semibold">Rp {{ number_format($customer->balance, 0, ',', '.') }}</td>
+                                <td class="text-end fw-semibold">{{ format_rupiah($customer->balance, 0) }}</td>
                                 <td>
                                     <x-status-pill :status="$customer->is_active ? 'aktif' : 'nonaktif'" />
                                 </td>
                                 <td class="text-end text-nowrap">
-                                    <a href="{{ route($routePrefix . '.show', $customer) }}" class="btn btn-sm btn-outline-primary" title="Detail" aria-label="Detail">
-                                        <i class="bi bi-eye"></i> Detail
+                                    <a href="{{ route($routePrefix . '.show', $customer) }}" class="btn btn-sm btn-outline-primary" title="{{ __('app.common.detail') }}" aria-label="{{ __('app.common.detail') }}">
+                                        <i class="bi bi-eye"></i> {{ __('app.common.detail') }}
                                     </a>
                                     @if(auth()->user()->isAdmin())
-                                        <a href="{{ route('admin.nasabah.edit', $customer) }}" class="btn btn-sm btn-outline-secondary" title="Ubah" aria-label="Ubah">
-                                            <i class="bi bi-pencil"></i> Ubah
+                                        <a href="{{ route('admin.nasabah.edit', $customer) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('app.common.edit') }}" aria-label="{{ __('app.common.edit') }}">
+                                            <i class="bi bi-pencil"></i> {{ __('app.common.edit') }}
                                         </a>
                                     @endif
                                 </td>
@@ -97,28 +97,28 @@
                             <x-status-pill :status="$customer->is_active ? 'aktif' : 'nonaktif'" />
                         </div>
                         <div class="sk-mobile-card__row">
-                            <span class="sk-mobile-card__label">Nama</span>
+                            <span class="sk-mobile-card__label">{{ __('app.customers.col_name') }}</span>
                             <span class="sk-mobile-card__value fw-semibold">{{ $customer->name }}</span>
                         </div>
                         <div class="sk-mobile-card__row">
-                            <span class="sk-mobile-card__label">Email</span>
+                            <span class="sk-mobile-card__label">{{ __('app.customers.col_email') }}</span>
                             <span class="sk-mobile-card__value">{{ $customer->user?->email ?? '-' }}</span>
                         </div>
                         <div class="sk-mobile-card__row">
-                            <span class="sk-mobile-card__label">Alamat</span>
+                            <span class="sk-mobile-card__label">{{ __('app.customers.col_address') }}</span>
                             <span class="sk-mobile-card__value">{{ \Illuminate\Support\Str::limit($customer->address, 40) }}</span>
                         </div>
                         <div class="sk-mobile-card__row">
-                            <span class="sk-mobile-card__label">Saldo</span>
-                            <span class="sk-mobile-card__value fw-semibold text-success">Rp {{ number_format($customer->balance, 0, ',', '.') }}</span>
+                            <span class="sk-mobile-card__label">{{ __('app.customers.col_balance') }}</span>
+                            <span class="sk-mobile-card__value fw-semibold text-success">{{ format_rupiah($customer->balance, 0) }}</span>
                         </div>
                         <div class="sk-mobile-card__actions">
-                            <a href="{{ route($routePrefix . '.show', $customer) }}" class="btn btn-sm btn-outline-primary flex-grow-1" title="Detail">
-                                <i class="bi bi-eye"></i> Detail
+                            <a href="{{ route($routePrefix . '.show', $customer) }}" class="btn btn-sm btn-outline-primary flex-grow-1" title="{{ __('app.common.detail') }}">
+                                <i class="bi bi-eye"></i> {{ __('app.common.detail') }}
                             </a>
                             @if(auth()->user()->isAdmin())
-                                <a href="{{ route('admin.nasabah.edit', $customer) }}" class="btn btn-sm btn-outline-secondary flex-grow-1" title="Ubah">
-                                    <i class="bi bi-pencil"></i> Ubah
+                                <a href="{{ route('admin.nasabah.edit', $customer) }}" class="btn btn-sm btn-outline-secondary flex-grow-1" title="{{ __('app.common.edit') }}">
+                                    <i class="bi bi-pencil"></i> {{ __('app.common.edit') }}
                                 </a>
                             @endif
                         </div>
@@ -128,7 +128,7 @@
 
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <small class="text-muted">
-                    Menampilkan {{ $customers->firstItem() }}–{{ $customers->lastItem() }} dari {{ $customers->total() }} nasabah
+                    {{ __('app.pagination.showing') }} {{ $customers->firstItem() }}–{{ $customers->lastItem() }} {{ __('app.pagination.of') }} {{ $customers->total() }} {{ __('app.pagination.items.customers') }}
                 </small>
                 {{ $customers->links() }}
             </div>

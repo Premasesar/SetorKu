@@ -219,22 +219,22 @@ class RouteOptimizer
     public function validateCoordinate(mixed $lat, mixed $lng): ?string
     {
         if ($lat === null || $lng === null || trim((string) $lat) === '' || trim((string) $lng) === '') {
-            return 'Koordinat kosong.';
+            return $this->translateReason('app.routes.coord_empty', 'Koordinat kosong.');
         }
 
         if (! is_numeric($lat) || ! is_numeric($lng)) {
-            return 'Koordinat bukan angka yang valid.';
+            return $this->translateReason('app.routes.coord_not_numeric', 'Koordinat bukan angka yang valid.');
         }
 
         $fLat = (float) $lat;
         $fLng = (float) $lng;
 
         if (! is_finite($fLat) || ! is_finite($fLng)) {
-            return 'Koordinat bukan angka berhingga.';
+            return $this->translateReason('app.routes.coord_not_finite', 'Koordinat bukan angka berhingga.');
         }
 
         if (abs($fLat) < self::EPSILON && abs($fLng) < self::EPSILON) {
-            return 'Koordinat tepat 0,0 (tidak valid).';
+            return $this->translateReason('app.routes.coord_zero', 'Koordinat tepat 0,0 (tidak valid).');
         }
 
         if (
@@ -243,10 +243,25 @@ class RouteOptimizer
             || $fLng < self::MIN_LNG_INDONESIA
             || $fLng > self::MAX_LNG_INDONESIA
         ) {
-            return 'Koordinat di luar rentang wilayah Indonesia (lat -11..6, lng 95..141).';
+            return $this->translateReason(
+                'app.routes.coord_outside_indonesia',
+                'Koordinat di luar rentang wilayah Indonesia (lat -11..6, lng 95..141).'
+            );
         }
 
         return null;
+    }
+
+    private function translateReason(string $key, string $fallback): string
+    {
+        if (class_exists(\Illuminate\Container\Container::class)) {
+            $container = \Illuminate\Container\Container::getInstance();
+            if ($container !== null && $container->bound('translator')) {
+                return (string) $container->make('translator')->get($key);
+            }
+        }
+
+        return $fallback;
     }
 
     /**

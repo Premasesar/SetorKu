@@ -125,7 +125,7 @@ class CustomerPortalController extends Controller
 
         return redirect()
             ->route('nasabah.profil.edit')
-            ->with('success', 'Profil berhasil diperbarui.');
+            ->with('success', __('app.portal.flash_profile_updated'));
     }
 
     public function card(Request $request, ?Customer $customer = null)
@@ -133,12 +133,12 @@ class CustomerPortalController extends Controller
         $ownCustomer = $this->requireOwnCustomer($request);
 
         if ($customer !== null && (int) $customer->id !== (int) $ownCustomer->id) {
-            abort(403, 'Anda tidak diizinkan membuka kartu nasabah lain.');
+            abort(403, __('app.portal.err_card_forbidden'));
         }
 
         return view('customers.card', [
             'customer' => $ownCustomer,
-            'pageTitle' => 'Kartu Saya',
+            'pageTitle' => __('app.nav.my_card'),
             'backUrl' => route('nasabah.dashboard'),
         ]);
     }
@@ -148,7 +148,7 @@ class CustomerPortalController extends Controller
         abort_unless($request->user()?->isNasabah(), 403);
 
         $customer = $request->user()->customer;
-        abort_if($customer === null, 404, 'Profil nasabah belum tersedia.');
+        abort_if($customer === null, 404, __('app.portal.err_profile_unavailable'));
 
         return $customer;
     }

@@ -43,7 +43,7 @@ class WasteTypeController extends Controller
 
         return redirect()
             ->route('admin.jenis-sampah.index')
-            ->with('success', 'Jenis sampah berhasil ditambahkan.');
+            ->with('success', __('app.waste_types.flash_created'));
     }
 
     public function show(Request $request, WasteType $wasteType)
@@ -66,7 +66,7 @@ class WasteTypeController extends Controller
 
         return redirect()
             ->route('admin.jenis-sampah.index')
-            ->with('success', 'Jenis sampah berhasil diperbarui.');
+            ->with('success', __('app.waste_types.flash_updated'));
     }
 
     public function deactivate(Request $request, WasteType $wasteType)
@@ -80,7 +80,7 @@ class WasteTypeController extends Controller
 
         return redirect()
             ->route('admin.jenis-sampah.index')
-            ->with('success', 'Jenis sampah berhasil dinonaktifkan.');
+            ->with('success', __('app.waste_types.flash_deactivated'));
     }
 
     public function activate(Request $request, WasteType $wasteType)
@@ -94,6 +94,6 @@ class WasteTypeController extends Controller
 
         return redirect()
             ->route('admin.jenis-sampah.index')
-            ->with('success', 'Jenis sampah berhasil diaktifkan kembali.');
+            ->with('success', __('app.waste_types.flash_activated'));
     }
 }

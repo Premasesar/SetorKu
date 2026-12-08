@@ -28,21 +28,14 @@ class StoreDepositRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'customer_id' => 'nasabah',
-            'waste_type_id' => 'jenis sampah',
-            'weight' => 'berat sampah',
+            'customer_id' => __('validation.attributes.customer_id'),
+            'waste_type_id' => __('validation.attributes.waste_type_id'),
+            'weight' => __('validation.attributes.weight'),
         ];
     }
 
     public function messages(): array
     {
-        return [
-            'required' => 'Kolom :attribute wajib diisi.',
-            'integer' => 'Pilihan :attribute tidak valid.',
-            'exists' => ':attribute yang dipilih tidak ditemukan.',
-            'numeric' => 'Kolom :attribute harus berupa angka.',
-            'gt' => 'Kolom :attribute harus lebih besar dari 0.',
-            'max' => 'Kolom :attribute melebihi batas maksimum.',
-        ];
+        return [];
     }
 }

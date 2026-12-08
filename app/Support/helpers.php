@@ -5,7 +5,7 @@ use Illuminate\Support\Carbon;
 
 if (! function_exists('format_rupiah')) {
     /**
-     * Format nominal uang ke format Rupiah Indonesia (contoh: Rp 9.750,00).
+     * Format nominal uang ke format Rupiah konsisten (contoh: Rp 9.750,00).
      */
     function format_rupiah(float|int|string|null $amount, int $decimals = 2, bool $withPrefix = true): string
     {
@@ -16,9 +16,22 @@ if (! function_exists('format_rupiah')) {
     }
 }
 
+if (! function_exists('format_angka')) {
+    /**
+     * Format angka mengikuti locale aktif (ID: koma desimal, EN: titik desimal).
+     */
+    function format_angka(float|int|string|null $value, int $decimals = 2): string
+    {
+        $numeric = is_numeric($value) ? (float) $value : 0.0;
+        $isEnglish = app()->getLocale() === 'en';
+
+        return number_format($numeric, $decimals, $isEnglish ? '.' : ',', $isEnglish ? ',' : '.');
+    }
+}
+
 if (! function_exists('format_tanggal')) {
     /**
-     * Format tanggal ke d-m-Y (contoh: 18-09-2026).
+     * Format tanggal dengan locale Carbon aktif (default: d-m-Y).
      */
     function format_tanggal(CarbonInterface|string|null $date, string $format = 'd-m-Y', string $fallback = '-'): string
     {
@@ -26,12 +39,14 @@ if (! function_exists('format_tanggal')) {
             return $fallback;
         }
 
+        $locale = app()->getLocale();
+
         if ($date instanceof CarbonInterface) {
-            return $date->format($format);
+            return $date->copy()->locale($locale)->translatedFormat($format);
         }
 
         try {
-            return Carbon::parse($date)->format($format);
+            return Carbon::parse($date)->locale($locale)->translatedFormat($format);
         } catch (\Throwable) {
             return $fallback;
         }
@@ -40,7 +55,7 @@ if (! function_exists('format_tanggal')) {
 
 if (! function_exists('format_waktu')) {
     /**
-     * Format tanggal & waktu ke d-m-Y H:i (contoh: 18-09-2026 14:30).
+     * Format tanggal & waktu dengan locale Carbon aktif (default: d-m-Y H:i).
      */
     function format_waktu(CarbonInterface|string|null $date, string $format = 'd-m-Y H:i', string $fallback = '-'): string
     {

@@ -26,7 +26,7 @@ class CheckRole
 
         // Periksa apakah role pengguna termasuk dalam daftar yang diizinkan
         if (!in_array($request->user()->role, $roles)) {
-            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+            abort(403, __('app.auth.forbidden'));
         }
 
         return $next($request);

@@ -24,16 +24,12 @@ class RejectPickupRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'rejection_reason' => 'alasan penolakan',
+            'rejection_reason' => __('validation.attributes.rejection_reason'),
         ];
     }
 
     public function messages(): array
     {
-        return [
-            'required' => 'Kolom :attribute wajib diisi.',
-            'string' => 'Kolom :attribute harus berupa teks.',
-            'max' => 'Kolom :attribute maksimal :max karakter.',
-        ];
+        return [];
     }
 }

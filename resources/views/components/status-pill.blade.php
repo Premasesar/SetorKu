@@ -12,14 +12,17 @@
         $resolvedLabel = $label ?? $status->label();
     } else {
         $resolvedLabel = $label ?? match ($normalized) {
-            'menunggu' => 'Menunggu',
-            'terjadwal' => 'Terjadwal',
-            'selesai' => 'Selesai',
-            'ditolak' => 'Ditolak',
-            'aktif', 'active', '1', 'true' => 'Aktif',
-            'nonaktif', 'inactive', '0', 'false' => 'Nonaktif',
-            'setoran', 'deposit' => 'Setoran',
-            'penarikan', 'withdrawal' => 'Penarikan',
+            'menunggu' => __('app.pickup_status.menunggu'),
+            'terjadwal' => __('app.pickup_status.terjadwal'),
+            'selesai' => __('app.pickup_status.selesai'),
+            'ditolak' => __('app.pickup_status.ditolak'),
+            'aktif', 'active', '1', 'true' => __('app.status.aktif'),
+            'nonaktif', 'inactive', '0', 'false' => __('app.status.nonaktif'),
+            'setoran', 'deposit' => __('app.status.setoran'),
+            'penarikan', 'withdrawal' => __('app.status.penarikan'),
+            'admin' => __('app.roles.admin'),
+            'petugas' => __('app.roles.petugas'),
+            'nasabah' => __('app.roles.nasabah'),
             default => $rawValue !== '' ? $rawValue : '-',
         };
     }

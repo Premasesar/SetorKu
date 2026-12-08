@@ -48,7 +48,7 @@ class LoginController extends Controller
                 $request->session()->regenerateToken();
 
                 return back()->withErrors([
-                    'email' => 'Akun dinonaktifkan. Hubungi admin.',
+                    'email' => __('app.auth.account_deactivated'),
                 ])->onlyInput('email');
             }
 
@@ -58,7 +58,7 @@ class LoginController extends Controller
         }
 
         return back()->withErrors([
-            'email' => 'Email atau password salah.',
+            'email' => __('app.auth.failed'),
         ])->onlyInput('email');
     }
 

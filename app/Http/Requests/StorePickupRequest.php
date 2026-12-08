@@ -33,25 +33,21 @@ class StorePickupRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'requested_date' => 'tanggal penjemputan',
-            'address' => 'alamat penjemputan',
-            'latitude' => 'latitude',
-            'longitude' => 'longitude',
-            'notes' => 'catatan perkiraan sampah',
+            'requested_date' => __('validation.attributes.requested_date'),
+            'address' => __('validation.attributes.pickup_address'),
+            'latitude' => __('validation.attributes.latitude'),
+            'longitude' => __('validation.attributes.longitude'),
+            'notes' => __('validation.attributes.pickup_notes'),
         ];
     }
 
     public function messages(): array
     {
         return [
-            'required' => 'Kolom :attribute wajib diisi.',
-            'date' => 'Format :attribute tidak valid.',
-            'after_or_equal' => 'Tanggal penjemputan tidak boleh di masa lampau.',
-            'string' => 'Kolom :attribute harus berupa teks.',
-            'max' => 'Kolom :attribute maksimal :max karakter.',
-            'numeric' => 'Kolom :attribute harus berupa angka koordinat.',
-            'latitude.between' => 'Koordinat latitude harus berada di wilayah Indonesia (-11 s.d. 6).',
-            'longitude.between' => 'Koordinat longitude harus berada di wilayah Indonesia (95 s.d. 141).',
+            'after_or_equal' => __('validation.custom.requested_date.after_or_equal'),
+            'numeric' => __('validation.custom.coordinate.numeric'),
+            'latitude.between' => __('validation.custom.pickup_latitude.between'),
+            'longitude.between' => __('validation.custom.pickup_longitude.between'),
         ];
     }
 }

@@ -2,13 +2,13 @@
 
 @if($errors->any())
     <div class="alert alert-danger">
-        <i class="bi bi-exclamation-triangle-fill"></i> Data gagal disimpan. Periksa kembali isian berikut.
+        <i class="bi bi-exclamation-triangle-fill"></i> {{ __('app.customers.save_error') }}
     </div>
 @endif
 
 <div class="row g-3 mb-3">
     <div class="col-md-6">
-        <label for="name" class="form-label fw-semibold">Nama Petugas <span class="text-danger">*</span></label>
+        <label for="name" class="form-label fw-semibold">{{ __('app.officers.field_name') }} <span class="text-danger">*</span></label>
         <input type="text" id="name" name="name" maxlength="255"
                class="form-control @error('name') is-invalid @enderror"
                value="{{ old('name', $officer->name ?? '') }}" required>
@@ -16,7 +16,7 @@
     </div>
 
     <div class="col-md-6">
-        <label for="phone" class="form-label fw-semibold">No. HP <small class="text-muted fw-normal">(opsional)</small></label>
+        <label for="phone" class="form-label fw-semibold">{{ __('app.customers.field_phone') }} <small class="text-muted fw-normal">{{ __('app.common.optional') }}</small></label>
         <input type="text" id="phone" name="phone" maxlength="30" placeholder="081234567890"
                class="form-control @error('phone') is-invalid @enderror"
                value="{{ old('phone', $officer->phone ?? '') }}">
@@ -25,12 +25,12 @@
 </div>
 
 <div class="mb-3">
-    <label for="email" class="form-label fw-semibold">Email akun Google petugas <span class="text-danger">*</span></label>
-    <input type="email" id="email" name="email" maxlength="255" placeholder="nama.petugas@gmail.com"
+    <label for="email" class="form-label fw-semibold">{{ __('app.officers.field_google_email') }} <span class="text-danger">*</span></label>
+    <input type="email" id="email" name="email" maxlength="255" placeholder="{{ __('app.officers.google_email_placeholder') }}"
            class="form-control @error('email') is-invalid @enderror"
            value="{{ old('email', $officer->email ?? '') }}" required>
     @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
-    <div class="form-text">Isi email akun Google petugas agar dapat langsung masuk melalui tombol Masuk dengan Google.</div>
+    <div class="form-text">{{ __('app.officers.google_email_help') }}</div>
 </div>
 
 @unless($isEdit)
@@ -39,9 +39,9 @@
             <x-password-input
                 name="password"
                 id="password"
-                label="Password Awal (opsional)"
+                :label="__('app.officers.initial_password')"
                 autocomplete="new-password"
-                help-text="Opsional, minimal 8 karakter jika diisi. Kosongkan bila petugas hanya login dengan Google."
+                :help-text="__('app.officers.initial_password_help')"
                 minlength="8"
                 :required="false"
                 :required-indicator="false"
@@ -51,7 +51,7 @@
             <x-password-input
                 name="password_confirmation"
                 id="password_confirmation"
-                label="Konfirmasi Password (opsional)"
+                :label="__('app.officers.initial_password_confirm')"
                 autocomplete="new-password"
                 minlength="8"
                 :required="false"

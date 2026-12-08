@@ -34,24 +34,15 @@ abstract class OfficerRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name' => 'nama petugas',
-            'email' => 'email',
-            'phone' => 'nomor HP',
-            'password' => 'password',
+            'name' => __('validation.attributes.officer_name'),
+            'email' => __('validation.attributes.email'),
+            'phone' => __('validation.attributes.phone'),
+            'password' => __('validation.attributes.password'),
         ];
     }
 
     public function messages(): array
     {
-        return [
-            'required' => 'Kolom :attribute wajib diisi.',
-            'string' => 'Kolom :attribute harus berupa teks.',
-            'max' => 'Kolom :attribute maksimal :max karakter.',
-            'min' => 'Kolom :attribute minimal :min karakter.',
-            'email' => 'Format :attribute tidak valid.',
-            'unique' => ':attribute sudah digunakan.',
-            'confirmed' => 'Konfirmasi :attribute tidak cocok.',
-            'regex' => 'Format :attribute tidak valid.',
-        ];
+        return [];
     }
 }

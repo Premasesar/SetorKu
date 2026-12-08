@@ -58,7 +58,7 @@ class CustomerController extends Controller
 
         return redirect()
             ->route($routePrefix . '.show', $customer)
-            ->with('success', 'Nasabah berhasil ditambahkan beserta akun loginnya.');
+            ->with('success', __('app.customers.flash_created'));
     }
 
     public function show(Customer $customer)
@@ -74,7 +74,7 @@ class CustomerController extends Controller
 
         return view('customers.card', [
             'customer' => $customer,
-            'pageTitle' => 'Cetak Kartu Nasabah',
+            'pageTitle' => __('app.customers.card_title'),
             'backUrl' => route($request->user()->isAdmin() ? 'admin.nasabah.show' : 'petugas.nasabah.show', $customer),
         ]);
     }
@@ -109,7 +109,7 @@ class CustomerController extends Controller
 
         return redirect()
             ->route('admin.nasabah.show', $customer)
-            ->with('success', 'Data nasabah berhasil diperbarui.');
+            ->with('success', __('app.customers.flash_updated'));
     }
 
     /**
@@ -126,7 +126,7 @@ class CustomerController extends Controller
 
         return redirect()
             ->route('admin.nasabah.show', $customer)
-            ->with('success', 'Nasabah berhasil dinonaktifkan.');
+            ->with('success', __('app.customers.flash_deactivated'));
     }
 
     /**
@@ -143,6 +143,6 @@ class CustomerController extends Controller
 
         return redirect()
             ->route('admin.nasabah.show', $customer)
-            ->with('success', 'Nasabah berhasil diaktifkan kembali.');
+            ->with('success', __('app.customers.flash_activated'));
     }
 }

@@ -1,27 +1,30 @@
 {{-- Partial Pencarian Cepat Kode / QR Nasabah (Scanner Keyboard & Kamera via CDN) — PBI-12 --}}
-<div class="card shadow-sm mb-4 sk-qr-panel">
-    <div class="card-header bg-white fw-semibold">
-        <i class="bi bi-qr-code-scan"></i> Pemindai Kartu QR & Pencarian Cepat Nasabah
+<div class="card shadow-sm mb-4 sk-qr-panel"
+     data-msg-https="{{ __('app.qr_lookup.camera_https_only') }}"
+     data-msg-lib="{{ __('app.qr_lookup.camera_lib_missing') }}"
+     data-msg-denied="{{ __('app.qr_lookup.camera_denied') }}">
+    <div class="card-header fw-semibold">
+        <i class="bi bi-qr-code-scan"></i> {{ __('app.qr_lookup.header') }}
     </div>
     <div class="card-body">
         <div class="row g-2 align-items-end mb-3">
             <div class="col-md-7 col-lg-6">
                 <label for="qr-quick-code" class="form-label mb-1 fw-semibold">
-                    <i class="bi bi-upc-scan"></i> Input Cepat Kode / Alat Scanner QR
+                    <i class="bi bi-upc-scan"></i> {{ __('app.qr_lookup.quick_code_label') }}
                 </label>
                 <input type="text"
                        id="qr-quick-code"
                        class="form-control"
-                       placeholder="Scan kartu QR atau ketik kode (mis. NSB-0001) lalu tekan Enter..."
+                       placeholder="{{ __('app.qr_lookup.quick_code_placeholder') }}"
                        autofocus
                        autocomplete="off">
             </div>
             <div class="col-auto d-flex flex-wrap gap-2">
                 <button type="button" id="btn-scan-camera" class="btn btn-outline-primary">
-                    <i class="bi bi-camera"></i> Scan dengan kamera
+                    <i class="bi bi-camera"></i> {{ __('app.qr_lookup.scan_camera') }}
                 </button>
                 <button type="button" id="btn-stop-camera" class="btn btn-outline-danger d-none">
-                    <i class="bi bi-stop-circle"></i> Tutup Kamera
+                    <i class="bi bi-stop-circle"></i> {{ __('app.qr_lookup.close_camera') }}
                 </button>
             </div>
         </div>
@@ -31,14 +34,14 @@
 
         <form id="customer-search-form" method="GET" action="{{ $actionRoute }}" class="row g-2 align-items-end">
             <div class="col-md-8 col-lg-6">
-                <label for="q" class="form-label mb-1">Cari Nasabah (Nama atau Kode mis. NSB-0001)</label>
+                <label for="q" class="form-label mb-1">{{ __('app.qr_lookup.search_label') }}</label>
                 <input type="text" id="q" name="q" value="{{ $customerSearch }}" class="form-control"
-                       placeholder="Ketik nama atau kode nasabah...">
+                       placeholder="{{ __('app.qr_lookup.search_placeholder') }}">
             </div>
             <div class="col-auto d-flex flex-wrap gap-2">
-                <button type="submit" class="btn btn-outline-success"><i class="bi bi-search"></i> Cari</button>
+                <button type="submit" class="btn btn-outline-success"><i class="bi bi-search"></i> {{ __('app.common.search') }}</button>
                 @if($customerSearch !== '')
-                    <a href="{{ $actionRoute }}" class="btn btn-outline-secondary">Reset</a>
+                    <a href="{{ $actionRoute }}" class="btn btn-outline-secondary">{{ __('app.common.reset') }}</a>
                 @endif
             </div>
         </form>
@@ -48,7 +51,8 @@
 @if($customerSearch !== '' && $customers->isEmpty())
     <div class="alert alert-warning shadow-sm mb-3" role="alert">
         <i class="bi bi-exclamation-circle-fill"></i>
-        <strong>Nasabah tidak ditemukan</strong> untuk pencarian <code>{{ $customerSearch }}</code> (pastikan kode benar dan status akun nasabah aktif).
+        <strong>{{ __('app.qr_lookup.not_found_prefix') }}</strong>
+        {!! __('app.qr_lookup.not_found_detail', ['query' => '<code>' . e($customerSearch) . '</code>']) !!}
     </div>
 @endif
 
@@ -57,6 +61,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    const panel = document.querySelector('.sk-qr-panel');
     const quickInput = document.getElementById('qr-quick-code');
     const searchForm = document.getElementById('customer-search-form');
     const searchInput = document.getElementById('q');
@@ -64,6 +69,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const btnStop = document.getElementById('btn-stop-camera');
     const alertBox = document.getElementById('camera-scan-alert');
     const readerEl = document.getElementById('qr-camera-reader');
+
+    const msgHttps = panel?.dataset?.msgHttps || 'Camera scanning requires HTTPS or localhost.';
+    const msgLib = panel?.dataset?.msgLib || 'Camera QR scanner library is not loaded.';
+    const msgDenied = panel?.dataset?.msgDenied || 'Camera is unavailable or permission was denied.';
 
     let html5QrScanner = null;
 
@@ -117,13 +126,13 @@ document.addEventListener('DOMContentLoaded', function () {
             const isSecure = window.isSecureContext || window.location.protocol === 'https:' || isLocalhost;
 
             if (!isSecure || !navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
-                showCameraMessage('Pemindaian kamera hanya dapat berjalan pada koneksi HTTPS atau localhost. Silakan gunakan kolom input kode manual di atas.');
+                showCameraMessage(msgHttps);
                 quickInput?.focus();
                 return;
             }
 
             if (typeof Html5Qrcode === 'undefined') {
-                showCameraMessage('Pustaka pemindai QR kamera belum termuat. Silakan gunakan kolom input kode manual di atas.');
+                showCameraMessage(msgLib);
                 quickInput?.focus();
                 return;
             }
@@ -144,7 +153,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 function () {}
             ).catch(function () {
                 stopScanner();
-                showCameraMessage('Kamera tidak tersedia atau izin kamera ditolak. Anda tetap dapat mengetik atau memindai kode secara manual.');
+                showCameraMessage(msgDenied);
                 quickInput?.focus();
             });
         });

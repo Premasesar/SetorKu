@@ -71,7 +71,7 @@ class AdminPickupController extends Controller
 
         return redirect()
             ->route('admin.penjemputan.show', $pickupRequest)
-            ->with('success', 'Pengajuan penjemputan telah ditolak.');
+            ->with('success', __('app.admin_pickups.flash_rejected'));
     }
 
     public function schedule(SchedulePickupRequest $request, PickupRequest $pickupRequest)
@@ -87,7 +87,7 @@ class AdminPickupController extends Controller
 
         return redirect()
             ->route('admin.penjemputan.show', $pickupRequest)
-            ->with('success', 'Penjemputan berhasil dijadwalkan.');
+            ->with('success', __('app.admin_pickups.flash_scheduled'));
     }
 
     public function reschedule(SchedulePickupRequest $request, PickupRequest $pickupRequest)
@@ -103,6 +103,6 @@ class AdminPickupController extends Controller
 
         return redirect()
             ->route('admin.penjemputan.show', $pickupRequest)
-            ->with('success', 'Jadwal penjemputan berhasil diperbarui.');
+            ->with('success', __('app.admin_pickups.flash_rescheduled'));
     }
 }

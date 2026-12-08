@@ -1,6 +1,6 @@
 @extends(auth()->user()?->isNasabah() ? 'layouts.ui-nasabah' : 'layouts.ui-staff')
 
-@section('title', $pageTitle ?? 'Kartu QR Nasabah')
+@section('title', $pageTitle ?? __('app.card.default_title'))
 
 @push('styles')
 <style>
@@ -54,23 +54,23 @@
 @section('content')
 @php
     $portalCrumb = auth()->user()?->isNasabah()
-        ? 'Portal Nasabah'
-        : (auth()->user()?->isAdmin() ? 'Portal Admin' : 'Portal Petugas');
+        ? __('app.portal_nasabah')
+        : (auth()->user()?->isAdmin() ? __('app.portal_admin') : __('app.portal_petugas'));
 @endphp
 
 <x-page-hero
-    :title="$pageTitle ?? 'Kartu QR Nasabah'"
-    subtitle="Kartu identitas nasabah siap cetak. Kode QR hanya memuat kode nasabah tanpa saldo maupun data sensitif."
+    :title="$pageTitle ?? __('app.card.default_title')"
+    :subtitle="__('app.card.subtitle')"
     icon="bi-qr-code"
-    :breadcrumbs="[$portalCrumb, $pageTitle ?? 'Kartu QR Nasabah']"
+    :breadcrumbs="[$portalCrumb, $pageTitle ?? __('app.card.default_title')]"
     class="no-print"
 >
     <x-slot:actions>
         <button type="button" onclick="window.print()" class="btn btn-success">
-            <i class="bi bi-printer"></i> Cetak Kartu
+            <i class="bi bi-printer"></i> {{ __('app.customers.print_card_btn') }}
         </button>
         <a href="{{ $backUrl }}" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Kembali
+            <i class="bi bi-arrow-left"></i> {{ __('app.common.back') }}
         </a>
     </x-slot:actions>
 </x-page-hero>
@@ -81,18 +81,18 @@
         <small>{{ config('setorku.bank_sampah.name', 'Bank Sampah SetorKu Yogyakarta') }}</small>
     </div>
     <div class="card-body text-center p-4">
-        <div class="text-uppercase text-muted small mb-1">Kartu Anggota Nasabah</div>
+        <div class="text-uppercase text-muted small mb-1">{{ __('app.card.member_card_heading') }}</div>
         <h4 class="fw-bold mb-1">{{ $customer->name }}</h4>
         <div class="fs-5 fw-semibold text-success mb-3">
             <code class="text-success fs-5">{{ $customer->code }}</code>
         </div>
 
         <div id="customer-qr-code"
-             class="p-3 border rounded d-inline-block bg-white"
+             class="p-3 border rounded d-inline-block sk-qr-box"
              data-qr-payload="{{ $customer->code }}"></div>
 
         <div class="small text-muted mt-3">
-            Tunjukkan kartu ini kepada petugas saat setoran atau penarikan.
+            {{ __('app.card.instruction') }}
         </div>
     </div>
 </div>

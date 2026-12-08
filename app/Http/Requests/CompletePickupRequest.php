@@ -38,24 +38,24 @@ class CompletePickupRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'items' => 'daftar hasil timbangan',
-            'items.*.waste_type_id' => 'jenis sampah',
-            'items.*.weight' => 'berat sampah',
+            'items' => __('validation.attributes.pickup_items'),
+            'items.*.waste_type_id' => __('validation.attributes.waste_type_id'),
+            'items.*.weight' => __('validation.attributes.weight'),
         ];
     }
 
     public function messages(): array
     {
         return [
-            'items.required' => 'Minimal harus ada 1 baris hasil penjemputan.',
-            'items.min' => 'Minimal harus ada 1 baris hasil penjemputan.',
-            'items.max' => 'Maksimal hanya diperbolehkan 10 baris jenis sampah.',
-            'items.*.waste_type_id.required' => 'Jenis sampah pada setiap baris wajib dipilih.',
-            'items.*.waste_type_id.distinct' => 'Jenis sampah tidak boleh dobel dalam satu penjemputan.',
-            'items.*.waste_type_id.exists' => 'Jenis sampah yang dipilih tidak ditemukan.',
-            'items.*.weight.required' => 'Berat sampah pada setiap baris wajib diisi.',
-            'items.*.weight.numeric' => 'Berat sampah harus berupa angka.',
-            'items.*.weight.gt' => 'Berat sampah harus lebih besar dari 0.',
+            'items.required' => __('validation.custom.pickup_items.required'),
+            'items.min' => __('validation.custom.pickup_items.min'),
+            'items.max' => __('validation.custom.pickup_items.max'),
+            'items.*.waste_type_id.required' => __('validation.custom.pickup_items.waste_type_required'),
+            'items.*.waste_type_id.distinct' => __('validation.custom.pickup_items.waste_type_distinct'),
+            'items.*.waste_type_id.exists' => __('validation.custom.pickup_items.waste_type_exists'),
+            'items.*.weight.required' => __('validation.custom.pickup_items.weight_required'),
+            'items.*.weight.numeric' => __('validation.custom.pickup_items.weight_numeric'),
+            'items.*.weight.gt' => __('validation.custom.pickup_items.weight_gt'),
         ];
     }
 }

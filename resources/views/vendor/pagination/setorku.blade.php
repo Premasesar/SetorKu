@@ -1,42 +1,42 @@
 @php
     $firstRecord = $paginator->first();
     $resolvedItemLabel = $itemLabel ?? match (true) {
-        $firstRecord instanceof \App\Models\Customer => 'nasabah',
-        $firstRecord instanceof \App\Models\WasteType => 'jenis sampah',
-        $firstRecord instanceof \App\Models\Deposit => 'setoran',
-        $firstRecord instanceof \App\Models\Withdrawal => 'penarikan',
-        $firstRecord instanceof \App\Models\PickupRequest => 'penjemputan',
-        $firstRecord instanceof \App\Models\User => 'petugas',
-        request()->routeIs('*.nasabah.*') => 'nasabah',
-        request()->routeIs('*.petugas.*') => 'petugas',
-        request()->routeIs('*.jenis-sampah.*') => 'jenis sampah',
-        request()->routeIs('*.setoran.*') => 'setoran',
-        request()->routeIs('*.penarikan.*') => 'penarikan',
-        request()->routeIs('*.penjemputan.*') => 'penjemputan',
-        request()->routeIs('*.riwayat.*') => 'transaksi',
-        default => 'data',
+        $firstRecord instanceof \App\Models\Customer => __('app.pagination.items.customers'),
+        $firstRecord instanceof \App\Models\WasteType => __('app.pagination.items.waste_types'),
+        $firstRecord instanceof \App\Models\Deposit => __('app.pagination.items.deposits'),
+        $firstRecord instanceof \App\Models\Withdrawal => __('app.pagination.items.withdrawals'),
+        $firstRecord instanceof \App\Models\PickupRequest => __('app.pagination.items.pickups'),
+        $firstRecord instanceof \App\Models\User => __('app.pagination.items.officers'),
+        request()->routeIs('*.nasabah.*') => __('app.pagination.items.customers'),
+        request()->routeIs('*.petugas.*') => __('app.pagination.items.officers'),
+        request()->routeIs('*.jenis-sampah.*') => __('app.pagination.items.waste_types'),
+        request()->routeIs('*.setoran.*') => __('app.pagination.items.deposits'),
+        request()->routeIs('*.penarikan.*') => __('app.pagination.items.withdrawals'),
+        request()->routeIs('*.penjemputan.*') => __('app.pagination.items.pickups'),
+        request()->routeIs('*.riwayat.*') => __('app.pagination.items.transactions'),
+        default => __('app.pagination.items.default'),
     };
 @endphp
 
 @if ($paginator->hasPages())
-    <nav class="sk-pagination" role="navigation" aria-label="Navigasi Halaman">
+    <nav class="sk-pagination" role="navigation" aria-label="{{ __('app.pagination.label') }}">
         <p class="sk-pagination__info">
-            Menampilkan
+            {{ __('app.pagination.showing') }}
             <strong>{{ $paginator->firstItem() ?? 0 }}&ndash;{{ $paginator->lastItem() ?? 0 }}</strong>
-            dari
-            <strong>{{ number_format($paginator->total(), 0, ',', '.') }}</strong>
+            {{ __('app.pagination.of') }}
+            <strong>{{ format_angka($paginator->total(), 0) }}</strong>
             {{ $resolvedItemLabel }}
         </p>
 
         <ul class="pagination mb-0">
             {{-- Tombol Halaman Sebelumnya --}}
             @if ($paginator->onFirstPage())
-                <li class="page-item disabled" aria-disabled="true" aria-label="Halaman sebelumnya">
+                <li class="page-item disabled" aria-disabled="true" aria-label="{{ __('app.pagination.previous') }}">
                     <span class="page-link" aria-hidden="true">&lsaquo;</span>
                 </li>
             @else
                 <li class="page-item">
-                    <a class="page-link" href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="Halaman sebelumnya">&lsaquo;</a>
+                    <a class="page-link" href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="{{ __('app.pagination.previous') }}">&lsaquo;</a>
                 </li>
             @endif
 
@@ -60,10 +60,10 @@
             {{-- Tombol Halaman Berikutnya --}}
             @if ($paginator->hasMorePages())
                 <li class="page-item">
-                    <a class="page-link" href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="Halaman berikutnya">&rsaquo;</a>
+                    <a class="page-link" href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="{{ __('app.pagination.next') }}">&rsaquo;</a>
                 </li>
             @else
-                <li class="page-item disabled" aria-disabled="true" aria-label="Halaman berikutnya">
+                <li class="page-item disabled" aria-disabled="true" aria-label="{{ __('app.pagination.next') }}">
                     <span class="page-link" aria-hidden="true">&rsaquo;</span>
                 </li>
             @endif

@@ -26,7 +26,7 @@ class EnsureAccountIsActive
                 $request->session()->regenerateToken();
 
                 return redirect()->route('login')->withErrors([
-                    'email' => 'Akun dinonaktifkan. Hubungi admin.',
+                    'email' => __('app.auth.account_deactivated'),
                 ]);
             }
         }

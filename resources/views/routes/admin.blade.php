@@ -1,6 +1,6 @@
 @extends('layouts.ui-staff')
 
-@section('title', 'Rute Penjemputan')
+@section('title', __('app.routes.title'))
 
 @push('styles')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
@@ -32,21 +32,21 @@
 
 @section('content')
 <x-page-hero
-    title="Optimasi Rute Penjemputan"
-    :subtitle="'Hitung dan simpan urutan kunjungan penjemputan terjadwal (berangkat dan kembali ke ' . $depot['name'] . ').'"
+    :title="__('app.routes.hero_title')"
+    :subtitle="__('app.routes.subtitle', ['depot' => $depot['name']])"
     icon="bi-signpost-split"
-    :breadcrumbs="['Portal Admin', 'Optimasi Rute Penjemputan']"
+    :breadcrumbs="[__('app.portal_admin'), __('app.routes.hero_title')]"
 >
     <x-slot:actions>
         <a href="{{ route('admin.penjemputan.index') }}" class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-truck"></i> Daftar Penjemputan
+            <i class="bi bi-truck"></i> {{ __('app.admin_pickups.pickup_list_btn') }}
         </a>
     </x-slot:actions>
 </x-page-hero>
 
 <div class="alert alert-secondary small mb-3">
     <i class="bi bi-info-circle-fill"></i>
-    <strong>Catatan Metodologi:</strong> Perhitungan menggunakan <strong>jarak garis lurus (Haversine)</strong>, bukan jarak jalan sebenarnya, dan algoritma heuristik <strong>Nearest Neighbor + 2-Opt tidak menjamin optimum global</strong>.
+    <strong>{{ __('app.routes.methodology_label') }}</strong> {!! __('app.routes.methodology_html') !!}
 </div>
 
 {{-- Filter Tanggal & Petugas --}}
@@ -54,13 +54,13 @@
     <div class="card-body p-3 p-md-4">
         <form method="GET" action="{{ route('admin.rute.index') }}" class="row g-2 align-items-end">
             <div class="col-md-4">
-                <label for="date" class="form-label fw-semibold mb-1">Tanggal Jadwal Jemput</label>
+                <label for="date" class="form-label fw-semibold mb-1">{{ __('app.routes.field_date') }}</label>
                 <input type="date" id="date" name="date" value="{{ $selectedDate }}" class="form-control" required>
             </div>
             <div class="col-md-5">
-                <label for="officer_id" class="form-label fw-semibold mb-1">Petugas Aktif</label>
+                <label for="officer_id" class="form-label fw-semibold mb-1">{{ __('app.admin_pickups.field_officer_active') }}</label>
                 <select id="officer_id" name="officer_id" class="form-select" required>
-                    <option value="">-- Pilih Petugas --</option>
+                    <option value="">{{ __('app.admin_pickups.select_officer') }}</option>
                     @foreach($officers as $officer)
                         <option value="{{ $officer->id }}" @selected((int) $selectedOfficerId === $officer->id)>
                             {{ $officer->name }} ({{ $officer->email }})
@@ -70,7 +70,7 @@
             </div>
             <div class="col-md-3 d-flex gap-2">
                 <button type="submit" class="btn btn-success w-100">
-                    <i class="bi bi-calculator"></i> Hitung rute
+                    <i class="bi bi-calculator"></i> {{ __('app.routes.calculate_btn') }}
                 </button>
             </div>
         </form>
@@ -81,18 +81,18 @@
     {{-- Daftar titik yang dikecualikan --}}
     @if(!empty($calculation['excluded']))
         <div class="card sk-card border-warning shadow-sm mb-3">
-            <div class="card-header bg-warning-subtle fw-semibold text-dark py-3">
-                <i class="bi bi-exclamation-triangle-fill"></i> Titik Dikecualikan dari Perhitungan ({{ count($calculation['excluded']) }})
+            <div class="card-header bg-warning-subtle fw-semibold py-3">
+                <i class="bi bi-exclamation-triangle-fill"></i> {{ __('app.routes.excluded_title', ['count' => count($calculation['excluded'])]) }}
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive d-none d-md-block">
                     <table class="table sk-table table-sm align-middle mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th class="ps-3">Kode</th>
-                                <th>Nasabah</th>
-                                <th>Koordinat Mentah</th>
-                                <th class="pe-3">Alasan Dikecualikan</th>
+                                <th class="ps-3">{{ __('app.pickups.col_code') }}</th>
+                                <th>{{ __('app.dashboard.col_customer') }}</th>
+                                <th>{{ __('app.routes.col_raw_coords') }}</th>
+                                <th class="pe-3">{{ __('app.routes.col_excluded_reason') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -116,11 +116,11 @@
                                 <span class="fw-semibold">{{ $item['stop']['customer_name'] ?? '-' }}</span>
                             </div>
                             <div class="sk-mobile-card__row">
-                                <span class="sk-mobile-card__label">Koordinat Mentah</span>
+                                <span class="sk-mobile-card__label">{{ __('app.routes.col_raw_coords') }}</span>
                                 <span class="sk-mobile-card__value"><code>{{ $item['stop']['latitude'] ?? 'null' }}, {{ $item['stop']['longitude'] ?? 'null' }}</code></span>
                             </div>
                             <div class="sk-mobile-card__row">
-                                <span class="sk-mobile-card__label">Alasan Dikecualikan</span>
+                                <span class="sk-mobile-card__label">{{ __('app.routes.col_excluded_reason') }}</span>
                                 <span class="sk-mobile-card__value text-danger">{{ $item['reason'] }}</span>
                             </div>
                         </div>
@@ -133,7 +133,12 @@
     @if(!$calculation['requires_optimization'])
         <div class="alert alert-info shadow-sm">
             <i class="bi bi-info-circle"></i>
-            <strong>Optimasi tidak diperlukan:</strong> Jumlah titik penjemputan terjadwal dengan koordinat valid pada tanggal <strong>{{ $selectedDate }}</strong> untuk petugas <strong>{{ $selectedOfficer?->name }}</strong> kurang dari 2 (ditemukan {{ $calculation['valid_count'] }} titik valid).
+            <strong>{{ __('app.routes.not_needed_label') }}</strong>
+            {!! __('app.routes.not_needed_body', [
+                'date' => '<strong>' . e($selectedDate) . '</strong>',
+                'officer' => '<strong>' . e($selectedOfficer?->name ?? '-') . '</strong>',
+                'count' => (int) $calculation['valid_count'],
+            ]) !!}
         </div>
 
         @if($calculation['valid_count'] === 1)
@@ -142,7 +147,7 @@
                 <input type="hidden" name="date" value="{{ $selectedDate }}">
                 <input type="hidden" name="officer_id" value="{{ $selectedOfficer?->id }}">
                 <button type="submit" class="btn btn-outline-success btn-sm">
-                    <i class="bi bi-save"></i> Simpan urutan rute (1 titik)
+                    <i class="bi bi-save"></i> {{ __('app.routes.save_single_btn') }}
                 </button>
             </form>
         @endif
@@ -152,7 +157,7 @@
             <div class="col-md-3">
                 <div class="card sk-card shadow-sm h-100">
                     <div class="card-body">
-                        <div class="text-muted small">Urutan Awal (Waktu Masuk)</div>
+                        <div class="text-muted small">{{ __('app.routes.metric_initial') }}</div>
                         <h4 class="fw-bold mt-1 mb-0">{{ number_format($calculation['initial_distance_km'], 2, ',', '.') }} km</h4>
                     </div>
                 </div>
@@ -160,25 +165,25 @@
             <div class="col-md-3">
                 <div class="card sk-card shadow-sm h-100 border-primary">
                     <div class="card-body">
-                        <div class="text-muted small">Hasil Nearest Neighbor</div>
+                        <div class="text-muted small">{{ __('app.routes.metric_nn') }}</div>
                         <h4 class="fw-bold text-primary mt-1 mb-0">{{ number_format($calculation['nn_distance_km'], 2, ',', '.') }} km</h4>
                     </div>
                 </div>
             </div>
             <div class="col-md-3">
-                <div class="card sk-card shadow-sm h-100 border-success">
+                <div class="card sk-card shadow-sm h-100">
                     <div class="card-body">
-                        <div class="text-muted small">Hasil Nearest Neighbor + 2-Opt</div>
+                        <div class="text-muted small">{{ __('app.routes.metric_two_opt') }}</div>
                         <h4 class="fw-bold text-success mt-1 mb-0">{{ number_format($calculation['two_opt_distance_km'], 2, ',', '.') }} km</h4>
                     </div>
                 </div>
             </div>
             <div class="col-md-3">
-                <div class="card sk-card shadow-sm h-100 bg-success-subtle border-success">
+                <div class="card sk-card shadow-sm h-100 sk-card-accent--emerald">
                     <div class="card-body">
-                        <div class="text-muted small">Penghematan vs Urutan Awal</div>
+                        <div class="text-muted small">{{ __('app.routes.metric_savings') }}</div>
                         <h4 class="fw-bold text-success mt-1 mb-0">{{ number_format($calculation['savings_percent'], 2, ',', '.') }}%</h4>
-                        <small class="text-muted">Hemat {{ number_format($calculation['savings_km'], 2, ',', '.') }} km</small>
+                        <small class="text-muted">{{ __('app.routes.savings_km', ['km' => number_format($calculation['savings_km'], 2, ',', '.')]) }}</small>
                     </div>
                 </div>
             </div>
@@ -186,22 +191,26 @@
 
         <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
             <span class="text-muted small">
-                Petugas: <strong>{{ $selectedOfficer?->name }}</strong> | Tanggal: <strong>{{ $selectedDate }}</strong> | Titik Valid: <strong>{{ $calculation['valid_count'] }}</strong>
+                {!! __('app.routes.summary_bar', [
+                    'officer' => '<strong>' . e($selectedOfficer?->name ?? '-') . '</strong>',
+                    'date' => '<strong>' . e($selectedDate) . '</strong>',
+                    'count' => '<strong>' . (int) $calculation['valid_count'] . '</strong>',
+                ]) !!}
             </span>
             <form method="POST" action="{{ route('admin.rute.save') }}">
                 @csrf
                 <input type="hidden" name="date" value="{{ $selectedDate }}">
                 <input type="hidden" name="officer_id" value="{{ $selectedOfficer?->id }}">
                 <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-save"></i> Simpan urutan rute
+                    <i class="bi bi-save"></i> {{ __('app.routes.save_btn') }}
                 </button>
             </form>
         </div>
 
         {{-- Peta Leaflet Rute Tertutup --}}
         <div class="card sk-card shadow-sm mb-3">
-            <div class="card-header bg-white fw-semibold py-3">
-                <i class="bi bi-map text-success me-1"></i> Peta Rute Penjemputan Tertutup ({{ $depot['name'] }})
+            <div class="card-header fw-semibold py-3">
+                <i class="bi bi-map text-success me-1"></i> {{ __('app.routes.map_header', ['depot' => $depot['name']]) }}
             </div>
             <div class="card-body p-3 p-md-4">
                 <div id="admin-route-map" class="rounded border" style="height: 400px;"></div>
@@ -210,20 +219,20 @@
 
         {{-- Tabel Urutan Kunjungan --}}
         <div class="card sk-card shadow-sm">
-            <div class="card-header bg-white fw-semibold py-3">
-                <i class="bi bi-list-ol text-success me-1"></i> Tabel Urutan Rute Penjemputan
+            <div class="card-header fw-semibold py-3">
+                <i class="bi bi-list-ol text-success me-1"></i> {{ __('app.routes.table_header') }}
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive d-none d-md-block">
                     <table class="table sk-table table-hover align-middle mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th class="ps-3">No.</th>
-                                <th>Kode JMP</th>
-                                <th>Nasabah</th>
-                                <th>Alamat</th>
-                                <th class="text-end">Jarak dari Titik Sebelumnya (km)</th>
-                                <th class="text-end pe-3">Jarak Kumulatif (km)</th>
+                                <th class="ps-3">{{ __('app.routes.col_no') }}</th>
+                                <th>{{ __('app.routes.col_pickup_code') }}</th>
+                                <th>{{ __('app.dashboard.col_customer') }}</th>
+                                <th>{{ __('app.pickups.col_address') }}</th>
+                                <th class="text-end">{{ __('app.routes.col_leg_distance') }}</th>
+                                <th class="text-end pe-3">{{ __('app.routes.col_cumulative_distance') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -231,7 +240,7 @@
                                 <td class="ps-3"><span class="badge bg-primary">0</span></td>
                                 <td><code>DEPOT</code></td>
                                 <td class="fw-semibold">{{ $depot['name'] }}</td>
-                                <td>Titik Keberangkatan ({{ number_format($depot['lat'], 6) }}, {{ number_format($depot['lng'], 6) }})</td>
+                                <td>{{ __('app.routes.depot_start', ['lat' => number_format($depot['lat'], 6), 'lng' => number_format($depot['lng'], 6)]) }}</td>
                                 <td class="text-end">0,00</td>
                                 <td class="text-end pe-3">0,00</td>
                             </tr>
@@ -258,7 +267,7 @@
                                 <td class="ps-3"><span class="badge bg-primary">0</span></td>
                                 <td><code>DEPOT</code></td>
                                 <td>{{ $depot['name'] }}</td>
-                                <td>Kembali ke Bank Sampah (Rute Tertutup)</td>
+                                <td>{{ __('app.routes.depot_return') }}</td>
                                 <td class="text-end">{{ number_format($calculation['return_leg_km'], 2, ',', '.') }}</td>
                                 <td class="text-end pe-3 text-success">{{ number_format($calculation['two_opt_distance_km'], 2, ',', '.') }}</td>
                             </tr>
@@ -277,11 +286,11 @@
                             <span class="fw-semibold">{{ $depot['name'] }}</span>
                         </div>
                         <div class="sk-mobile-card__row">
-                            <span class="sk-mobile-card__label">Alamat</span>
-                            <span class="sk-mobile-card__value">Titik Keberangkatan ({{ number_format($depot['lat'], 6) }}, {{ number_format($depot['lng'], 6) }})</span>
+                            <span class="sk-mobile-card__label">{{ __('app.pickups.col_address') }}</span>
+                            <span class="sk-mobile-card__value">{{ __('app.routes.depot_start', ['lat' => number_format($depot['lat'], 6), 'lng' => number_format($depot['lng'], 6)]) }}</span>
                         </div>
                         <div class="sk-mobile-card__row">
-                            <span class="sk-mobile-card__label">Jarak Kumulatif (km)</span>
+                            <span class="sk-mobile-card__label">{{ __('app.routes.col_cumulative_distance') }}</span>
                             <span class="sk-mobile-card__value">0,00</span>
                         </div>
                     </div>
@@ -298,25 +307,25 @@
                                 <span class="fw-semibold">{{ $stop['customer_name'] }}</span>
                             </div>
                             <div class="sk-mobile-card__row">
-                                <span class="sk-mobile-card__label">Kode Nasabah</span>
+                                <span class="sk-mobile-card__label">{{ __('app.customers.customer_code') }}</span>
                                 <span class="sk-mobile-card__value">{{ $stop['customer_code'] }}</span>
                             </div>
                             <div class="sk-mobile-card__row">
-                                <span class="sk-mobile-card__label">Alamat</span>
+                                <span class="sk-mobile-card__label">{{ __('app.pickups.col_address') }}</span>
                                 <span class="sk-mobile-card__value">{{ $stop['address'] }}</span>
                             </div>
                             <div class="sk-mobile-card__row">
-                                <span class="sk-mobile-card__label">Jarak Sebelumnya (km)</span>
+                                <span class="sk-mobile-card__label">{{ __('app.routes.col_leg_distance_short') }}</span>
                                 <span class="sk-mobile-card__value">{{ number_format($stop['leg_distance_km'], 2, ',', '.') }}</span>
                             </div>
                             <div class="sk-mobile-card__row">
-                                <span class="sk-mobile-card__label">Jarak Kumulatif (km)</span>
+                                <span class="sk-mobile-card__label">{{ __('app.routes.col_cumulative_distance') }}</span>
                                 <span class="sk-mobile-card__value fw-semibold">{{ number_format($stop['cumulative_distance_km'], 2, ',', '.') }}</span>
                             </div>
                         </div>
                     @endforeach
 
-                    <div class="sk-mobile-card bg-light">
+                    <div class="sk-mobile-card bg-body-tertiary">
                         <div class="sk-mobile-card__head">
                             <div>
                                 <span class="badge bg-primary me-1">0</span>
@@ -325,15 +334,15 @@
                             <span class="fw-semibold">{{ $depot['name'] }}</span>
                         </div>
                         <div class="sk-mobile-card__row">
-                            <span class="sk-mobile-card__label">Alamat</span>
-                            <span class="sk-mobile-card__value">Kembali ke Bank Sampah (Rute Tertutup)</span>
+                            <span class="sk-mobile-card__label">{{ __('app.pickups.col_address') }}</span>
+                            <span class="sk-mobile-card__value">{{ __('app.routes.depot_return') }}</span>
                         </div>
                         <div class="sk-mobile-card__row">
-                            <span class="sk-mobile-card__label">Jarak Sebelumnya (km)</span>
+                            <span class="sk-mobile-card__label">{{ __('app.routes.col_leg_distance_short') }}</span>
                             <span class="sk-mobile-card__value">{{ number_format($calculation['return_leg_km'], 2, ',', '.') }}</span>
                         </div>
                         <div class="sk-mobile-card__row">
-                            <span class="sk-mobile-card__label">Jarak Kumulatif (km)</span>
+                            <span class="sk-mobile-card__label">{{ __('app.routes.col_cumulative_distance') }}</span>
                             <span class="sk-mobile-card__value fw-bold text-success">{{ number_format($calculation['two_opt_distance_km'], 2, ',', '.') }}</span>
                         </div>
                     </div>
@@ -352,6 +361,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const depot = @json($depot);
     const stops = @json($calculation['ordered_stops']);
     const polylineCoords = @json($calculation['polyline']);
+    const depotPopupSub = @json(__('app.officer_pickups.depot_popup_sub'));
 
     const map = L.map('admin-route-map').setView([depot.lat, depot.lng], 13);
 
@@ -369,7 +379,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     L.marker([depot.lat, depot.lng], { icon: depotIcon })
         .addTo(map)
-        .bindPopup('<strong>0. ' + depot.name + '</strong><br>Titik Berangkat & Kembali');
+        .bindPopup('<strong>0. ' + depot.name + '</strong><br>' + depotPopupSub);
 
     stops.forEach(function (stop) {
         const icon = L.divIcon({

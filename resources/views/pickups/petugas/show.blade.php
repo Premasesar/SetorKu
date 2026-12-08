@@ -1,6 +1,6 @@
 @extends('layouts.ui-staff')
 
-@section('title', 'Tugas Penjemputan ' . $pickupRequest->code)
+@section('title', __('app.officer_pickups.show_title', ['code' => $pickupRequest->code]))
 
 @push('styles')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -12,10 +12,10 @@
 
 @section('content')
 <x-page-hero
-    :title="'Tugas Penjemputan ' . $pickupRequest->code"
+    :title="__('app.officer_pickups.show_title', ['code' => $pickupRequest->code])"
     icon="bi-truck"
     :breadcrumbs="[
-        ['label' => 'Tugas Penjemputan', 'url' => route('petugas.penjemputan.index')],
+        ['label' => __('app.nav.officer_pickups'), 'url' => route('petugas.penjemputan.index')],
         ['label' => $pickupRequest->code],
     ]"
 >
@@ -24,14 +24,14 @@
 
     <x-slot:actions>
         <a href="{{ route('petugas.penjemputan.index') }}" class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-arrow-left"></i> Kembali ke daftar tugas
+            <i class="bi bi-arrow-left"></i> {{ __('app.officer_pickups.back_to_tasks') }}
         </a>
     </x-slot:actions>
 </x-page-hero>
 
 @if($errors->any())
     <div class="alert alert-danger">
-        <i class="bi bi-exclamation-triangle-fill"></i> Pencatatan hasil gagal. Periksa kembali isian berikut:
+        <i class="bi bi-exclamation-triangle-fill"></i> {{ __('app.officer_pickups.complete_error') }}
         <ul class="mb-0 mt-1 ps-3">
             @foreach($errors->all() as $err)
                 <li>{{ $err }}</li>
@@ -43,18 +43,18 @@
 <div class="row g-3 mb-4">
     <div class="col-lg-6">
         <div class="card shadow-sm h-100">
-            <div class="card-header bg-white fw-semibold">
-                <i class="bi bi-person-lines-fill"></i> Informasi Nasabah & Lokasi
+            <div class="card-header fw-semibold">
+                <i class="bi bi-person-lines-fill"></i> {!! __('app.officer_pickups.customer_location_info') !!}
             </div>
             <div class="card-body">
                 <dl class="row mb-0">
-                    <dt class="col-sm-4">Kode</dt>
+                    <dt class="col-sm-4">{{ __('app.pickups.col_code') }}</dt>
                     <dd class="col-sm-8"><code>{{ $pickupRequest->code }}</code></dd>
 
-                    <dt class="col-sm-4">Tanggal Jadwal</dt>
+                    <dt class="col-sm-4">{{ __('app.officer_pickups.scheduled_date_label') }}</dt>
                     <dd class="col-sm-8 fw-semibold">{{ $pickupRequest->scheduled_date?->format('d-m-Y') ?? '-' }}</dd>
 
-                    <dt class="col-sm-4">Nasabah</dt>
+                    <dt class="col-sm-4">{{ __('app.dashboard.col_customer') }}</dt>
                     <dd class="col-sm-8">
                         {{ $pickupRequest->customer?->name }} (<code>{{ $pickupRequest->customer?->code }}</code>)
                         @if($pickupRequest->customer?->phone)
@@ -62,13 +62,13 @@
                         @endif
                     </dd>
 
-                    <dt class="col-sm-4">Alamat</dt>
+                    <dt class="col-sm-4">{{ __('app.customers.field_address') }}</dt>
                     <dd class="col-sm-8">{!! nl2br(e($pickupRequest->address)) !!}</dd>
 
-                    <dt class="col-sm-4">Koordinat</dt>
+                    <dt class="col-sm-4">{{ __('app.customers.coordinates') }}</dt>
                     <dd class="col-sm-8">{{ $pickupRequest->latitude }}, {{ $pickupRequest->longitude }}</dd>
 
-                    <dt class="col-sm-4">Catatan</dt>
+                    <dt class="col-sm-4">{{ __('app.officer_pickups.col_notes') }}</dt>
                     <dd class="col-sm-8 mb-0">{{ $pickupRequest->notes ?: '-' }}</dd>
                 </dl>
             </div>
@@ -77,8 +77,8 @@
 
     <div class="col-lg-6">
         <div class="card shadow-sm h-100">
-            <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <span class="fw-semibold"><i class="bi bi-pin-map"></i> Peta & Navigasi</span>
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span class="fw-semibold"><i class="bi bi-pin-map"></i> {!! __('app.officer_pickups.map_navigation') !!}</span>
                 <div class="d-flex flex-wrap gap-2">
                     <a href="https://www.google.com/maps?q={{ $pickupRequest->latitude }},{{ $pickupRequest->longitude }}"
                        target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">
@@ -99,16 +99,16 @@
 
 @if($pickupRequest->status === \App\Models\PickupRequest::STATUS_TERJADWAL)
     @php($oldItems = old('items', [['waste_type_id' => '', 'weight' => '']]))
-    <div class="card shadow-sm border-success">
+    <div class="card shadow-sm">
         <div class="card-header bg-success text-white d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <span class="fw-semibold"><i class="bi bi-clipboard2-check"></i> Catat Hasil Timbangan Penjemputan (1–10 Jenis Sampah)</span>
+            <span class="fw-semibold"><i class="bi bi-clipboard2-check"></i> {{ __('app.officer_pickups.record_results_title') }}</span>
             <button type="button" id="btn-add-row" class="btn btn-sm btn-light text-success fw-semibold">
-                <i class="bi bi-plus-circle"></i> Tambah Baris
+                <i class="bi bi-plus-circle"></i> {{ __('app.common.add_row') }}
             </button>
         </div>
         <div class="card-body">
             <p class="text-muted small mb-3">
-                Setiap baris akan disimpan sebagai satu transaksi setoran terpisah yang terhubung ke <code>{{ $pickupRequest->code }}</code>. Jenis sampah tidak boleh dobel.
+                {!! __('app.officer_pickups.record_results_hint', ['code' => '<code>' . e($pickupRequest->code) . '</code>']) !!}
             </p>
 
             <form method="POST" action="{{ route('petugas.penjemputan.complete', $pickupRequest) }}" novalidate>
@@ -119,7 +119,7 @@
                         <div class="row g-2 align-items-center mb-2 pickup-item-row">
                             <div class="col-md-6">
                                 <select name="items[{{ $idx }}][waste_type_id]" class="form-select" required>
-                                    <option value="">-- Pilih Jenis Sampah Aktif --</option>
+                                    <option value="">{{ __('app.officer_pickups.select_active_waste_type') }}</option>
                                     @foreach($wasteTypes as $wt)
                                         <option value="{{ $wt->id }}" @selected((int) ($row['waste_type_id'] ?? 0) === $wt->id)>
                                             {{ $wt->name }} — Rp {{ number_format($wt->price_per_unit, 2, ',', '.') }} / {{ $wt->unit }}
@@ -132,13 +132,13 @@
                                     <input type="number" step="0.001" min="0.001"
                                            name="items[{{ $idx }}][weight]"
                                            value="{{ $row['weight'] ?? '' }}"
-                                           class="form-control" placeholder="Berat (mis. 2.500)" required>
+                                           class="form-control" placeholder="{{ __('app.officer_pickups.weight_placeholder') }}" required>
                                     <span class="input-group-text">kg</span>
                                 </div>
                             </div>
                             <div class="col-md-2 text-end">
                                 <button type="button" class="btn btn-outline-danger btn-remove-row w-100">
-                                    <i class="bi bi-trash"></i> Hapus
+                                    <i class="bi bi-trash"></i> {{ __('app.common.delete') }}
                                 </button>
                             </div>
                         </div>
@@ -147,29 +147,29 @@
 
                 <div class="mt-4 d-flex flex-wrap gap-2">
                     <button type="submit" class="btn btn-success">
-                        <i class="bi bi-check2-circle"></i> Simpan Setoran & Selesaikan Penjemputan
+                        <i class="bi bi-check2-circle"></i> {!! __('app.officer_pickups.submit_complete') !!}
                     </button>
-                    <a href="{{ route('petugas.penjemputan.index') }}" class="btn btn-outline-secondary">Batal</a>
+                    <a href="{{ route('petugas.penjemputan.index') }}" class="btn btn-outline-secondary">{{ __('app.common.cancel') }}</a>
                 </div>
             </form>
         </div>
     </div>
 @elseif($pickupRequest->deposits->isNotEmpty())
     <div class="card shadow-sm">
-        <div class="card-header bg-white fw-semibold">
-            <i class="bi bi-receipt"></i> Bukti Setoran Hasil Penjemputan ({{ $pickupRequest->deposits->count() }} setoran)
+        <div class="card-header fw-semibold">
+            <i class="bi bi-receipt"></i> {{ __('app.officer_pickups.deposits_card_title', ['count' => $pickupRequest->deposits->count()]) }}
         </div>
         <div class="card-body">
             <div class="table-responsive d-none d-md-block">
                 <table class="table table-sm align-middle mb-0 sk-table">
                     <thead class="table-light">
                         <tr>
-                            <th>Kode Setoran</th>
-                            <th>Jenis Sampah</th>
-                            <th class="text-end">Berat</th>
-                            <th class="text-end">Harga Snapshot</th>
-                            <th class="text-end">Total Nilai</th>
-                            <th class="text-end">Bukti</th>
+                            <th>{{ __('app.pickups.col_deposit_code') }}</th>
+                            <th>{{ __('app.pickups.col_waste_type') }}</th>
+                            <th class="text-end">{{ __('app.pickups.col_weight') }}</th>
+                            <th class="text-end">{{ __('app.pickups.col_snapshot_price') }}</th>
+                            <th class="text-end">{{ __('app.pickups.col_total_value') }}</th>
+                            <th class="text-end">{{ __('app.common.receipt') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -181,7 +181,7 @@
                                 <td class="text-end">Rp {{ number_format($deposit->price_per_unit, 2, ',', '.') }}</td>
                                 <td class="text-end fw-semibold text-success">Rp {{ number_format($deposit->total_value, 2, ',', '.') }}</td>
                                 <td class="text-end">
-                                    <a href="{{ route('petugas.setoran.show', $deposit) }}" class="btn btn-sm btn-outline-primary">Bukti</a>
+                                    <a href="{{ route('petugas.setoran.show', $deposit) }}" class="btn btn-sm btn-outline-primary">{{ __('app.common.receipt') }}</a>
                                 </td>
                             </tr>
                         @endforeach
@@ -197,19 +197,19 @@
                             <span class="fw-semibold text-success">Rp {{ number_format($deposit->total_value, 2, ',', '.') }}</span>
                         </div>
                         <div class="sk-mobile-card__row">
-                            <span class="sk-mobile-card__label">Jenis Sampah</span>
+                            <span class="sk-mobile-card__label">{{ __('app.pickups.col_waste_type') }}</span>
                             <span class="sk-mobile-card__value">{{ $deposit->wasteType?->name }}</span>
                         </div>
                         <div class="sk-mobile-card__row">
-                            <span class="sk-mobile-card__label">Berat</span>
+                            <span class="sk-mobile-card__label">{{ __('app.pickups.col_weight') }}</span>
                             <span class="sk-mobile-card__value">{{ number_format($deposit->weight, 3, ',', '.') }} {{ $deposit->wasteType?->unit }}</span>
                         </div>
                         <div class="sk-mobile-card__row">
-                            <span class="sk-mobile-card__label">Harga Snapshot</span>
+                            <span class="sk-mobile-card__label">{{ __('app.pickups.col_snapshot_price') }}</span>
                             <span class="sk-mobile-card__value">Rp {{ number_format($deposit->price_per_unit, 2, ',', '.') }}</span>
                         </div>
                         <div class="sk-mobile-card__actions">
-                            <a href="{{ route('petugas.setoran.show', $deposit) }}" class="btn btn-sm btn-outline-primary w-100">Bukti</a>
+                            <a href="{{ route('petugas.setoran.show', $deposit) }}" class="btn btn-sm btn-outline-primary w-100">{{ __('app.common.receipt') }}</a>
                         </div>
                     </div>
                 @endforeach
@@ -218,7 +218,7 @@
     </div>
 @endif
 
-<a href="{{ route('petugas.penjemputan.index') }}" class="btn btn-link mt-3 px-0"><i class="bi bi-arrow-left"></i> Kembali ke daftar tugas</a>
+<a href="{{ route('petugas.penjemputan.index') }}" class="btn btn-link mt-3 px-0"><i class="bi bi-arrow-left"></i> {{ __('app.officer_pickups.back_to_tasks') }}</a>
 @endsection
 
 @push('scripts')

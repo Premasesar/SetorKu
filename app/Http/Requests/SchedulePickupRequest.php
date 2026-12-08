@@ -25,18 +25,15 @@ class SchedulePickupRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'scheduled_date' => 'tanggal jadwal penjemputan',
-            'officer_id' => 'petugas penjemput',
+            'scheduled_date' => __('validation.attributes.scheduled_pickup_date'),
+            'officer_id' => __('validation.attributes.pickup_officer'),
         ];
     }
 
     public function messages(): array
     {
         return [
-            'required' => 'Kolom :attribute wajib diisi.',
-            'date' => 'Format :attribute tidak valid.',
-            'after_or_equal' => 'Tanggal jadwal penjemputan tidak boleh sebelum hari ini.',
-            'integer' => 'Pilihan :attribute tidak valid.',
+            'after_or_equal' => __('validation.custom.scheduled_date.after_or_equal'),
         ];
     }
 }

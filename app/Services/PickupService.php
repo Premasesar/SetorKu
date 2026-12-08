@@ -52,7 +52,7 @@ class PickupService
         $cleanReason = trim($reason);
         if ($cleanReason === '') {
             throw ValidationException::withMessages([
-                'rejection_reason' => 'Alasan penolakan wajib diisi.',
+                'rejection_reason' => __('app.admin_pickups.err_reason_required'),
             ]);
         }
 
@@ -61,7 +61,9 @@ class PickupService
 
             if ($locked->status !== PickupRequest::STATUS_MENUNGGU) {
                 throw ValidationException::withMessages([
-                    'status' => "Penjemputan berstatus '{$locked->status}' tidak dapat ditolak. Penolakan hanya diizinkan dari status 'menunggu'.",
+                    'status' => __('app.admin_pickups.err_reject_invalid_status', [
+                        'status' => mb_strtolower($locked->statusLabel()),
+                    ]),
                 ]);
             }
 
@@ -85,7 +87,9 @@ class PickupService
 
             if ($locked->status !== PickupRequest::STATUS_MENUNGGU) {
                 throw ValidationException::withMessages([
-                    'status' => "Penjemputan berstatus '{$locked->status}' tidak dapat dijadwalkan ulang lewat aksi ini. Penjadwalan awal hanya diizinkan dari status 'menunggu'.",
+                    'status' => __('app.admin_pickups.err_schedule_invalid_status', [
+                        'status' => mb_strtolower($locked->statusLabel()),
+                    ]),
                 ]);
             }
 
@@ -115,7 +119,9 @@ class PickupService
 
             if ($locked->status !== PickupRequest::STATUS_TERJADWAL) {
                 throw ValidationException::withMessages([
-                    'status' => "Perubahan jadwal tidak diizinkan untuk penjemputan berstatus '{$locked->status}'. Hanya penjemputan berstatus 'terjadwal' yang dapat diubah jadwalnya.",
+                    'status' => __('app.admin_pickups.err_reschedule_invalid_status', [
+                        'status' => mb_strtolower($locked->statusLabel()),
+                    ]),
                 ]);
             }
 
@@ -151,25 +157,25 @@ class PickupService
         $count = count($items);
         if ($count < 1 || $count > 10) {
             throw ValidationException::withMessages([
-                'items' => 'Hasil penjemputan harus memuat antara 1 sampai 10 baris jenis sampah.',
+                'items' => __('app.officer_pickups.err_items_count'),
             ]);
         }
 
         $wasteTypeIds = array_map(static fn (array $row) => (int) ($row['waste_type_id'] ?? 0), $items);
         if (count($wasteTypeIds) !== count(array_unique($wasteTypeIds))) {
             throw ValidationException::withMessages([
-                'items' => 'Jenis sampah tidak boleh duplikat dalam satu penjemputan.',
+                'items' => __('app.officer_pickups.err_items_duplicate'),
             ]);
         }
 
         return DB::transaction(function () use ($pickupRequest, $items, $officer) {
             $locked = PickupRequest::whereKey($pickupRequest->id)->lockForUpdate()->firstOrFail();
 
-            abort_unless((int) $locked->officer_id === (int) $officer->id, 403, 'Tugas penjemputan ini bukan milik Anda.');
+            abort_unless((int) $locked->officer_id === (int) $officer->id, 403, __('app.officer_pickups.err_not_your_task'));
 
             if ($locked->status !== PickupRequest::STATUS_TERJADWAL) {
                 throw ValidationException::withMessages([
-                    'status' => 'Penjemputan ini tidak dalam status terjadwal atau sudah diselesaikan.',
+                    'status' => __('app.officer_pickups.err_not_scheduled'),
                 ]);
             }
 
@@ -201,7 +207,7 @@ class PickupService
 
         if ($officer === null) {
             throw ValidationException::withMessages([
-                'officer_id' => 'Petugas tidak valid atau sedang nonaktif.',
+                'officer_id' => __('app.admin_pickups.err_invalid_officer'),
             ]);
         }
 

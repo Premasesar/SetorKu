@@ -1,17 +1,17 @@
 @extends('layouts.ui-staff')
 
-@section('title', 'Tugas Penjemputan Saya')
+@section('title', __('app.officer_pickups.index_title'))
 
 @section('content')
 <x-page-hero
-    title="Tugas Penjemputan Terjadwal"
-    subtitle="Daftar tugas terjadwal Anda, diurutkan menurut tanggal jadwal dan urutan rute."
+    :title="__('app.officer_pickups.index_hero_title')"
+    :subtitle="__('app.officer_pickups.index_subtitle')"
     icon="bi-truck"
-    :breadcrumbs="['Portal Petugas', 'Tugas Penjemputan']"
+    :breadcrumbs="[__('app.portal_petugas'), __('app.nav.officer_pickups')]"
 >
     <x-slot:actions>
         <a href="{{ route('petugas.rute.show') }}" class="btn btn-outline-success btn-sm">
-            <i class="bi bi-map"></i> Halaman Peta Rute Saya
+            <i class="bi bi-map"></i> {{ __('app.officer_pickups.my_route_map_btn') }}
         </a>
     </x-slot:actions>
 </x-page-hero>
@@ -23,20 +23,20 @@
         @if($pickups->isEmpty())
             <x-empty-state
                 icon="bi-check2-circle"
-                message="Tidak ada tugas penjemputan terjadwal untuk Anda saat ini."
+                :message="__('app.officer_pickups.empty')"
             />
         @else
             <div class="table-responsive d-none d-md-block">
                 <table class="table table-hover align-middle sk-table">
                     <thead class="table-light">
                         <tr>
-                            <th>Urutan</th>
-                            <th>Kode</th>
-                            <th>Tgl Jadwal</th>
-                            <th>Nasabah</th>
-                            <th>Alamat</th>
-                            <th>Catatan</th>
-                            <th class="text-end">Aksi</th>
+                            <th>{{ __('app.officer_pickups.col_sequence') }}</th>
+                            <th>{{ __('app.pickups.col_code') }}</th>
+                            <th>{{ __('app.admin_pickups.col_scheduled_date') }}</th>
+                            <th>{{ __('app.dashboard.col_customer') }}</th>
+                            <th>{{ __('app.pickups.col_address') }}</th>
+                            <th>{{ __('app.officer_pickups.col_notes') }}</th>
+                            <th class="text-end">{{ __('app.common.actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -59,7 +59,7 @@
                                 <td>{{ \Illuminate\Support\Str::limit($pickup->notes ?? '-', 35) }}</td>
                                 <td class="text-end">
                                     <a href="{{ route('petugas.penjemputan.show', $pickup) }}" class="btn btn-sm btn-success">
-                                        Detail & Catat Hasil
+                                        {!! __('app.officer_pickups.detail_record') !!}
                                     </a>
                                 </td>
                             </tr>
@@ -83,23 +83,23 @@
                             <span class="fw-semibold small">{{ $pickup->scheduled_date?->format('d-m-Y') }}</span>
                         </div>
                         <div class="sk-mobile-card__row">
-                            <span class="sk-mobile-card__label">Nasabah</span>
+                            <span class="sk-mobile-card__label">{{ __('app.dashboard.col_customer') }}</span>
                             <span class="sk-mobile-card__value">
                                 {{ $pickup->customer?->name }}
                                 <small class="text-muted d-block">{{ $pickup->customer?->code }}</small>
                             </span>
                         </div>
                         <div class="sk-mobile-card__row">
-                            <span class="sk-mobile-card__label">Alamat</span>
+                            <span class="sk-mobile-card__label">{{ __('app.pickups.col_address') }}</span>
                             <span class="sk-mobile-card__value">{{ \Illuminate\Support\Str::limit($pickup->address, 50) }}</span>
                         </div>
                         <div class="sk-mobile-card__row">
-                            <span class="sk-mobile-card__label">Catatan</span>
+                            <span class="sk-mobile-card__label">{{ __('app.officer_pickups.col_notes') }}</span>
                             <span class="sk-mobile-card__value">{{ \Illuminate\Support\Str::limit($pickup->notes ?? '-', 35) }}</span>
                         </div>
                         <div class="sk-mobile-card__actions">
                             <a href="{{ route('petugas.penjemputan.show', $pickup) }}" class="btn btn-sm btn-success w-100">
-                                Detail & Catat Hasil
+                                {!! __('app.officer_pickups.detail_record') !!}
                             </a>
                         </div>
                     </div>
@@ -108,7 +108,7 @@
 
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <small class="text-muted">
-                    Menampilkan {{ $pickups->firstItem() }}–{{ $pickups->lastItem() }} dari {{ $pickups->total() }} tugas
+                    {{ __('app.pagination.showing') }} {{ $pickups->firstItem() }}–{{ $pickups->lastItem() }} {{ __('app.pagination.of') }} {{ $pickups->total() }} {{ __('app.pagination.items.tasks') }}
                 </small>
                 {{ $pickups->links() }}
             </div>

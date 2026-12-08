@@ -64,7 +64,7 @@ class OfficerController extends Controller
 
         return redirect()
             ->route('admin.petugas.show', $officer)
-            ->with('success', 'Akun petugas berhasil ditambahkan.');
+            ->with('success', __('app.officers.flash_created'));
     }
 
     public function show(Request $request, User $officer)
@@ -96,7 +96,7 @@ class OfficerController extends Controller
 
         return redirect()
             ->route('admin.petugas.show', $officer)
-            ->with('success', 'Data petugas berhasil diperbarui.');
+            ->with('success', __('app.officers.flash_updated'));
     }
 
     public function resetPassword(ResetOfficerPasswordRequest $request, User $officer)
@@ -108,7 +108,7 @@ class OfficerController extends Controller
 
         return redirect()
             ->route('admin.petugas.show', $officer)
-            ->with('success', 'Password petugas berhasil direset.');
+            ->with('success', __('app.officers.flash_password_reset'));
     }
 
     /**
@@ -126,7 +126,7 @@ class OfficerController extends Controller
 
         return redirect()
             ->route('admin.petugas.show', $officer)
-            ->with('success', 'Akun petugas berhasil dinonaktifkan.');
+            ->with('success', __('app.officers.flash_deactivated'));
     }
 
     /**
@@ -144,11 +144,11 @@ class OfficerController extends Controller
 
         return redirect()
             ->route('admin.petugas.show', $officer)
-            ->with('success', 'Akun petugas berhasil diaktifkan kembali.');
+            ->with('success', __('app.officers.flash_activated'));
     }
 
     private function ensureOfficerAccount(User $officer): void
     {
-        abort_unless($officer->isPetugas(), 403, 'Menu kelola petugas hanya berlaku untuk akun ber-role petugas.');
+        abort_unless($officer->isPetugas(), 403, __('app.officers.err_only_officer'));
     }
 }

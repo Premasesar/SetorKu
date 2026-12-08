@@ -1,19 +1,19 @@
 @extends('layouts.ui-staff')
 
-@section('title', 'Dashboard Admin')
+@section('title', __('app.dashboard.admin_title'))
 
 @section('hero')
     <x-page-hero
-        title="Dashboard Admin"
+        :title="__('app.dashboard.admin_title')"
         icon="bi-speedometer2"
-        :breadcrumbs="[['label' => 'Portal Admin'], ['label' => 'Dashboard']]"
+        :breadcrumbs="[['label' => __('app.portal_admin')], ['label' => __('app.nav.dashboard')]]"
     >
-        Selamat datang, {{ auth()->user()->name }}!
-        <span class="badge badge-admin ms-1">Admin</span>
+        {{ __('app.dashboard.welcome', ['name' => auth()->user()->name]) }}
+        <span class="badge badge-admin ms-1">{{ __('app.roles.admin') }}</span>
 
         <x-slot:actions>
             <a href="{{ route('admin.laporan.index') }}" class="btn btn-outline-success">
-                <i class="bi bi-journal-text"></i> Buka Laporan Bulanan
+                <i class="bi bi-journal-text"></i> {{ __('app.dashboard.open_monthly_report') }}
             </a>
         </x-slot:actions>
     </x-page-hero>
@@ -23,39 +23,39 @@
 <div class="row g-3 mb-4">
     <div class="col-md-3">
         <x-stat-card
-            label="Nasabah Aktif"
-            :value="number_format($stats['active_customers_count'], 0, ',', '.')"
+            :label="__('app.dashboard.active_customers')"
+            :value="format_angka($stats['active_customers_count'], 0)"
             icon="bi-people"
-            variant="success"
+            variant="violet"
             :accent="true"
         />
     </div>
     <div class="col-md-3">
         <x-stat-card
-            label="Total Saldo Seluruh Nasabah"
-            :value="'Rp ' . number_format($stats['total_customer_balance'], 2, ',', '.')"
+            :label="__('app.dashboard.total_customer_balance')"
+            :value="format_rupiah($stats['total_customer_balance'], 2)"
             icon="bi-wallet2"
-            variant="primary"
+            variant="emerald"
             :accent="true"
             :compact="true"
         />
     </div>
     <div class="col-md-3">
         <x-stat-card
-            :label="'Setoran Bulan Ini (' . $stats['month_deposits']['count'] . ' trx)'"
-            :value="'Rp ' . number_format($stats['month_deposits']['total_value'], 2, ',', '.')"
-            :hint="'Total Berat: ' . number_format($stats['month_deposits']['total_weight'], 3, ',', '.') . ' kg'"
+            :label="__('app.dashboard.deposits_this_month') . ' (' . $stats['month_deposits']['count'] . ' trx)'"
+            :value="format_rupiah($stats['month_deposits']['total_value'], 2)"
+            :hint="__('app.dashboard.total_weight') . ': ' . format_angka($stats['month_deposits']['total_weight'], 3) . ' kg'"
             icon="bi-arrow-down-circle"
-            variant="success"
+            variant="sky"
             :compact="true"
         />
     </div>
     <div class="col-md-3">
         <x-stat-card
-            :label="'Penarikan Bulan Ini (' . $stats['month_withdrawals']['count'] . ' trx)'"
-            :value="'Rp ' . number_format($stats['month_withdrawals']['total_amount'], 2, ',', '.')"
+            :label="__('app.dashboard.withdrawals_this_month') . ' (' . $stats['month_withdrawals']['count'] . ' trx)'"
+            :value="format_rupiah($stats['month_withdrawals']['total_amount'], 2)"
             icon="bi-arrow-up-circle"
-            variant="danger"
+            variant="rose"
             :compact="true"
         />
     </div>
@@ -64,7 +64,7 @@
 <div class="row g-3 mb-4">
     <div class="col-lg-5">
         <div class="card shadow-sm h-100">
-            <div class="card-header bg-white fw-semibold"><i class="bi bi-truck text-success me-1"></i> Ringkasan Penjemputan per Status</div>
+            <div class="card-header fw-semibold"><i class="bi bi-truck text-success me-1"></i> {{ __('app.dashboard.pickup_summary') }}</div>
             <div class="card-body">
                 <div class="row g-2 text-center">
                     @foreach(\App\Enums\PickupStatus::cases() as $case)
@@ -84,17 +84,17 @@
 
     <div class="col-lg-7">
         <div class="card shadow-sm h-100">
-            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <div class="card-header d-flex justify-content-between align-items-center">
                 <span class="fw-semibold">
-                    <i class="bi bi-calendar-event text-success me-1"></i> Penjemputan Terjadwal Hari Ini ({{ $stats['today_scheduled_pickups']->count() }})
+                    <i class="bi bi-calendar-event text-success me-1"></i> {{ __('app.dashboard.today_scheduled_pickups') }} ({{ $stats['today_scheduled_pickups']->count() }})
                 </span>
-                <a href="{{ route('admin.penjemputan.index', ['status' => 'terjadwal', 'date' => now()->toDateString()]) }}" class="btn btn-sm btn-link">Lihat Semua</a>
+                <a href="{{ route('admin.penjemputan.index', ['status' => 'terjadwal', 'date' => now()->toDateString()]) }}" class="btn btn-sm btn-link">{{ __('app.common.view_all') }}</a>
             </div>
             <div class="card-body">
                 @if($stats['today_scheduled_pickups']->isEmpty())
                     <x-empty-state
                         icon="bi-calendar-check"
-                        message="Tidak ada penjemputan terjadwal untuk hari ini."
+                        :message="__('app.dashboard.no_today_pickups')"
                         :compact="true"
                     />
                 @else
@@ -102,10 +102,10 @@
                         <table class="table table-sm align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Kode</th>
-                                    <th>Nasabah</th>
-                                    <th>Petugas</th>
-                                    <th class="text-end">Aksi</th>
+                                    <th>{{ __('app.pickups.col_code') }}</th>
+                                    <th>{{ __('app.dashboard.col_customer') }}</th>
+                                    <th>{{ __('app.pickups.col_officer') }}</th>
+                                    <th class="text-end">{{ __('app.common.actions') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -115,7 +115,7 @@
                                         <td>{{ $pickup->customer?->name }}</td>
                                         <td>{{ $pickup->officer?->name ?? '-' }}</td>
                                         <td class="text-end">
-                                            <a href="{{ route('admin.penjemputan.show', $pickup) }}" class="btn btn-sm btn-outline-primary">Detail</a>
+                                            <a href="{{ route('admin.penjemputan.show', $pickup) }}" class="btn btn-sm btn-outline-primary">{{ __('app.common.detail') }}</a>
                                         </td>
                                     </tr>
                                 @endforeach

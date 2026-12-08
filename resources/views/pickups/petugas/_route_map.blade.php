@@ -29,23 +29,26 @@
 @endonce
 
 <div class="card shadow-sm mb-4">
-    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
         <span class="fw-semibold">
-            <i class="bi bi-map"></i> Peta Rute Penjemputan Saya ({{ $todayRoute['date'] }}) — Read-Only
+            <i class="bi bi-map"></i> {{ __('app.officer_pickups.route_map_header', ['date' => $todayRoute['date']]) }}
         </span>
         @if(!empty($todayRoute['markers']))
             <span class="badge bg-success">
-                {{ count($todayRoute['markers']) }} titik | Estimasi garis lurus: {{ number_format($todayRoute['total_distance_km'], 2, ',', '.') }} km
+                {{ __('app.officer_pickups.route_map_badge', [
+                    'count' => count($todayRoute['markers']),
+                    'distance' => number_format($todayRoute['total_distance_km'], 2, ',', '.'),
+                ]) }}
             </span>
         @endif
     </div>
     <div class="card-body">
         @if(empty($todayRoute['markers']))
-            <p class="text-muted mb-0">Belum ada titik tugas penjemputan berkoordinat valid pada tanggal {{ $todayRoute['date'] }}.</p>
+            <p class="text-muted mb-0">{{ __('app.officer_pickups.route_map_empty', ['date' => $todayRoute['date']]) }}</p>
         @else
             <div id="officer-route-map" class="sk-map sk-map--md rounded border mb-2" style="height: 340px;"></div>
             <small class="text-muted">
-                Urutan mengikuti hasil optimasi urutan rute Admin. Titik awal & akhir adalah <strong>{{ $todayRoute['depot']['name'] }}</strong> (jarak garis lurus Haversine).
+                {!! __('app.officer_pickups.route_map_footnote', ['depot' => '<strong>' . e($todayRoute['depot']['name']) . '</strong>']) !!}
             </small>
         @endif
     </div>
@@ -59,6 +62,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const depot = @json($todayRoute['depot']);
     const markers = @json($todayRoute['markers']);
     const polylineCoords = @json($todayRoute['polyline']);
+    const depotPopupSub = @json(__('app.officer_pickups.depot_popup_sub'));
 
     const map = L.map('officer-route-map').setView([depot.lat, depot.lng], 13);
 
@@ -76,7 +80,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     L.marker([depot.lat, depot.lng], { icon: depotIcon })
         .addTo(map)
-        .bindPopup('<strong>0. ' + depot.name + '</strong><br>Titik Berangkat & Kembali');
+        .bindPopup('<strong>0. ' + depot.name + '</strong><br>' + depotPopupSub);
 
     markers.forEach(function (stop) {
         const icon = L.divIcon({

@@ -99,7 +99,7 @@ class DepositController extends Controller
 
         return redirect()
             ->route('petugas.setoran.show', $deposit)
-            ->with('success', 'Setoran berhasil dicatat dan saldo nasabah telah diperbarui.');
+            ->with('success', __('app.deposits.flash_recorded'));
     }
 
     public function show(Request $request, Deposit $deposit)

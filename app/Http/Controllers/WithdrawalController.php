@@ -92,7 +92,7 @@ class WithdrawalController extends Controller
 
         return redirect()
             ->route('petugas.penarikan.show', $withdrawal)
-            ->with('success', 'Penarikan saldo berhasil dicatat dan saldo nasabah telah diperbarui.');
+            ->with('success', __('app.withdrawals.flash_recorded'));
     }
 
     public function show(Request $request, Withdrawal $withdrawal)

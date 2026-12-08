@@ -44,7 +44,7 @@ class CustomerPickupController extends Controller
 
         return redirect()
             ->route('nasabah.penjemputan.show', $pickup)
-            ->with('success', 'Pengajuan penjemputan berhasil dikirim dan menunggu konfirmasi admin.');
+            ->with('success', __('app.pickups.flash_submitted'));
     }
 
     public function show(Request $request, PickupRequest $pickupRequest)
@@ -63,7 +63,7 @@ class CustomerPickupController extends Controller
         abort_unless($request->user()?->isNasabah(), 403);
 
         $customer = $request->user()->customer;
-        abort_if($customer === null, 404, 'Profil nasabah belum tersedia.');
+        abort_if($customer === null, 404, __('app.portal.err_profile_unavailable'));
 
         return $customer;
     }

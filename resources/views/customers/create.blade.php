@@ -1,22 +1,22 @@
 @extends('layouts.ui-staff')
 
-@section('title', 'Tambah Nasabah')
+@section('title', __('app.customers.create_title'))
 
 @section('content')
 @php($routePrefix = auth()->user()->isAdmin() ? 'admin.nasabah' : 'petugas.nasabah')
 
 <x-page-hero
-    title="Tambah Nasabah"
-    subtitle="Daftarkan nasabah baru beserta akun login Portal Nasabah."
+    :title="__('app.customers.create_title')"
+    :subtitle="__('app.customers.subtitle')"
     icon="bi-person-plus"
     :breadcrumbs="[
-        ['label' => 'Data Nasabah', 'url' => route($routePrefix . '.index')],
-        ['label' => 'Tambah'],
+        ['label' => __('app.customers.title'), 'url' => route($routePrefix . '.index')],
+        ['label' => __('app.customers.create_title')],
     ]"
 >
     <x-slot:actions>
         <a href="{{ route($routePrefix . '.index') }}" class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-arrow-left"></i> Kembali
+            <i class="bi bi-arrow-left"></i> {{ __('app.common.back') }}
         </a>
     </x-slot:actions>
 </x-page-hero>
@@ -28,8 +28,8 @@
             @include('customers._form')
 
             <div class="mt-4 d-flex flex-wrap gap-2">
-                <button type="submit" class="btn btn-success"><i class="bi bi-save"></i> Simpan</button>
-                <a href="{{ route($routePrefix . '.index') }}" class="btn btn-outline-secondary">Batal</a>
+                <button type="submit" class="btn btn-success"><i class="bi bi-save"></i> {{ __('app.common.save') }}</button>
+                <a href="{{ route($routePrefix . '.index') }}" class="btn btn-outline-secondary">{{ __('app.common.cancel') }}</a>
             </div>
         </form>
     </div>

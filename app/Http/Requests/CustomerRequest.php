@@ -31,30 +31,18 @@ abstract class CustomerRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name' => 'nama',
-            'address' => 'alamat',
-            'phone' => 'nomor HP',
-            'latitude' => 'latitude',
-            'longitude' => 'longitude',
-            'email' => 'email',
-            'password' => 'password',
+            'name' => __('validation.attributes.name'),
+            'address' => __('validation.attributes.address'),
+            'phone' => __('validation.attributes.phone'),
+            'latitude' => __('validation.attributes.latitude'),
+            'longitude' => __('validation.attributes.longitude'),
+            'email' => __('validation.attributes.email'),
+            'password' => __('validation.attributes.password'),
         ];
     }
 
     public function messages(): array
     {
-        return [
-            'required' => 'Kolom :attribute wajib diisi.',
-            'string' => 'Kolom :attribute harus berupa teks.',
-            'max' => 'Kolom :attribute maksimal :max karakter.',
-            'min' => 'Kolom :attribute minimal :min karakter.',
-            'email' => 'Format :attribute tidak valid.',
-            'unique' => ':attribute sudah digunakan.',
-            'numeric' => 'Kolom :attribute harus berupa angka.',
-            'between' => 'Kolom :attribute harus bernilai antara :min sampai :max.',
-            'confirmed' => 'Konfirmasi :attribute tidak cocok.',
-            'required_with' => 'Kolom :attribute wajib diisi jika :values diisi.',
-            'regex' => 'Format :attribute tidak valid.',
-        ];
+        return [];
     }
 }

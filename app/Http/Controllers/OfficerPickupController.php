@@ -26,7 +26,7 @@ class OfficerPickupController extends Controller
         abort_unless($request->user()?->isPetugas(), 403);
 
         if ($request->filled('officer_id') && (int) $request->query('officer_id') !== (int) $request->user()->id) {
-            abort(403, 'Anda tidak diizinkan melihat rute petugas lain.');
+            abort(403, __('app.officer_pickups.err_other_officer_route'));
         }
 
         $pickups = PickupRequest::with('customer')
@@ -54,7 +54,7 @@ class OfficerPickupController extends Controller
             ? (int) $officer->id
             : ($request->filled('officer_id') ? (int) $request->query('officer_id') : (int) $request->user()->id);
 
-        abort_unless($targetOfficerId === (int) $request->user()->id, 403, 'Anda tidak diizinkan melihat rute petugas lain.');
+        abort_unless($targetOfficerId === (int) $request->user()->id, 403, __('app.officer_pickups.err_other_officer_route'));
 
         $date = (string) $request->query('date', now()->toDateString());
         if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
@@ -92,6 +92,9 @@ class OfficerPickupController extends Controller
 
         return redirect()
             ->route('petugas.penjemputan.show', $pickupRequest)
-            ->with('success', "Penjemputan {$pickupRequest->code} selesai dicatat ({$deposits->count()} setoran dibuat).");
+            ->with('success', __('app.officer_pickups.flash_completed', [
+                'code' => $pickupRequest->code,
+                'count' => $deposits->count(),
+            ]));
     }
 }

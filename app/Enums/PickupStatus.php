@@ -24,12 +24,7 @@ enum PickupStatus: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::Menunggu => 'Menunggu',
-            self::Ditolak => 'Ditolak',
-            self::Terjadwal => 'Terjadwal',
-            self::Selesai => 'Selesai',
-        };
+        return __('app.pickup_status.' . $this->value);
     }
 
     public function badgeClass(): string
