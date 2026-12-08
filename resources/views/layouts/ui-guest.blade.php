@@ -15,6 +15,75 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <!-- SetorKu Theme (Ecological Modernism) -->
     <link href="{{ asset('css/setorku-theme.css') }}" rel="stylesheet">
+    <style>
+        /* Panel Kiri: Gradasi hijau gelap yang meredup halus tanpa pantulan putih mencolok */
+        .sk-guest__aside {
+            position: relative;
+            background-image: 
+                linear-gradient(
+                    90deg, 
+                    rgba(5, 30, 18, 0.94) 0%, 
+                    rgba(8, 44, 27, 0.84) 65%, 
+                    rgba(18, 68, 43, 0.72) 90%,
+                    rgba(42, 98, 68, 0.55) 100%
+                ),
+                url("{{ asset('images/bank-sampah.jpg') }}"),
+                url("https://images.unsplash.com/photo-1595278069441-2cf29f8005a4?auto=format&fit=crop&w=1200&q=80") !important;
+            background-size: cover !important;
+            background-position: center center !important;
+            background-repeat: no-repeat !important;
+        }
+
+        /* Transisi perbatasan menggunakan warna hijau sage redup (bukan putih terang) */
+        .sk-guest__aside::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 32px;
+            background: linear-gradient(90deg, rgba(212, 228, 218, 0) 0%, rgba(212, 228, 218, 0.65) 100%);
+            pointer-events: none;
+        }
+
+        /* Panel Kanan: Warna putih dipudarkan menjadi hijau sage pastel yang teduh di mata */
+        .sk-guest__panel {
+            background: linear-gradient(90deg, #d4e4da 0%, #e1ede5 30%, #eaf2ed 100%) !important;
+        }
+
+        /* Wrapper Kartu Form */
+        .sk-guest__card {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Aura cahaya hijau di belakang kotak form */
+        .sk-guest__card::before {
+            content: "";
+            position: absolute;
+            inset: -28px;
+            background: radial-gradient(
+                circle,
+                rgba(20, 118, 72, 0.30) 0%,
+                rgba(15, 98, 58, 0.15) 55%,
+                rgba(225, 237, 229, 0) 78%
+            );
+            border-radius: 32px;
+            filter: blur(20px);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Kotak Form: Putih gading/sage lembut dengan pendaran cahaya hijau */
+        .sk-guest__card .card {
+            background-color: rgba(233, 240, 234, 0.86) !important;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(25, 135, 84, 0.24) !important;
+            box-shadow: 
+                0 0 40px 8px rgba(20, 118, 72, 0.22),
+                0 12px 28px -6px rgba(6, 44, 27, 0.15) !important;
+        }
+    </style>
     @stack('styles')
 </head>
 <body class="sk-theme">
