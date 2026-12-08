@@ -164,3 +164,7 @@ php artisan migrate:status
   - Tambahkan 1 akun Petugas melalui **Kelola Petugas** menggunakan email Google petugas, lalu uji login Google Petugas.
   - Uji pendaftaran mandiri Nasabah via **Daftar dengan Google** → lengkapi formulir + peta → masuk `/nasabah/dashboard` (saldo awal `Rp 0`), cek **Profil Saya** & **Ubah Profil** (peta kunci/buka titik), serta cek **Kartu Saya** (QR Code).
 - [ ] **Log Bersih**: Cek tab **Logs** di dashboard Render → tidak ada exception fatal (`PDOException`, `MissingAppKeyException`, atau `Permission denied`).
+- [ ] **Aset Hero, Peta OSM, & Geocoding**:
+  - Panel hero halaman login memakai `public/images/bank-sampah.jpg` jika tersedia, atau otomatis fallback ke foto Unsplash. Jika ingin mandiri tanpa bergantung CDN Unsplash, tempatkan gambar lokal di `public/images/bank-sampah.jpg`.
+  - Peta Leaflet (tile OpenStreetMap) dan fitur pencarian lokasi `/api/geocode` (Nominatim + fallback Photon) memerlukan akses internet keluar dari server produksi serta `APP_URL` produksi yang benar (dipakai otomatis oleh `GeocodeController` sebagai header `User-Agent`).
+  - Jika ke depan memakai penyimpanan file publik di `storage/app/public`, jalankan `php artisan storage:link` (tidak wajib untuk fitur saat ini karena seluruh aset publik langsung berada di `public/`).
