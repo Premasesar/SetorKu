@@ -1,4 +1,4 @@
-# Dockerfile untuk SetorKu (Laravel 11 + PHP 8.3 Apache)
+# Dockerfile untuk SetorKu (Laravel 12 + PHP 8.3 Apache)
 # Mendukung port dinamis $PORT dari Render (default 10000) dan database eksternal TLS (TiDB Cloud).
 
 FROM php:8.3-apache
@@ -49,13 +49,19 @@ COPY . /var/www/html
 # 7. Pasang dependensi PHP untuk production (tanpa paket dev)
 RUN composer install --no-dev --optimize-autoloader --no-interaction
 
-# 8. Atur izin direktori storage dan cache
-RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
+# 8. Pastikan direktori storage & cache tersedia dan atur izinnya
+RUN mkdir -p /var/www/html/storage/framework/sessions \
+        /var/www/html/storage/framework/views \
+        /var/www/html/storage/framework/cache/data \
+        /var/www/html/storage/logs \
+        /var/www/html/bootstrap/cache \
+    && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
     && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
-# 9. Siapkan entrypoint script
+# 9. Siapkan entrypoint script (pastikan line ending LF & executable)
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh
+RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh \
+    && chmod +x /usr/local/bin/entrypoint.sh
 
 # 10. Port dinamis (Render memberikan PORT, default 10000)
 ENV PORT=10000
