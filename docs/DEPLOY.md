@@ -6,7 +6,7 @@ Dokumen ini berisi panduan teknis resmi deployment aplikasi **SetorKu (Sistem In
 
 ## 1. Arsitektur & Karakteristik Aplikasi
 
-- **Framework**: Laravel 11 (PHP 8.3)
+- **Framework**: Laravel 12 (PHP 8.3)
 - **Database**: MySQL 8.0+ atau MariaDB 10.5+ (UTF8mb4)
 - **Frontend / Aset**:
   - Seluruh layout dan komponen visual SetorKu menggunakan CSS statis (`public/css/setorku-theme.css`) dan script mandiri (`public/js/map-picker.js`).
@@ -327,9 +327,12 @@ php artisan key:generate --show
 | `APP_NAME` | `SetorKu` |
 | `APP_ENV` | `production` |
 | `APP_DEBUG` | `false` |
+| `APP_LOCALE` | `id` |
+| `APP_FALLBACK_LOCALE` | `id` |
 | `APP_KEY` | *(hasil `php artisan key:generate --show`, format `base64:...`)* |
 | `APP_URL` | `https://<nama-app-anda>.onrender.com` |
 | `LOG_CHANNEL` | `stderr` |
+| `LOG_LEVEL` | `warning` |
 | `DB_CONNECTION` | `mysql` |
 | `DB_HOST` | *(Host TiDB Cloud Anda)* |
 | `DB_PORT` | `4000` |
@@ -337,8 +340,13 @@ php artisan key:generate --show
 | `DB_USERNAME` | *(Username TiDB Cloud)* |
 | `DB_PASSWORD` | *(Password TiDB Cloud)* |
 | `DB_SSL_CA` | `/etc/ssl/certs/ca-certificates.crt` |
+| `DB_SSL_VERIFY_SERVER_CERT` | `true` |
 | `SESSION_DRIVER` | `database` |
 | `SESSION_SECURE_COOKIE` | `true` |
+| `SESSION_HTTP_ONLY` | `true` |
+| `SESSION_SAME_SITE` | `lax` |
+| `CACHE_STORE` | `database` |
+| `QUEUE_CONNECTION` | `database` |
 | `GOOGLE_CLIENT_ID` | *(Client ID dari Google Cloud Console)* |
 | `GOOGLE_CLIENT_SECRET` | *(Client Secret dari Google Cloud Console)* |
 | `GOOGLE_REDIRECT_URI` | `https://<nama-app-anda>.onrender.com/auth/google/callback` |
@@ -347,7 +355,7 @@ php artisan key:generate --show
 | `BANK_SAMPAH_LAT` | `-7.7970680` |
 | `BANK_SAMPAH_LNG` | `110.3705290` |
 
-*(Opsi Blueprint: Anda juga dapat menggunakan file `render.yaml` yang disertakan di repository dengan memilih menu **New +** -> **Blueprint** di Render).*
+*(Opsi Blueprint: Anda juga dapat menggunakan file `render.yaml` yang disertakan di repository dengan memilih menu **New +** -> **Blueprint** di Render. Lihat checklist eksekusi langkah demi langkah di [`docs/DEPLOY_CHECKLIST.md`](DEPLOY_CHECKLIST.md)).*
 
 ### Catatan Kompatibilitas TiDB:
 - **Pessimistic Locking (`lockForUpdate`)**: TiDB Cloud secara default menggunakan model transaksi *pessimistic* (`tidb_txn_mode = 'pessimistic'`). Pemanggilan `Customer::whereKey(...)->lockForUpdate()` pada `DepositService` dan `WithdrawalService` kompatibel penuh dengan InnoDB MySQL.
