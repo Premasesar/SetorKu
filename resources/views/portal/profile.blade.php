@@ -1,6 +1,25 @@
-@extends('layouts.app')
+@extends('layouts.ui-nasabah')
 
 @section('title', 'Profil Saya')
+
+@section('hero')
+<x-page-hero
+    title="Profil Saya"
+    icon="bi-person-gear"
+    :breadcrumbs="[['label' => 'Portal Nasabah', 'url' => route('nasabah.dashboard')], 'Profil Saya']"
+>
+    Informasi akun, data diri, dan titik lokasi rumah untuk {{ $customer->name }} ({{ $customer->code }}).
+
+    <x-slot:actions>
+        <a href="{{ route('nasabah.profil.ubah') }}" class="btn btn-light fw-semibold">
+            <i class="bi bi-pencil-square me-1"></i> Ubah Profil
+        </a>
+        <a href="{{ route('nasabah.dashboard') }}" class="btn btn-outline-secondary">
+            Kembali
+        </a>
+    </x-slot:actions>
+</x-page-hero>
+@endsection
 
 @section('content')
 @php
@@ -10,34 +29,26 @@
         : '-';
 @endphp
 
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <h4 class="fw-bold mb-0"><i class="bi bi-person-gear"></i> Profil Saya</h4>
-    <div class="d-flex flex-wrap gap-2">
-        <a href="{{ route('nasabah.profil.ubah') }}" class="btn btn-success">
-            <i class="bi bi-pencil-square"></i> Ubah Profil
-        </a>
-        <a href="{{ route('nasabah.dashboard') }}" class="btn btn-outline-secondary">
-            Kembali
-        </a>
-    </div>
-</div>
-
 <div class="row g-3">
     <div class="col-lg-4">
-        <div class="card shadow-sm">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+                <h2 class="h6 fw-bold mb-0">
+                    <i class="bi bi-person-badge me-2 text-success"></i>Informasi Akun
+                </h2>
+            </div>
             <div class="card-body">
-                <h6 class="text-muted mb-3">Informasi Akun</h6>
-                <dl class="row mb-0">
-                    <dt class="col-5">Kode</dt>
-                    <dd class="col-7"><code>{{ $customer->code }}</code></dd>
+                <dl class="row mb-0 g-2">
+                    <dt class="col-5 text-muted">Kode</dt>
+                    <dd class="col-7 mb-1"><code>{{ $customer->code }}</code></dd>
 
-                    <dt class="col-5">Peran</dt>
-                    <dd class="col-7"><span class="badge badge-nasabah">Nasabah</span></dd>
+                    <dt class="col-5 text-muted">Peran</dt>
+                    <dd class="col-7 mb-1"><x-status-pill status="nasabah" label="Nasabah" /></dd>
 
-                    <dt class="col-5">Email</dt>
-                    <dd class="col-7">{{ auth()->user()->email }}</dd>
+                    <dt class="col-5 text-muted">Email</dt>
+                    <dd class="col-7 mb-1 text-break">{{ auth()->user()->email }}</dd>
 
-                    <dt class="col-5">Saldo</dt>
+                    <dt class="col-5 text-muted">Saldo</dt>
                     <dd class="col-7 fw-bold text-success mb-0">Rp {{ number_format($customer->balance, 2, ',', '.') }}</dd>
                 </dl>
             </div>
@@ -46,19 +57,23 @@
 
     <div class="col-lg-8">
         <div class="card shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h2 class="h6 fw-bold mb-0">
+                    <i class="bi bi-card-text me-2 text-success"></i>Data Diri
+                </h2>
+            </div>
             <div class="card-body">
-                <h6 class="text-muted mb-3">Data Diri</h6>
                 <dl class="row mb-3">
-                    <dt class="col-sm-4">Nama Lengkap</dt>
+                    <dt class="col-sm-4 text-muted">Nama Lengkap</dt>
                     <dd class="col-sm-8">{{ $customer->name }}</dd>
 
-                    <dt class="col-sm-4">Alamat</dt>
+                    <dt class="col-sm-4 text-muted">Alamat</dt>
                     <dd class="col-sm-8">{!! nl2br(e($customer->address)) !!}</dd>
 
-                    <dt class="col-sm-4">No. HP</dt>
+                    <dt class="col-sm-4 text-muted">No. HP</dt>
                     <dd class="col-sm-8">{{ $phoneDisplay }}</dd>
 
-                    <dt class="col-sm-4">Koordinat</dt>
+                    <dt class="col-sm-4 text-muted">Koordinat</dt>
                     <dd class="col-sm-8 mb-0">
                         @if($hasCoords)
                             <code>{{ $customer->latitude }}, {{ $customer->longitude }}</code>
@@ -80,7 +95,7 @@
                     />
                 @else
                     <div class="alert alert-light border mb-0">
-                        <i class="bi bi-geo-alt text-muted"></i> Titik lokasi rumah belum ditentukan.
+                        <i class="bi bi-geo-alt text-muted me-1"></i> Titik lokasi rumah belum ditentukan.
                     </div>
                 @endif
             </div>

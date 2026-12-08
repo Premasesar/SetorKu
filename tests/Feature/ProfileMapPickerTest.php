@@ -164,9 +164,9 @@ class ProfileMapPickerTest extends TestCase
         $this->assertMatchesRegularExpression('/<input[^>]*name="latitude"[^>]*readonly[^>]*value="-7\.7654321"/s', $htmlSaved);
         $this->assertMatchesRegularExpression('/<input[^>]*name="longitude"[^>]*readonly[^>]*value="110\.3789012"/s', $htmlSaved);
 
-        // Menu "Profil Saya" di sidebar tetap berstatus active pada halaman ubah
+        // Menu "Profil Saya" pada navigasi atas tetap berstatus active pada halaman ubah
         $this->assertMatchesRegularExpression(
-            '/<a\s+class="nav-link\s+active"\s+href="' . preg_quote(route('nasabah.profil.edit'), '/') . '">/s',
+            '/<a\s+class="sk-topnav__link\s+active"\s+href="' . preg_quote(route('nasabah.profil.edit'), '/') . '">/s',
             $htmlSaved
         );
 
