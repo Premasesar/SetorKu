@@ -1,6 +1,6 @@
 @extends('layouts.ui-nasabah')
 
-@section('title', 'Ajukan Penjemputan Sampah')
+@section('title', __('app.pickups.create_title'))
 
 @push('styles')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -12,19 +12,19 @@
 
 @section('hero')
 <x-page-hero
-    title="Ajukan Penjemputan Sampah"
+    :title="__('app.pickups.create_title')"
     icon="bi-truck"
     :breadcrumbs="[
-        ['label' => 'Portal Nasabah', 'url' => route('nasabah.dashboard')],
-        ['label' => 'Penjemputan Saya', 'url' => route('nasabah.penjemputan.index')],
-        'Ajukan Penjemputan',
+        ['label' => __('app.portal_nasabah'), 'url' => route('nasabah.dashboard')],
+        ['label' => __('app.pickups.nasabah_breadcrumb'), 'url' => route('nasabah.penjemputan.index')],
+        __('app.pickups.create_crumb'),
     ]"
 >
-    Tentukan tanggal, alamat, dan titik lokasi penjemputan sampah Anda di peta.
+    {{ __('app.pickups.create_subtitle') }}
 
     <x-slot:actions>
         <a href="{{ route('nasabah.penjemputan.index') }}" class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-arrow-left me-1"></i>Kembali
+            <i class="bi bi-arrow-left me-1"></i>{{ __('app.common.back') }}
         </a>
     </x-slot:actions>
 </x-page-hero>
@@ -32,15 +32,15 @@
 
 @section('content')
 <div class="card shadow-sm">
-    <div class="card-header bg-white py-3">
+    <div class="card-header py-3">
         <h2 class="h6 fw-bold mb-0">
-            <i class="bi bi-clipboard-plus me-2 text-success"></i>Formulir Pengajuan Penjemputan
+            <i class="bi bi-clipboard-plus me-2 text-success"></i>{{ __('app.pickups.create_form_title') }}
         </h2>
     </div>
     <div class="card-body">
         @if($errors->any())
             <div class="alert alert-danger" role="alert">
-                <i class="bi bi-exclamation-triangle-fill me-1"></i> Pengajuan gagal dikirim. Periksa kembali isian berikut.
+                <i class="bi bi-exclamation-triangle-fill me-1"></i> {{ __('app.pickups.create_error') }}
             </div>
         @endif
 
@@ -49,7 +49,7 @@
 
             <div class="row g-3 mb-3">
                 <div class="col-md-5">
-                    <label for="requested_date" class="form-label fw-semibold">Tanggal Penjemputan yang Diinginkan <span class="text-danger">*</span></label>
+                    <label for="requested_date" class="form-label fw-semibold">{{ __('app.pickups.field_requested_date') }} <span class="text-danger">*</span></label>
                     <input type="date" id="requested_date" name="requested_date"
                            min="{{ now()->toDateString() }}"
                            class="form-control @error('requested_date') is-invalid @enderror"
@@ -59,15 +59,16 @@
             </div>
 
             <div class="mb-3">
-                <label for="address" class="form-label fw-semibold">Alamat Penjemputan <span class="text-danger">*</span></label>
+                <label for="address" class="form-label fw-semibold">{{ __('app.pickups.field_address') }} <span class="text-danger">*</span></label>
                 <textarea id="address" name="address" rows="3" maxlength="1000"
                           class="form-control @error('address') is-invalid @enderror" required>{{ old('address', $customer->address) }}</textarea>
                 @error('address') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
 
             <div class="mb-3">
-                <label class="form-label fw-semibold">Pilih Titik Lokasi di Peta <span class="text-danger">*</span></label>
-                <div class="form-text mt-0 mb-2">Klik pada peta atau geser penanda untuk memilih titik koordinat penjemputan di Indonesia.</div>
+                <label class="form-label fw-semibold">{{ __('app.pickups.field_map_label') }} <span class="text-danger">*</span></label>
+                <div class="form-text mt-0 mb-2">{{ __('app.pickups.field_map_hint') }}</div>
+                @include('partials._map_search', ['id' => 'pickup-map-search'])
                 <div id="pickup-map" class="border"></div>
             </div>
 
@@ -91,16 +92,16 @@
             </div>
 
             <div class="mb-3">
-                <label for="notes" class="form-label fw-semibold">Catatan Perkiraan Jenis / Jumlah Sampah <small class="text-muted fw-normal">(opsional)</small></label>
+                <label for="notes" class="form-label fw-semibold">{{ __('app.pickups.field_notes') }} <small class="text-muted fw-normal">{{ __('app.common.optional') }}</small></label>
                 <textarea id="notes" name="notes" rows="2" maxlength="1000"
-                          placeholder="Contoh: Kardus ~5 kg dan botol plastik ~3 kg"
+                          placeholder="{{ __('app.pickups.notes_placeholder') }}"
                           class="form-control @error('notes') is-invalid @enderror">{{ old('notes') }}</textarea>
                 @error('notes') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
 
             <div class="mt-4 pt-2 border-top d-flex flex-wrap gap-2">
-                <button type="submit" class="btn btn-success"><i class="bi bi-send me-1"></i>Kirim Pengajuan</button>
-                <a href="{{ route('nasabah.penjemputan.index') }}" class="btn btn-outline-secondary">Batal</a>
+                <button type="submit" class="btn btn-success"><i class="bi bi-send me-1"></i>{{ __('app.pickups.submit_btn') }}</button>
+                <a href="{{ route('nasabah.penjemputan.index') }}" class="btn btn-outline-secondary">{{ __('app.common.cancel') }}</a>
             </div>
         </form>
     </div>
@@ -110,53 +111,25 @@
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="{{ asset('js/map-search.js') }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const latInput = document.getElementById('latitude');
-    const lngInput = document.getElementById('longitude');
-
-    const defaultLat = -7.7970680;
-    const defaultLng = 110.3705290;
-
-    const initLat = parseFloat(latInput.value);
-    const initLng = parseFloat(lngInput.value);
-    const hasValidInit = !isNaN(initLat) && !isNaN(initLng) && initLat >= -11 && initLat <= 6 && initLng >= 95 && initLng <= 141;
-
-    const centerLat = hasValidInit ? initLat : defaultLat;
-    const centerLng = hasValidInit ? initLng : defaultLng;
-
-    const map = L.map('pickup-map').setView([centerLat, centerLng], hasValidInit ? 15 : 13);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(map);
-
-    let marker = hasValidInit ? L.marker([centerLat, centerLng], { draggable: true }).addTo(map) : null;
-
-    function setCoords(lat, lng) {
-        latInput.value = lat.toFixed(7);
-        lngInput.value = lng.toFixed(7);
-        if (!marker) {
-            marker = L.marker([lat, lng], { draggable: true }).addTo(map);
-            marker.on('dragend', function (e) {
-                const pos = e.target.getLatLng();
-                setCoords(pos.lat, pos.lng);
-            });
-        } else {
-            marker.setLatLng([lat, lng]);
-        }
-    }
-
-    if (marker) {
-        marker.on('dragend', function (e) {
-            const pos = e.target.getLatLng();
-            setCoords(pos.lat, pos.lng);
+    if (window.SetorKuMapSearch && typeof window.SetorKuMapSearch.initInteractiveMap === 'function') {
+        window.SetorKuMapSearch.initInteractiveMap({
+            mapId: 'pickup-map',
+            searchInputId: 'pickup-map-search',
+            latInputId: 'latitude',
+            lngInputId: 'longitude',
+            defaultLat: -7.7970680,
+            defaultLng: 110.3705290,
+            defaultZoom: 13,
+            selectedZoom: 16,
+            minLat: -11,
+            maxLat: 6,
+            minLng: 95,
+            maxLng: 141
         });
     }
-
-    map.on('click', function (e) {
-        setCoords(e.latlng.lat, e.latlng.lng);
-    });
 });
 </script>
 @endpush

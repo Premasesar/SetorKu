@@ -18,13 +18,14 @@
     'lngName' => 'longitude',
     'latValue' => null,
     'lngValue' => null,
-    'title' => 'Titik Lokasi Rumah (opsional)',
-    'hint' => 'Klik pada peta atau geser pin ke lokasi rumah Anda.',
+    'title' => null,
+    'hint' => '__DEFAULT__',
     'defaultLat' => -7.7970680,
     'defaultLng' => 110.3705290,
     'defaultZoom' => 13,
     'selectedZoom' => 17,
     'height' => '320px',
+    'readonlyInputs' => true,
 ])
 
 @php
@@ -34,6 +35,8 @@
     $latError = !$isViewMode && $errors->has($latName);
     $lngError = !$isViewMode && $errors->has($lngName);
     $hasInitialCoords = ($latValue !== null && trim((string) $latValue) !== '' && $lngValue !== null && trim((string) $lngValue) !== '');
+    $resolvedTitle = $title === null ? __('app.map.title_optional') : $title;
+    $resolvedHint = $hint === '__DEFAULT__' ? __('app.map.hint_edit') : $hint;
 @endphp
 
 @once
@@ -59,12 +62,13 @@
      data-map-picker-mode="view"
      data-init-lat="{{ $latValue }}"
      data-init-lng="{{ $lngValue }}"
-     data-selected-zoom="{{ $selectedZoom }}">
-    @if($title)
-        <div class="form-label fw-semibold mb-1">{{ $title }}</div>
+     data-selected-zoom="{{ $selectedZoom }}"
+     data-msg-leaflet-missing="{{ __('app.map.leaflet_missing') }}">
+    @if($resolvedTitle)
+        <div class="form-label fw-semibold mb-1">{{ $resolvedTitle }}</div>
     @endif
-    @if($hint)
-        <div class="form-text mt-0 mb-2">{{ $hint }}</div>
+    @if($resolvedHint)
+        <div class="form-text mt-0 mb-2">{{ $resolvedHint }}</div>
     @endif
 
     <div id="{{ $id }}-canvas"
@@ -72,7 +76,7 @@
          style="height: {{ $height }};"
          data-map-picker-canvas
          role="region"
-         aria-label="Peta lokasi rumah"></div>
+         aria-label="{{ $resolvedTitle ?: __('app.map.title_optional') }}"></div>
 
     <div class="small mt-2 text-muted" data-map-picker-status role="status" aria-live="polite"></div>
 </div>
@@ -86,21 +90,38 @@
      data-default-lat="{{ $defaultLat }}"
      data-default-lng="{{ $defaultLng }}"
      data-default-zoom="{{ $defaultZoom }}"
-     data-selected-zoom="{{ $selectedZoom }}">
+     data-selected-zoom="{{ $selectedZoom }}"
+     data-msg-active-mode="{{ __('app.map.active_mode') }}"
+     data-msg-updated="{{ __('app.map.updated') }}"
+     data-msg-restored="{{ __('app.map.restored') }}"
+     data-msg-restored-empty="{{ __('app.map.restored_empty') }}"
+     data-msg-locating="{{ __('app.map.locating') }}"
+     data-msg-unsupported="{{ __('app.map.unsupported') }}"
+     data-msg-denied="{{ __('app.map.denied') }}"
+     data-msg-unavailable="{{ __('app.map.unavailable') }}"
+     data-msg-timeout="{{ __('app.map.timeout') }}"
+     data-msg-insecure="{{ __('app.map.insecure') }}"
+     data-msg-cleared="{{ __('app.map.cleared') }}"
+     data-msg-leaflet-missing="{{ __('app.map.leaflet_missing') }}"
+     data-msg-search-selected="{{ __('app.map.search_selected', ['name' => ':name']) }}">
 
-    <label class="form-label fw-semibold mb-1" for="{{ $id }}-canvas">{{ $title }}</label>
-    <div class="form-text mt-0 mb-2">{{ $hint }}</div>
+    <label class="form-label fw-semibold mb-1" for="{{ $id }}-canvas">{{ $resolvedTitle }}</label>
+    @if($resolvedHint)
+        <div class="form-text mt-0 mb-2">{{ $resolvedHint }}</div>
+    @endif
+
+    @include('partials._map_search', ['id' => $id . '-search'])
 
     <div id="{{ $id }}-canvas"
          class="map-picker-canvas border {{ $hasInitialCoords ? '' : 'map-picker-canvas--active' }}"
          style="height: {{ $height }};"
          data-map-picker-canvas
          role="application"
-         aria-label="Peta pemilihan titik lokasi rumah"></div>
+         aria-label="{{ $resolvedTitle }}"></div>
 
     <div class="small mt-2 text-muted {{ $hasInitialCoords ? '' : 'd-none' }}"
          data-map-picker-lock-hint>
-        <i class="bi bi-lock-fill" aria-hidden="true"></i> Titik terkunci agar tidak berpindah tanpa sengaja.
+        <i class="bi bi-lock-fill" aria-hidden="true"></i> {{ __('app.map.lock_hint') }}
     </div>
 
     <div class="d-flex flex-wrap gap-2 mt-2">
@@ -108,51 +129,51 @@
                 class="btn btn-outline-primary btn-sm {{ $hasInitialCoords ? '' : 'd-none' }}"
                 data-map-picker-unlock
                 @if(!$hasInitialCoords) hidden @endif>
-            <i class="bi bi-unlock" aria-hidden="true"></i> Ubah Titik
+            <i class="bi bi-unlock" aria-hidden="true"></i> {{ __('app.map.unlock_btn') }}
         </button>
         <button type="button" class="btn btn-outline-success btn-sm" data-map-picker-locate>
-            <i class="bi bi-crosshair" aria-hidden="true"></i> Gunakan Lokasi Saya
+            <i class="bi bi-crosshair" aria-hidden="true"></i> {{ __('app.map.locate_btn') }}
         </button>
         <button type="button"
                 class="btn btn-outline-warning btn-sm d-none"
                 data-map-picker-reset
                 hidden>
-            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Kembalikan Titik Semula
+            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> {{ __('app.map.reset_btn') }}
         </button>
         <button type="button" class="btn btn-outline-secondary btn-sm" data-map-picker-clear>
-            <i class="bi bi-x-circle" aria-hidden="true"></i> Hapus Titik
+            <i class="bi bi-x-circle" aria-hidden="true"></i> {{ __('app.map.clear_btn') }}
         </button>
     </div>
 
     <div class="small mt-2 {{ $hasInitialCoords ? 'text-muted' : 'text-success fw-semibold' }}"
          data-map-picker-status
          role="status"
-         aria-live="polite">{{ $hasInitialCoords ? '' : 'Mode ubah titik aktif: klik peta atau geser pin.' }}</div>
+         aria-live="polite">{{ $hasInitialCoords ? '' : __('app.map.active_mode') }}</div>
 
     <div class="row g-3 mt-1">
         <div class="col-md-6">
-            <label for="{{ $latId }}" class="form-label">Latitude <small class="text-muted">(opsional)</small></label>
+            <label for="{{ $latId }}" class="form-label">Latitude <small class="text-muted">{{ __('app.common.optional') }}</small></label>
             <input type="text"
                    id="{{ $latId }}"
                    name="{{ $latName }}"
                    inputmode="decimal"
-                   readonly
-                   placeholder="Pilih titik di peta"
-                   class="form-control bg-light @if($latError) is-invalid @endif"
+                   @if($readonlyInputs) readonly @endif
+                   placeholder="{{ $readonlyInputs ? __('app.map.coord_placeholder') : '-6.2000000' }}"
+                   class="form-control @if($readonlyInputs) bg-body-tertiary @endif @if($latError) is-invalid @endif"
                    value="{{ $latValue }}">
             @error($latName)
                 <div class="invalid-feedback">{{ $message }}</div>
             @enderror
         </div>
         <div class="col-md-6">
-            <label for="{{ $lngId }}" class="form-label">Longitude <small class="text-muted">(opsional)</small></label>
+            <label for="{{ $lngId }}" class="form-label">Longitude <small class="text-muted">{{ __('app.common.optional') }}</small></label>
             <input type="text"
                    id="{{ $lngId }}"
                    name="{{ $lngName }}"
                    inputmode="decimal"
-                   readonly
-                   placeholder="Pilih titik di peta"
-                   class="form-control bg-light @if($lngError) is-invalid @endif"
+                   @if($readonlyInputs) readonly @endif
+                   placeholder="{{ $readonlyInputs ? __('app.map.coord_placeholder') : '106.8166667' }}"
+                   class="form-control @if($readonlyInputs) bg-body-tertiary @endif @if($lngError) is-invalid @endif"
                    value="{{ $lngValue }}">
             @error($lngName)
                 <div class="invalid-feedback">{{ $message }}</div>
@@ -165,5 +186,6 @@
 @once
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="{{ asset('js/map-search.js') }}" data-setorku-map-search-script defer></script>
 <script src="{{ asset('js/map-picker.js') }}" data-setorku-map-picker-script defer></script>
 @endonce

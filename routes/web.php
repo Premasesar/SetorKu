@@ -9,7 +9,9 @@ use App\Http\Controllers\CustomerPickupController;
 use App\Http\Controllers\CustomerPortalController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DepositController;
+use App\Http\Controllers\GeocodeController;
 use App\Http\Controllers\ImpactController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\OfficerController;
 use App\Http\Controllers\OfficerPickupController;
 use App\Http\Controllers\ReportController;
@@ -28,6 +30,15 @@ use Illuminate\Support\Facades\Route;
 | PBI-01: Authentication & Role
 |
 */
+
+// ─── Pengganti Bahasa (Publik & Terautentikasi) ─────────────────
+Route::match(['get', 'post'], '/bahasa/{locale}', [LocaleController::class, 'switch'])
+    ->name('locale.switch');
+
+// ─── Proxy Pencarian Lokasi Peta (Nominatim OSM, rate limited) ──
+Route::get('/api/geocode', [GeocodeController::class, 'search'])
+    ->middleware('throttle:30,1')
+    ->name('api.geocode');
 
 // ─── Guest Routes ───────────────────────────────────────────────
 Route::middleware('guest')->group(function () {

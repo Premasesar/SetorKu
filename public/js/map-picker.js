@@ -16,7 +16,7 @@
 
     var CLICK_TOLERANCE_PX = 10;
 
-    var MESSAGES = {
+    var DEFAULT_MESSAGES = {
         activeMode: 'Mode ubah titik aktif: klik peta atau geser pin.',
         updated: 'Titik diperbarui (belum disimpan).',
         restored: 'Titik dikembalikan ke posisi semula.',
@@ -28,8 +28,31 @@
         timeout: 'Waktu pencarian lokasi habis. Silakan coba lagi atau klik pada peta.',
         insecure: 'Fitur lokasi hanya tersedia melalui HTTPS atau localhost. Silakan klik pada peta untuk memilih titik.',
         cleared: 'Titik lokasi dihapus. Mode ubah titik aktif: klik peta atau geser pin.',
-        leafletMissing: 'Peta gagal dimuat. Periksa koneksi internet Anda, atau lanjutkan tanpa peta.'
+        leafletMissing: 'Peta gagal dimuat. Periksa koneksi internet Anda, atau lanjutkan tanpa peta.',
+        searchSelected: 'Lokasi dipilih: :name'
     };
+
+    function getMessages(root) {
+        function attr(name, fallback) {
+            var val = root.getAttribute(name);
+            return val !== null && val !== '' ? val : fallback;
+        }
+        return {
+            activeMode: attr('data-msg-active-mode', DEFAULT_MESSAGES.activeMode),
+            updated: attr('data-msg-updated', DEFAULT_MESSAGES.updated),
+            restored: attr('data-msg-restored', DEFAULT_MESSAGES.restored),
+            restoredEmpty: attr('data-msg-restored-empty', DEFAULT_MESSAGES.restoredEmpty),
+            locating: attr('data-msg-locating', DEFAULT_MESSAGES.locating),
+            unsupported: attr('data-msg-unsupported', DEFAULT_MESSAGES.unsupported),
+            denied: attr('data-msg-denied', DEFAULT_MESSAGES.denied),
+            unavailable: attr('data-msg-unavailable', DEFAULT_MESSAGES.unavailable),
+            timeout: attr('data-msg-timeout', DEFAULT_MESSAGES.timeout),
+            insecure: attr('data-msg-insecure', DEFAULT_MESSAGES.insecure),
+            cleared: attr('data-msg-cleared', DEFAULT_MESSAGES.cleared),
+            leafletMissing: attr('data-msg-leaflet-missing', DEFAULT_MESSAGES.leafletMissing),
+            searchSelected: attr('data-msg-search-selected', DEFAULT_MESSAGES.searchSelected)
+        };
+    }
 
     function parseCoord(value, min, max) {
         if (value === null || value === undefined) {
@@ -102,6 +125,7 @@
     }
 
     function initViewPicker(root) {
+        var MESSAGES = getMessages(root);
         var mapEl = root.querySelector('[data-map-picker-canvas]');
         var statusEl = root.querySelector('[data-map-picker-status]');
         if (!mapEl) {
@@ -145,6 +169,7 @@
     }
 
     function initEditPicker(root) {
+        var MESSAGES = getMessages(root);
         var latInput = document.getElementById(root.getAttribute('data-lat-input'));
         var lngInput = document.getElementById(root.getAttribute('data-lng-input'));
         var mapEl = root.querySelector('[data-map-picker-canvas]');
@@ -362,6 +387,29 @@
                     { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
                 );
             });
+        }
+
+        var searchRoot = root.querySelector('[data-map-search]');
+        if (searchRoot && window.SetorKuMapSearch && typeof window.SetorKuMapSearch.attach === 'function') {
+            window.SetorKuMapSearch.attach(
+                searchRoot,
+                function (place) {
+                    if (!place || !isFinite(place.lat) || !isFinite(place.lon)) {
+                        return;
+                    }
+                    placeMarker(place.lat, place.lon);
+                    if (typeof map.flyTo === 'function') {
+                        map.flyTo([place.lat, place.lon], selectedZoom, { duration: 0.8 });
+                    } else {
+                        map.setView([place.lat, place.lon], selectedZoom);
+                    }
+                    setLockState('locked');
+                    var label = place.title || place.display_name || '';
+                    var selectedMsg = MESSAGES.searchSelected.replace(':name', label);
+                    setStatusText(statusEl, selectedMsg, 'success');
+                },
+                { map: map }
+            );
         }
 
         attachSizeObservers(map, mapEl);
