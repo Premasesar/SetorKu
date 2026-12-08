@@ -3,7 +3,7 @@
     'value' => null,
     'hint' => null,
     'icon' => null,
-    'variant' => 'default', // default | success | primary | danger | warning
+    'variant' => 'default', // default | emerald | sky | rose | amber | violet | success | primary | danger | warning
     'accent' => false,
     'compact' => false,
 ])
@@ -17,11 +17,12 @@
     }
 
     $variantClass = match ($variant) {
-        'success' => 'sk-stat-card--success',
-        'primary' => 'sk-stat-card--primary',
-        'danger'  => 'sk-stat-card--danger',
-        'warning' => 'sk-stat-card--warning',
-        default   => '',
+        'emerald', 'success' => 'sk-stat-card--emerald',
+        'sky', 'primary'     => 'sk-stat-card--sky',
+        'rose', 'danger'     => 'sk-stat-card--rose',
+        'amber', 'warning'   => 'sk-stat-card--amber',
+        'violet'             => 'sk-stat-card--violet',
+        default              => '',
     };
 @endphp
 

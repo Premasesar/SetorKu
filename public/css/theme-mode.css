@@ -1,0 +1,1724 @@
+/*
+|--------------------------------------------------------------------------
+| SetorKu — Sistem Tema Terang & Gelap Terpadu (Satu Sumber Kebenaran)
+|--------------------------------------------------------------------------
+| Dimuat SETELAH Bootstrap 5.3.3 dan setorku-theme.css pada semua layout.
+|
+| - Mode Terang ([data-bs-theme="light"] / default):
+|   Latar abu-kehijauan lembut (#E8EEEB), kartu putih bersih (#FFFFFF)
+|   dengan border #D3DDD8 & bayangan lembut, hero gradien mint lembut
+|   (#D9F3E6 -> #EAF7F1) berteks gelap (#0F3D2E), aksen emerald #059669.
+|
+| - Mode Gelap ([data-bs-theme="dark"] — "Modern Slate + Emerald"):
+|   Latar slate netral (#0E1116), permukaan kartu berlapis (#151B23),
+|   permukaan terangkat (#1C242F), navbar/sidebar (#11161D), border tipis
+|   transparan, aksen emerald #10B981 / #34D399, serta aksen pendukung
+|   sky (#38BDF8), amber (#FBBF24), rose (#FB7185), dan violet (#A78BFA).
+*/
+
+/* =========================================================================
+   1. TOKEN WARNA — MODE TERANG (DEFAULT)
+   ========================================================================= */
+:root,
+[data-bs-theme="light"] {
+    color-scheme: light;
+
+    /* Permukaan berlapis */
+    --sk-bg: #E8EEEB;
+    --sk-card: #FFFFFF;
+    --sk-surface-elevated: #FFFFFF;
+    --sk-navbar-bg: #FFFFFF;
+    --sk-sidebar-bg: #FFFFFF;
+    --sk-surface-low: #EEF3F0;
+    --sk-surface: #E3EAE6;
+    --sk-surface-high: #D6E0DA;
+    --sk-surface-highest: #C5D2CB;
+
+    /* Garis & bayangan */
+    --sk-border: #D3DDD8;
+    --sk-border-hover: #B4C5BC;
+    --sk-table-header-bg: #EEF3F0;
+    --sk-table-border: #E3EAE6;
+    --sk-table-hover: #F6FAF8;
+    --sk-card-shadow: 0 1px 2px rgba(15, 30, 25, 0.06), 0 6px 18px rgba(15, 30, 25, 0.07);
+    --sk-card-shadow-hover: 0 4px 10px rgba(15, 30, 25, 0.08), 0 12px 24px rgba(15, 30, 25, 0.10);
+    --sk-shadow-1: var(--sk-card-shadow);
+    --sk-shadow-2: var(--sk-card-shadow-hover);
+
+    /* Teks (WCAG AA >= 4.5:1) */
+    --sk-text: #13211B;
+    --sk-text-muted: #55675F;
+    --sk-text-dim: #64786F;
+    --sk-outline: #64786F;
+    --sk-outline-variant: #BCC9C2;
+
+    /* Aksen utama emerald */
+    --sk-primary: #059669;
+    --sk-primary-hover: #047857;
+    --sk-brand: #059669;
+    --sk-active-bg: #DCF5E8;
+    --sk-active-text: #047857;
+    --sk-active-border: rgba(5, 150, 105, 0.22);
+    --sk-mint: #BBF0D6;
+    --sk-mint-soft: #DCF5E8;
+    --sk-mint-light: #E7F7EF;
+    --sk-mint-text: #2F5E4E;
+    --sk-focus-ring: rgba(5, 150, 105, 0.28);
+
+    /* Aksen pendukung (versi pekat untuk mode terang) */
+    --sk-accent-emerald: #059669;
+    --sk-accent-emerald-bg: rgba(5, 150, 105, 0.12);
+    --sk-accent-emerald-border: rgba(5, 150, 105, 0.26);
+    --sk-accent-emerald-glow: 0 4px 14px rgba(5, 150, 105, 0.14);
+
+    --sk-accent-sky: #0284C7;
+    --sk-accent-sky-bg: rgba(2, 132, 199, 0.12);
+    --sk-accent-sky-border: rgba(2, 132, 199, 0.26);
+    --sk-accent-sky-glow: 0 4px 14px rgba(2, 132, 199, 0.14);
+
+    --sk-accent-amber: #D97706;
+    --sk-accent-amber-bg: rgba(217, 119, 6, 0.13);
+    --sk-accent-amber-border: rgba(217, 119, 6, 0.28);
+    --sk-accent-amber-glow: 0 4px 14px rgba(217, 119, 6, 0.14);
+
+    --sk-accent-rose: #E11D48;
+    --sk-accent-rose-bg: rgba(225, 29, 72, 0.11);
+    --sk-accent-rose-border: rgba(225, 29, 72, 0.26);
+    --sk-accent-rose-glow: 0 4px 14px rgba(225, 29, 72, 0.14);
+
+    --sk-accent-violet: #7C3AED;
+    --sk-accent-violet-bg: rgba(124, 58, 237, 0.11);
+    --sk-accent-violet-border: rgba(124, 58, 237, 0.26);
+    --sk-accent-violet-glow: 0 4px 14px rgba(124, 58, 237, 0.14);
+
+    /* Status semantik */
+    --sk-error: #E11D48;
+    --sk-error-bg: rgba(225, 29, 72, 0.11);
+    --sk-error-text: #BE123C;
+    --sk-warning: #B45309;
+    --sk-warning-bg: rgba(217, 119, 6, 0.13);
+    --sk-info: #0369A1;
+    --sk-info-bg: rgba(2, 132, 199, 0.12);
+
+    /* Hero mode terang (gradien mint lembut + dua orb dekorasi halus + teks gelap) */
+    --sk-hero-bg: linear-gradient(135deg, #D9F3E6 0%, #EAF7F1 100%);
+    --sk-hero-orb-1: rgba(5, 150, 105, 0.16);
+    --sk-hero-orb-2: rgba(2, 132, 199, 0.10);
+    --sk-hero-border: #C3E4D3;
+    --sk-hero-title: #0F3D2E;
+    --sk-hero-subtitle: #2C5B4B;
+    --sk-hero-crumb: #3A6B5A;
+    --sk-hero-crumb-current: #0F3D2E;
+    --sk-hero-icon: #059669;
+    --sk-hero-chip-bg: rgba(5, 150, 105, 0.12);
+    --sk-hero-chip-border: rgba(5, 150, 105, 0.24);
+    --sk-hero-chip-text: #065F46;
+    --sk-hero-btn-sec-bg: #FFFFFF;
+    --sk-hero-btn-sec-border: #A8DAC2;
+    --sk-hero-btn-sec-text: #0F3D2E;
+    --sk-hero-btn-sec-hover-bg: #F3FCF7;
+    --sk-hero-btn-sec-hover-border: #059669;
+
+    /* Form */
+    --sk-input-bg: #FFFFFF;
+    --sk-input-readonly-bg: #F2F6F4;
+    --sk-input-border: #BCC9C2;
+    --sk-input-placeholder: #6B7E75;
+
+    /* Grafik Chart.js */
+    --sk-chart-text: #55675F;
+    --sk-chart-grid: rgba(19, 33, 27, 0.08);
+    --sk-chart-bar-bg: rgba(5, 150, 105, 0.78);
+    --sk-chart-bar-border: #047857;
+
+    /* Halaman Login / Tamu */
+    --sk-guest-aside-overlay: linear-gradient(
+        135deg,
+        rgba(6, 78, 59, 0.90) 0%,
+        rgba(15, 61, 62, 0.80) 55%,
+        rgba(11, 44, 56, 0.72) 100%
+    );
+    --sk-guest-panel-bg: #E8EEEB;
+    --sk-guest-card-glow: radial-gradient(circle, rgba(5, 150, 105, 0.18) 0%, rgba(5, 150, 105, 0.06) 55%, rgba(232, 238, 235, 0) 78%);
+
+    /* Override variabel Bootstrap 5.3 */
+    --bs-body-bg: #E8EEEB;
+    --bs-body-bg-rgb: 232, 238, 235;
+    --bs-body-color: #13211B;
+    --bs-body-color-rgb: 19, 33, 27;
+    --bs-secondary-color: #55675F;
+    --bs-tertiary-bg: #EEF3F0;
+    --bs-secondary-bg: #E3EAE6;
+    --bs-border-color: #D3DDD8;
+    --bs-border-color-translucent: rgba(19, 33, 27, 0.12);
+    --bs-primary: #059669;
+    --bs-primary-rgb: 5, 150, 105;
+    --bs-success: #059669;
+    --bs-success-rgb: 5, 150, 105;
+    --bs-info: #0284C7;
+    --bs-info-rgb: 2, 132, 199;
+    --bs-warning: #D97706;
+    --bs-warning-rgb: 217, 119, 6;
+    --bs-danger: #E11D48;
+    --bs-danger-rgb: 225, 29, 72;
+    --bs-link-color: #047857;
+    --bs-link-color-rgb: 4, 120, 87;
+    --bs-link-hover-color: #065F46;
+    --bs-link-hover-color-rgb: 6, 95, 70;
+    --bs-focus-ring-color: rgba(5, 150, 105, 0.28);
+}
+
+/* =========================================================================
+   2. TOKEN WARNA — MODE GELAP ("MODERN SLATE + EMERALD")
+   ========================================================================= */
+[data-bs-theme="dark"] {
+    color-scheme: dark;
+
+    /* Permukaan slate berlapis (bukan hijau-hitam) */
+    --sk-bg: #0E1116;
+    --sk-card: #151B23;
+    --sk-surface-elevated: #1C242F;
+    --sk-navbar-bg: #11161D;
+    --sk-sidebar-bg: #11161D;
+    --sk-surface-low: #18202A;
+    --sk-surface: #1C242F;
+    --sk-surface-high: #242E3C;
+    --sk-surface-highest: #2D394A;
+
+    /* Garis tipis transparan & bayangan */
+    --sk-border: rgba(255, 255, 255, 0.08);
+    --sk-border-hover: rgba(255, 255, 255, 0.14);
+    --sk-table-header-bg: #1C242F;
+    --sk-table-border: rgba(255, 255, 255, 0.07);
+    --sk-table-hover: rgba(255, 255, 255, 0.03);
+    --sk-card-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --sk-card-shadow-hover: 0 14px 32px rgba(0, 0, 0, 0.48);
+    --sk-shadow-1: var(--sk-card-shadow);
+    --sk-shadow-2: var(--sk-card-shadow-hover);
+
+    /* Teks (WCAG AA >= 4.5:1 di atas #151B23 dan #0E1116) */
+    --sk-text: #E6EDF3;
+    --sk-text-muted: #93A1B3;
+    --sk-text-dim: #6B7A8C;
+    --sk-outline: #7D8C9E;
+    --sk-outline-variant: rgba(255, 255, 255, 0.14);
+
+    /* Aksen utama emerald */
+    --sk-primary: #10B981;
+    --sk-primary-hover: #059669;
+    --sk-brand: #34D399;
+    --sk-active-bg: rgba(16, 185, 129, 0.16);
+    --sk-active-text: #34D399;
+    --sk-active-border: rgba(52, 211, 153, 0.25);
+    --sk-mint: rgba(16, 185, 129, 0.24);
+    --sk-mint-soft: rgba(16, 185, 129, 0.14);
+    --sk-mint-light: #A7F3D0;
+    --sk-mint-text: #93C5BD;
+    --sk-focus-ring: rgba(16, 185, 129, 0.35);
+
+    /* Aksen pendukung (lingkaran tint 14% + glow tipis) */
+    --sk-accent-emerald: #34D399;
+    --sk-accent-emerald-bg: rgba(16, 185, 129, 0.14);
+    --sk-accent-emerald-border: rgba(52, 211, 153, 0.28);
+    --sk-accent-emerald-glow: 0 0 18px rgba(16, 185, 129, 0.24);
+
+    --sk-accent-sky: #38BDF8;
+    --sk-accent-sky-bg: rgba(56, 189, 248, 0.14);
+    --sk-accent-sky-border: rgba(56, 189, 248, 0.28);
+    --sk-accent-sky-glow: 0 0 18px rgba(56, 189, 248, 0.24);
+
+    --sk-accent-amber: #FBBF24;
+    --sk-accent-amber-bg: rgba(251, 191, 36, 0.14);
+    --sk-accent-amber-border: rgba(251, 191, 36, 0.28);
+    --sk-accent-amber-glow: 0 0 18px rgba(251, 191, 36, 0.22);
+
+    --sk-accent-rose: #FB7185;
+    --sk-accent-rose-bg: rgba(251, 113, 133, 0.14);
+    --sk-accent-rose-border: rgba(251, 113, 133, 0.28);
+    --sk-accent-rose-glow: 0 0 18px rgba(251, 113, 133, 0.24);
+
+    --sk-accent-violet: #A78BFA;
+    --sk-accent-violet-bg: rgba(167, 139, 250, 0.14);
+    --sk-accent-violet-border: rgba(167, 139, 250, 0.28);
+    --sk-accent-violet-glow: 0 0 18px rgba(167, 139, 250, 0.24);
+
+    /* Status semantik */
+    --sk-error: #FB7185;
+    --sk-error-bg: rgba(251, 113, 133, 0.15);
+    --sk-error-text: #FB7185;
+    --sk-warning: #FBBF24;
+    --sk-warning-bg: rgba(251, 191, 36, 0.15);
+    --sk-info: #38BDF8;
+    --sk-info-bg: rgba(56, 189, 248, 0.15);
+
+    /* Hero mode gelap: gradien hijau-teal (#0B3B35) ke biru petrol (#0F2A3A) + dua orb glow halus */
+    --sk-hero-bg: linear-gradient(135deg, #0B3B35 0%, #0F2A3A 100%);
+    --sk-hero-orb-1: rgba(16, 185, 129, 0.28);
+    --sk-hero-orb-2: rgba(56, 189, 248, 0.16);
+    --sk-hero-border: rgba(255, 255, 255, 0.08);
+    --sk-hero-title: #FFFFFF;
+    --sk-hero-subtitle: #C9DCE0;
+    --sk-hero-crumb: #92C2BE;
+    --sk-hero-crumb-current: #FFFFFF;
+    --sk-hero-icon: #34D399;
+    --sk-hero-chip-bg: rgba(255, 255, 255, 0.10);
+    --sk-hero-chip-border: rgba(255, 255, 255, 0.16);
+    --sk-hero-chip-text: #D1FAE5;
+    --sk-hero-btn-sec-bg: rgba(255, 255, 255, 0.10);
+    --sk-hero-btn-sec-border: rgba(255, 255, 255, 0.18);
+    --sk-hero-btn-sec-text: #FFFFFF;
+    --sk-hero-btn-sec-hover-bg: rgba(255, 255, 255, 0.16);
+    --sk-hero-btn-sec-hover-border: rgba(255, 255, 255, 0.28);
+
+    /* Form */
+    --sk-input-bg: #10151C;
+    --sk-input-readonly-bg: #18202A;
+    --sk-input-border: rgba(255, 255, 255, 0.14);
+    --sk-input-placeholder: #7D8C9E;
+
+    /* Grafik Chart.js */
+    --sk-chart-text: #93A1B3;
+    --sk-chart-grid: rgba(255, 255, 255, 0.07);
+    --sk-chart-bar-bg: rgba(16, 185, 129, 0.72);
+    --sk-chart-bar-border: #34D399;
+
+    /* Halaman Login / Tamu */
+    --sk-guest-aside-overlay: linear-gradient(
+        140deg,
+        rgba(11, 59, 53, 0.92) 0%,
+        rgba(15, 42, 58, 0.84) 58%,
+        rgba(17, 22, 29, 0.82) 100%
+    );
+    --sk-guest-panel-bg: #0E1116;
+    --sk-guest-card-glow: radial-gradient(circle, rgba(16, 185, 129, 0.20) 0%, rgba(15, 42, 58, 0.10) 55%, rgba(14, 17, 22, 0) 78%);
+
+    /* Override variabel Bootstrap 5.3 */
+    --bs-body-bg: #0E1116;
+    --bs-body-bg-rgb: 14, 17, 22;
+    --bs-body-color: #E6EDF3;
+    --bs-body-color-rgb: 230, 237, 243;
+    --bs-secondary-color: #93A1B3;
+    --bs-tertiary-bg: #18202A;
+    --bs-secondary-bg: #1C242F;
+    --bs-border-color: rgba(255, 255, 255, 0.08);
+    --bs-border-color-translucent: rgba(255, 255, 255, 0.10);
+    --bs-primary: #10B981;
+    --bs-primary-rgb: 16, 185, 129;
+    --bs-success: #10B981;
+    --bs-success-rgb: 16, 185, 129;
+    --bs-info: #38BDF8;
+    --bs-info-rgb: 56, 189, 248;
+    --bs-warning: #FBBF24;
+    --bs-warning-rgb: 251, 191, 36;
+    --bs-danger: #FB7185;
+    --bs-danger-rgb: 251, 113, 133;
+    --bs-link-color: #34D399;
+    --bs-link-color-rgb: 52, 211, 153;
+    --bs-link-hover-color: #6EE7B7;
+    --bs-link-hover-color-rgb: 110, 231, 183;
+    --bs-focus-ring-color: rgba(16, 185, 129, 0.35);
+}
+
+/* =========================================================================
+   3. DASAR HALAMAN & TIPOGRAFI
+   ========================================================================= */
+body,
+body.sk-theme {
+    background-color: var(--sk-bg) !important;
+    color: var(--sk-text);
+}
+
+.sk-theme h1,
+.sk-theme h2,
+.sk-theme h3,
+.sk-theme h4,
+.sk-theme h5,
+.sk-theme h6 {
+    color: var(--sk-text);
+}
+
+.sk-theme .text-muted,
+.sk-theme .text-body-secondary {
+    color: var(--sk-text-muted) !important;
+}
+
+.sk-theme .text-success {
+    color: var(--sk-accent-emerald) !important;
+}
+
+.sk-theme .text-primary {
+    color: var(--sk-accent-sky) !important;
+}
+
+.sk-theme .text-danger {
+    color: var(--sk-accent-rose) !important;
+}
+
+.sk-theme .text-warning {
+    color: var(--sk-accent-amber) !important;
+}
+
+.sk-theme .text-dark {
+    color: var(--sk-text) !important;
+}
+
+.sk-theme code {
+    color: var(--sk-active-text);
+    background-color: var(--sk-active-bg);
+    border: 1px solid var(--sk-active-border);
+    padding: 0.14em 0.45em;
+    border-radius: 0.375rem;
+    font-size: 0.8125em;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.sk-theme .card-header.bg-success code,
+.sk-theme .card-header.bg-primary code,
+.sk-theme .card-header.bg-danger code {
+    background-color: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.24);
+    color: #FFFFFF !important;
+}
+
+/* =========================================================================
+   4. KONTROL UTILITAS NAVBAR (TEMA & BAHASA)
+   ========================================================================= */
+.sk-utility-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+}
+
+.sk-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.125rem;
+    height: 2.125rem;
+    padding: 0;
+    border-radius: 9999px;
+    border: 1px solid var(--sk-border);
+    background-color: var(--sk-surface-low);
+    color: var(--sk-text);
+    font-size: 0.95rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.sk-theme-toggle:hover {
+    background-color: var(--sk-active-bg);
+    border-color: var(--sk-active-border);
+    color: var(--sk-active-text);
+}
+
+.sk-theme-toggle:focus-visible {
+    outline: none;
+    border-color: var(--sk-primary);
+    box-shadow: 0 0 0 3px var(--sk-focus-ring);
+}
+
+.sk-theme-toggle:active {
+    transform: scale(0.95);
+}
+
+.sk-theme-toggle--on-dark {
+    border-color: rgba(255, 255, 255, 0.22);
+    background-color: rgba(255, 255, 255, 0.10);
+    color: #E6EDF3;
+}
+
+.sk-theme-toggle--on-dark:hover {
+    background-color: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #FFFFFF;
+}
+
+.sk-lang-switch {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem;
+    border-radius: 9999px;
+    border: 1px solid var(--sk-border);
+    background-color: var(--sk-surface-low);
+    gap: 0.125rem;
+}
+
+.sk-lang-switch__item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.95rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--sk-text-muted);
+    text-decoration: none;
+    line-height: 1.2;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sk-lang-switch__item:hover {
+    color: var(--sk-text);
+    background-color: var(--sk-surface);
+}
+
+.sk-lang-switch__item.active {
+    background-color: var(--sk-primary);
+    color: #FFFFFF;
+}
+
+.sk-lang-switch--on-dark {
+    border-color: rgba(255, 255, 255, 0.22);
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+.sk-lang-switch--on-dark .sk-lang-switch__item {
+    color: #C9DCE0;
+}
+
+.sk-lang-switch--on-dark .sk-lang-switch__item:hover {
+    color: #FFFFFF;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.sk-lang-switch--on-dark .sk-lang-switch__item.active {
+    background-color: #10B981;
+    color: #FFFFFF;
+}
+
+.sk-staff-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.65rem 2rem;
+    background-color: var(--sk-navbar-bg);
+    border-bottom: 1px solid var(--sk-border);
+    position: sticky;
+    top: 0;
+    z-index: 1015;
+}
+
+.sk-guest__panel {
+    position: relative;
+    background: var(--sk-guest-panel-bg) !important;
+}
+
+.sk-guest__toolbar {
+    position: absolute;
+    top: 1rem;
+    right: 1.25rem;
+    z-index: 10;
+}
+
+/* =========================================================================
+   5. NAVBAR & SIDEBAR (ADMIN / PETUGAS / NASABAH)
+   ========================================================================= */
+/* Sidebar staf — putih bersih di terang, slate #11161D di gelap */
+.sk-sidebar {
+    background: var(--sk-sidebar-bg) !important;
+    background-image: none !important;
+    color: var(--sk-text);
+    border-right: 1px solid var(--sk-border);
+    box-shadow: none;
+}
+
+.sk-sidebar__brand {
+    background: transparent;
+    border-bottom: 1px solid var(--sk-border);
+}
+
+.sk-logo {
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+}
+
+.sk-sidebar__title {
+    color: var(--sk-text);
+}
+
+.sk-sidebar__subtitle {
+    color: var(--sk-text-muted);
+}
+
+.sk-role-tag {
+    background: var(--sk-active-bg);
+    border: 1px solid var(--sk-active-border);
+    color: var(--sk-active-text);
+}
+
+.sk-nav-link {
+    color: var(--sk-text-muted);
+    font-weight: 500;
+}
+
+.sk-nav-link .sk-nav-icon {
+    background: var(--sk-surface-low);
+    color: var(--sk-text-muted);
+}
+
+.sk-nav-link:hover {
+    color: var(--sk-text);
+    background: var(--sk-surface-low);
+}
+
+.sk-nav-link:hover .sk-nav-icon {
+    color: var(--sk-text);
+    background: var(--sk-surface);
+}
+
+/* Item aktif: pill emerald lembut (terang #DCF5E8/#047857, gelap emerald 16%/#34D399) */
+.sk-nav-link.active {
+    background: var(--sk-active-bg);
+    color: var(--sk-active-text);
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1px var(--sk-active-border);
+}
+
+.sk-nav-link.active .sk-nav-icon {
+    background: var(--sk-accent-emerald-bg);
+    color: var(--sk-active-text);
+}
+
+.sk-nav-link.active::after {
+    background: var(--sk-active-text);
+}
+
+.sk-sidebar__footer {
+    background: transparent;
+    border-top: 1px solid var(--sk-border);
+}
+
+.sk-user-pill {
+    background: var(--sk-surface-low);
+    border: 1px solid var(--sk-border);
+}
+
+.sk-avatar {
+    background: var(--sk-primary);
+    color: #FFFFFF;
+}
+
+.sk-user-pill__name {
+    color: var(--sk-text);
+}
+
+.sk-user-pill__role {
+    color: var(--sk-text-muted);
+}
+
+.sk-logout-btn {
+    color: var(--sk-accent-rose);
+    background: transparent;
+    border: 1px solid transparent;
+}
+
+.sk-logout-btn i {
+    color: var(--sk-accent-rose);
+}
+
+.sk-logout-btn:hover {
+    color: var(--sk-accent-rose);
+    background: var(--sk-accent-rose-bg);
+    border-color: var(--sk-accent-rose-border);
+}
+
+/* Topbar mobile staf & offcanvas */
+.sk-topbar {
+    background: var(--sk-navbar-bg) !important;
+    color: var(--sk-text) !important;
+    border-bottom: 1px solid var(--sk-border);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.sk-topbar__brand {
+    color: var(--sk-text) !important;
+}
+
+.sk-topbar .sk-hamburger {
+    color: var(--sk-text);
+}
+
+.sk-topbar .sk-hamburger:hover {
+    background: var(--sk-surface-low);
+    color: var(--sk-active-text);
+}
+
+.sk-offcanvas {
+    background: var(--sk-surface-elevated) !important;
+    color: var(--sk-text);
+    border-right: 1px solid var(--sk-border);
+}
+
+.sk-offcanvas .offcanvas-header {
+    border-bottom: 1px solid var(--sk-border);
+}
+
+.sk-footer {
+    background-color: var(--sk-navbar-bg);
+    border-top: 1px solid var(--sk-border);
+    color: var(--sk-text-muted);
+}
+
+/* Header Portal Nasabah */
+.sk-nasabah-header {
+    background: var(--sk-navbar-bg);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--sk-border);
+    box-shadow: 0 1px 4px rgba(15, 30, 25, 0.05);
+}
+
+[data-bs-theme="dark"] .sk-nasabah-header {
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+.sk-nasabah-header__bar {
+    height: auto;
+    min-height: 4.5rem;
+    padding: 0.65rem 1.75rem;
+    gap: 0.75rem;
+}
+
+.sk-brand__name {
+    color: var(--sk-active-text);
+}
+
+.sk-brand__tag {
+    color: var(--sk-text-muted);
+}
+
+.sk-topnav {
+    gap: 0.25rem;
+    flex-wrap: nowrap;
+}
+
+.sk-topnav__link {
+    padding: 0.45rem 0.78rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--sk-text-muted);
+    white-space: nowrap;
+    border-radius: 0.625rem;
+    border: 1px solid transparent;
+}
+
+.sk-topnav__link:hover {
+    background: var(--sk-surface-low);
+    color: var(--sk-text);
+}
+
+/* Item aktif nasabah: soft mint (terang) / emerald 16% (gelap), bukan blok hijau pekat */
+.sk-topnav__link.active {
+    background: var(--sk-active-bg);
+    color: var(--sk-active-text);
+    border-color: var(--sk-active-border);
+    box-shadow: none;
+}
+
+.sk-user-chip {
+    background: var(--sk-surface-low);
+    border: 1px solid var(--sk-border);
+    padding: 0.25rem 0.75rem 0.25rem 0.3rem;
+    white-space: nowrap;
+}
+
+.sk-user-chip__icon {
+    background: var(--sk-active-bg);
+    color: var(--sk-active-text);
+}
+
+.sk-user-chip__name {
+    color: var(--sk-text);
+    white-space: nowrap;
+}
+
+.sk-user-chip__meta {
+    color: var(--sk-text-muted);
+    white-space: nowrap;
+}
+
+.sk-btn-logout-light {
+    background: var(--sk-surface-low);
+    border: 1px solid var(--sk-border);
+    color: var(--sk-text-muted);
+    padding: 0.42rem 0.78rem;
+    white-space: nowrap;
+}
+
+.sk-btn-logout-light:hover {
+    background: var(--sk-accent-rose-bg);
+    border-color: var(--sk-accent-rose-border);
+    color: var(--sk-accent-rose);
+}
+
+.sk-offcanvas-light {
+    background-color: var(--sk-surface-elevated);
+    color: var(--sk-text);
+}
+
+.sk-offcanvas-light .offcanvas-header {
+    border-bottom: 1px solid var(--sk-border);
+}
+
+/* =========================================================================
+   6. HERO / HEADER HALAMAN
+   ========================================================================= */
+.sk-hero {
+    background: var(--sk-hero-bg);
+    color: var(--sk-hero-title);
+    border-bottom: 1px solid var(--sk-hero-border);
+    padding: 1.85rem 2rem 2rem;
+}
+
+.sk-hero::before,
+.sk-hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    filter: blur(56px);
+    display: block;
+    z-index: 0;
+}
+
+.sk-hero::before {
+    width: 24rem;
+    height: 24rem;
+    top: -7rem;
+    right: -5rem;
+    background: var(--sk-hero-orb-1);
+}
+
+.sk-hero::after {
+    width: 18rem;
+    height: 18rem;
+    bottom: -7rem;
+    left: -4rem;
+    background: var(--sk-hero-orb-2);
+}
+
+/* Hero yang dirender di dalam .sk-content (bukan @section('hero')) diberi sudut membulat rapi */
+.sk-content > .sk-hero {
+    border-radius: var(--sk-radius-lg, 1rem);
+    border: 1px solid var(--sk-hero-border);
+    margin-bottom: 1.5rem;
+}
+
+.sk-hero__breadcrumb {
+    color: var(--sk-hero-crumb);
+}
+
+.sk-hero__breadcrumb a {
+    color: var(--sk-hero-crumb);
+}
+
+.sk-hero__breadcrumb a:hover {
+    color: var(--sk-hero-crumb-current);
+}
+
+.sk-hero__breadcrumb li[aria-current] {
+    color: var(--sk-hero-crumb-current);
+}
+
+.sk-hero__title {
+    color: var(--sk-hero-title) !important;
+}
+
+.sk-hero__title i {
+    color: var(--sk-hero-icon);
+}
+
+.sk-hero__subtitle {
+    color: var(--sk-hero-subtitle);
+}
+
+.sk-hero .badge,
+.sk-hero code,
+.sk-hero-chip {
+    background: var(--sk-hero-chip-bg) !important;
+    color: var(--sk-hero-chip-text) !important;
+    border: 1px solid var(--sk-hero-chip-border) !important;
+}
+
+/* Tombol sekunder di dalam hero (spesifisitas lebih tinggi dari .sk-theme .btn-outline-*) */
+.sk-theme .sk-hero .btn-outline-success,
+.sk-theme .sk-hero .btn-outline-primary,
+.sk-theme .sk-hero .btn-outline-secondary,
+.sk-theme .sk-hero .btn-light {
+    --bs-btn-color: var(--sk-hero-btn-sec-text);
+    --bs-btn-bg: var(--sk-hero-btn-sec-bg);
+    --bs-btn-border-color: var(--sk-hero-btn-sec-border);
+    --bs-btn-hover-color: var(--sk-hero-btn-sec-text);
+    --bs-btn-hover-bg: var(--sk-hero-btn-sec-hover-bg);
+    --bs-btn-hover-border-color: var(--sk-hero-btn-sec-hover-border);
+    --bs-btn-active-color: var(--sk-hero-btn-sec-text);
+    --bs-btn-active-bg: var(--sk-hero-btn-sec-hover-bg);
+    --bs-btn-active-border-color: var(--sk-hero-btn-sec-hover-border);
+    background-color: var(--sk-hero-btn-sec-bg);
+    border: 1px solid var(--sk-hero-btn-sec-border);
+    color: var(--sk-hero-btn-sec-text);
+    box-shadow: none;
+}
+
+/* Tombol primer di hero tetap hijau solid berteks putih */
+.sk-theme .sk-hero .btn-success,
+.sk-theme .sk-hero .btn-primary {
+    --bs-btn-color: #FFFFFF;
+    --bs-btn-bg: var(--sk-primary);
+    --bs-btn-border-color: var(--sk-primary);
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-hover-bg: var(--sk-primary-hover);
+    --bs-btn-hover-border-color: var(--sk-primary-hover);
+    color: #FFFFFF;
+}
+
+/* =========================================================================
+   7. KARTU, KARTU STATISTIK & PERMUKAAN BERLAPIS
+   ========================================================================= */
+.sk-theme .card,
+.card {
+    background-color: var(--sk-card);
+    border: 1px solid var(--sk-border);
+    border-radius: var(--sk-radius-lg, 1rem);
+    box-shadow: var(--sk-card-shadow);
+    color: var(--sk-text);
+}
+
+.sk-theme .card.shadow-sm,
+.card.shadow-sm {
+    box-shadow: var(--sk-card-shadow) !important;
+}
+
+.sk-theme .card-header,
+.card-header {
+    background-color: var(--sk-card);
+    border-bottom: 1px solid var(--sk-border);
+    color: var(--sk-text);
+}
+
+.sk-theme .card-footer,
+.card-footer {
+    background-color: var(--sk-card);
+    border-top: 1px solid var(--sk-border);
+    color: var(--sk-text);
+}
+
+/* Override defensif bagi kelas utilitas lama agar tidak merusak kedua tema */
+.sk-theme .card-header.bg-white,
+.sk-theme .card-footer.bg-white,
+[data-bs-theme="dark"] .bg-white:not(#customer-qr-code):not(.sk-qr-box) {
+    background-color: var(--sk-card) !important;
+    color: var(--sk-text);
+}
+
+.sk-theme .bg-light,
+.sk-theme .bg-body-tertiary {
+    background-color: var(--sk-surface-low) !important;
+    color: var(--sk-text);
+}
+
+.sk-theme .card.border-success,
+.sk-theme .card.border-primary {
+    border-color: var(--sk-border) !important;
+}
+
+/* Header kartu berwarna solid (bukti setoran/penarikan, jadwal, tolak) */
+.sk-theme .card-header.bg-success {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+    border-bottom-color: transparent;
+    color: #FFFFFF !important;
+}
+
+.sk-theme .card-header.bg-primary {
+    background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%) !important;
+    border-bottom-color: transparent;
+    color: #FFFFFF !important;
+}
+
+.sk-theme .card-header.bg-danger {
+    background: linear-gradient(135deg, #E11D48 0%, #BE123C 100%) !important;
+    border-bottom-color: transparent;
+    color: #FFFFFF !important;
+}
+
+.sk-theme .bg-success-subtle {
+    background-color: var(--sk-accent-emerald-bg) !important;
+    color: var(--sk-accent-emerald) !important;
+}
+
+.sk-theme .bg-warning-subtle {
+    background-color: var(--sk-accent-amber-bg) !important;
+    color: var(--sk-accent-amber) !important;
+}
+
+/* Kartu kontribusi / sorotan aksen halus */
+.sk-card-accent--amber {
+    border-color: var(--sk-accent-amber-border) !important;
+}
+
+.sk-card-accent--amber > .card-header {
+    background-color: var(--sk-accent-amber-bg);
+    border-bottom-color: var(--sk-accent-amber-border);
+    color: var(--sk-text);
+}
+
+.sk-card-accent--amber > .card-header i {
+    color: var(--sk-accent-amber);
+}
+
+.sk-card-accent--emerald {
+    border-color: var(--sk-accent-emerald-border) !important;
+}
+
+/* Kartu Statistik (angka tegas warna teks utama, ikon lingkaran tint aksen + hover naik 2px) */
+.sk-stat-card {
+    background-color: var(--sk-card);
+    border: 1px solid var(--sk-border);
+    border-radius: var(--sk-radius-lg, 1rem);
+    box-shadow: var(--sk-card-shadow);
+    padding: 1.2rem 1.25rem;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.sk-stat-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--sk-border-hover);
+    box-shadow: var(--sk-card-shadow-hover);
+}
+
+.sk-stat-card__label {
+    color: var(--sk-text-muted);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+
+/* Angka besar tegas memakai warna teks utama (bukan semuanya hijau) */
+.sk-stat-card__value,
+.sk-stat-card--success .sk-stat-card__value,
+.sk-stat-card--primary .sk-stat-card__value,
+.sk-stat-card--danger .sk-stat-card__value,
+.sk-stat-card--warning .sk-stat-card__value,
+.sk-stat-card--emerald .sk-stat-card__value,
+.sk-stat-card--sky .sk-stat-card__value,
+.sk-stat-card--rose .sk-stat-card__value,
+.sk-stat-card--amber .sk-stat-card__value,
+.sk-stat-card--violet .sk-stat-card__value {
+    color: var(--sk-text);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.sk-stat-card__hint {
+    color: var(--sk-text-muted);
+    font-size: 0.78rem;
+}
+
+/* Ikon lingkaran tint aksen + glow tipis */
+.sk-stat-card__icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    font-size: 1.15rem;
+    background-color: var(--sk-accent-emerald-bg);
+    color: var(--sk-accent-emerald);
+    border: 1px solid var(--sk-accent-emerald-border);
+    box-shadow: var(--sk-accent-emerald-glow);
+}
+
+.sk-stat-card--emerald .sk-stat-card__icon,
+.sk-stat-card--success .sk-stat-card__icon {
+    background-color: var(--sk-accent-emerald-bg);
+    color: var(--sk-accent-emerald);
+    border-color: var(--sk-accent-emerald-border);
+    box-shadow: var(--sk-accent-emerald-glow);
+}
+
+.sk-stat-card--sky .sk-stat-card__icon,
+.sk-stat-card--primary .sk-stat-card__icon {
+    background-color: var(--sk-accent-sky-bg);
+    color: var(--sk-accent-sky);
+    border-color: var(--sk-accent-sky-border);
+    box-shadow: var(--sk-accent-sky-glow);
+}
+
+.sk-stat-card--rose .sk-stat-card__icon,
+.sk-stat-card--danger .sk-stat-card__icon {
+    background-color: var(--sk-accent-rose-bg);
+    color: var(--sk-accent-rose);
+    border-color: var(--sk-accent-rose-border);
+    box-shadow: var(--sk-accent-rose-glow);
+}
+
+.sk-stat-card--amber .sk-stat-card__icon,
+.sk-stat-card--warning .sk-stat-card__icon {
+    background-color: var(--sk-accent-amber-bg);
+    color: var(--sk-accent-amber);
+    border-color: var(--sk-accent-amber-border);
+    box-shadow: var(--sk-accent-amber-glow);
+}
+
+.sk-stat-card--violet .sk-stat-card__icon {
+    background-color: var(--sk-accent-violet-bg);
+    color: var(--sk-accent-violet);
+    border-color: var(--sk-accent-violet-border);
+    box-shadow: var(--sk-accent-violet-glow);
+}
+
+.sk-stat-card--accent {
+    border-color: var(--sk-border);
+}
+
+/* Tile ringkasan, info list, form section, kartu mobile */
+.sk-status-tile,
+.sk-info-list__item,
+.sk-qr-panel {
+    background-color: var(--sk-surface-low);
+    border: 1px solid var(--sk-border);
+    color: var(--sk-text);
+}
+
+.sk-form-section,
+.sk-mobile-card {
+    background-color: var(--sk-card);
+    border: 1px solid var(--sk-border);
+    box-shadow: var(--sk-card-shadow);
+    color: var(--sk-text);
+}
+
+.sk-mobile-card.bg-light {
+    background-color: var(--sk-surface-low) !important;
+}
+
+.sk-mobile-card__row {
+    border-top-color: var(--sk-table-border);
+}
+
+.sk-empty__icon {
+    background-color: var(--sk-surface-low);
+    color: var(--sk-text-muted);
+    border: 1px solid var(--sk-border);
+}
+
+/* =========================================================================
+   8. TOMBOL
+   ========================================================================= */
+.sk-theme .btn-primary,
+.sk-theme .btn-success {
+    --bs-btn-color: #FFFFFF;
+    --bs-btn-bg: var(--sk-primary);
+    --bs-btn-border-color: var(--sk-primary);
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-hover-bg: var(--sk-primary-hover);
+    --bs-btn-hover-border-color: var(--sk-primary-hover);
+    --bs-btn-active-color: #FFFFFF;
+    --bs-btn-active-bg: var(--sk-primary-hover);
+    --bs-btn-active-border-color: var(--sk-primary-hover);
+    --bs-btn-disabled-bg: var(--sk-primary);
+    --bs-btn-disabled-border-color: var(--sk-primary);
+    box-shadow: 0 2px 8px rgba(5, 150, 105, 0.22);
+}
+
+.sk-theme .btn-outline-primary,
+.sk-theme .btn-outline-success {
+    --bs-btn-color: var(--sk-active-text);
+    --bs-btn-border-color: var(--sk-accent-emerald-border);
+    --bs-btn-bg: transparent;
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-hover-bg: var(--sk-primary);
+    --bs-btn-hover-border-color: var(--sk-primary);
+    --bs-btn-active-color: #FFFFFF;
+    --bs-btn-active-bg: var(--sk-primary-hover);
+    --bs-btn-active-border-color: var(--sk-primary-hover);
+    background-color: transparent;
+    border-width: 1px;
+}
+
+.sk-theme .btn-outline-secondary,
+.sk-theme .btn-light,
+.sk-btn-ghost {
+    --bs-btn-color: var(--sk-text);
+    --bs-btn-bg: var(--sk-surface-low);
+    --bs-btn-border-color: var(--sk-border);
+    --bs-btn-hover-color: var(--sk-text);
+    --bs-btn-hover-bg: var(--sk-surface);
+    --bs-btn-hover-border-color: var(--sk-border-hover);
+    --bs-btn-active-color: var(--sk-text);
+    --bs-btn-active-bg: var(--sk-surface-high);
+    --bs-btn-active-border-color: var(--sk-border-hover);
+    border: 1px solid var(--sk-border);
+}
+
+.sk-theme .btn-danger {
+    --bs-btn-color: #FFFFFF;
+    --bs-btn-bg: #E11D48;
+    --bs-btn-border-color: #E11D48;
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-hover-bg: #BE123C;
+    --bs-btn-hover-border-color: #BE123C;
+}
+
+.sk-theme .btn-outline-danger {
+    --bs-btn-color: var(--sk-accent-rose);
+    --bs-btn-border-color: var(--sk-accent-rose-border);
+    --bs-btn-bg: transparent;
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-hover-bg: #E11D48;
+    --bs-btn-hover-border-color: #E11D48;
+    background-color: transparent;
+}
+
+.sk-theme .btn-warning {
+    --bs-btn-color: #13211B;
+    --bs-btn-bg: #F59E0B;
+    --bs-btn-border-color: #F59E0B;
+    --bs-btn-hover-color: #13211B;
+    --bs-btn-hover-bg: #D97706;
+    --bs-btn-hover-border-color: #D97706;
+}
+
+.sk-theme .btn-outline-warning {
+    --bs-btn-color: var(--sk-accent-amber);
+    --bs-btn-border-color: var(--sk-accent-amber-border);
+    --bs-btn-bg: transparent;
+    --bs-btn-hover-color: #13211B;
+    --bs-btn-hover-bg: #F59E0B;
+    --bs-btn-hover-border-color: #F59E0B;
+    background-color: transparent;
+}
+
+.sk-theme .btn-outline-dark {
+    --bs-btn-color: var(--sk-text);
+    --bs-btn-border-color: var(--sk-border-hover);
+    --bs-btn-bg: transparent;
+    --bs-btn-hover-color: var(--sk-text);
+    --bs-btn-hover-bg: var(--sk-surface-low);
+    --bs-btn-hover-border-color: var(--sk-text-muted);
+    background-color: transparent;
+}
+
+.sk-theme .btn-link {
+    --bs-btn-color: var(--sk-active-text);
+    --bs-btn-hover-color: var(--sk-primary);
+}
+
+/* Tombol aksi baris tabel seragam */
+.sk-theme td .btn-sm {
+    border-width: 1px;
+}
+
+/* =========================================================================
+   9. FORM, INPUT, DROPDOWN & MODAL
+   ========================================================================= */
+.sk-theme .form-label {
+    color: var(--sk-text);
+}
+
+.sk-theme .form-control,
+.sk-theme .form-select {
+    background-color: var(--sk-input-bg);
+    border-color: var(--sk-input-border);
+    color: var(--sk-text);
+}
+
+.sk-theme .form-control::placeholder {
+    color: var(--sk-input-placeholder);
+    opacity: 1;
+}
+
+.sk-theme .form-control:focus,
+.sk-theme .form-select:focus {
+    background-color: var(--sk-input-bg);
+    border-color: var(--sk-primary);
+    color: var(--sk-text);
+    box-shadow: 0 0 0 0.22rem var(--sk-focus-ring);
+}
+
+.sk-theme .form-control[readonly],
+.sk-theme .form-control:disabled,
+.sk-theme .form-control.bg-light {
+    background-color: var(--sk-input-readonly-bg) !important;
+    color: var(--sk-text-muted);
+}
+
+.sk-theme .input-group-text {
+    background-color: var(--sk-surface-low);
+    border-color: var(--sk-input-border);
+    color: var(--sk-text-muted);
+}
+
+.sk-theme .form-check-input {
+    background-color: var(--sk-input-bg);
+    border-color: var(--sk-input-border);
+}
+
+.sk-theme .form-check-input:checked {
+    background-color: var(--sk-primary);
+    border-color: var(--sk-primary);
+}
+
+.sk-toolbar__search .form-control {
+    background-color: var(--sk-input-bg);
+    border-color: var(--sk-input-border);
+}
+
+.sk-toolbar__search .form-control:focus {
+    background-color: var(--sk-input-bg);
+    border-color: var(--sk-primary);
+}
+
+.sk-toolbar__search i {
+    color: var(--sk-input-placeholder);
+}
+
+.dropdown-menu,
+.modal-content {
+    background-color: var(--sk-surface-elevated);
+    border: 1px solid var(--sk-border);
+    color: var(--sk-text);
+    box-shadow: var(--sk-card-shadow-hover);
+}
+
+.modal-header,
+.modal-footer {
+    border-color: var(--sk-border);
+}
+
+.dropdown-item {
+    color: var(--sk-text);
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background-color: var(--sk-active-bg);
+    color: var(--sk-active-text);
+}
+
+/* =========================================================================
+   10. TABEL
+   ========================================================================= */
+.sk-theme .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--sk-text);
+    --bs-table-hover-color: var(--sk-text);
+    --bs-table-hover-bg: var(--sk-table-hover);
+    --bs-table-border-color: var(--sk-table-border);
+}
+
+.sk-theme .table > thead > tr > th,
+.sk-theme .table thead.table-light th,
+.sk-theme .table-light {
+    background-color: var(--sk-table-header-bg) !important;
+    color: var(--sk-text-muted) !important;
+    border-bottom: 1px solid var(--sk-table-border) !important;
+}
+
+.sk-theme .table > tbody > tr > td {
+    border-color: var(--sk-table-border);
+}
+
+.sk-theme .table-active,
+.sk-theme tfoot.table-light td,
+.sk-theme tfoot.table-light th {
+    background-color: var(--sk-table-header-bg) !important;
+    color: var(--sk-text) !important;
+    border-top: 1px solid var(--sk-border);
+}
+
+/* =========================================================================
+   11. STATUS PILL, BADGE, ALERT & PAGINASI
+   ========================================================================= */
+.sk-pill--success,
+.sk-pill--deposit {
+    background-color: var(--sk-accent-emerald-bg);
+    color: var(--sk-accent-emerald);
+    border-color: var(--sk-accent-emerald-border);
+}
+
+.sk-pill--info {
+    background-color: var(--sk-accent-sky-bg);
+    color: var(--sk-accent-sky);
+    border-color: var(--sk-accent-sky-border);
+}
+
+.sk-pill--warning {
+    background-color: var(--sk-accent-amber-bg);
+    color: var(--sk-accent-amber);
+    border-color: var(--sk-accent-amber-border);
+}
+
+.sk-pill--danger,
+.sk-pill--withdrawal {
+    background-color: var(--sk-accent-rose-bg);
+    color: var(--sk-accent-rose);
+    border-color: var(--sk-accent-rose-border);
+}
+
+.sk-pill--neutral {
+    background-color: var(--sk-surface-low);
+    color: var(--sk-text-muted);
+    border-color: var(--sk-border);
+}
+
+.sk-pill--role {
+    background-color: var(--sk-accent-violet-bg);
+    color: var(--sk-accent-violet);
+    border-color: var(--sk-accent-violet-border);
+}
+
+.badge-admin {
+    background-color: var(--sk-accent-violet-bg);
+    color: var(--sk-accent-violet);
+    border: 1px solid var(--sk-accent-violet-border);
+}
+
+.badge-petugas {
+    background-color: var(--sk-accent-sky-bg);
+    color: var(--sk-accent-sky);
+    border: 1px solid var(--sk-accent-sky-border);
+}
+
+.badge-nasabah {
+    background-color: var(--sk-accent-emerald-bg);
+    color: var(--sk-accent-emerald);
+    border: 1px solid var(--sk-accent-emerald-border);
+}
+
+/* Badge utilitas Bootstrap lama pada daftar transaksi/laporan */
+.sk-theme .badge.bg-info,
+.sk-theme .badge.bg-info.text-dark {
+    background-color: var(--sk-accent-sky-bg) !important;
+    color: var(--sk-accent-sky) !important;
+    border: 1px solid var(--sk-accent-sky-border);
+}
+
+.sk-theme .badge.bg-warning,
+.sk-theme .badge.bg-warning.text-dark {
+    background-color: var(--sk-accent-amber-bg) !important;
+    color: var(--sk-accent-amber) !important;
+    border: 1px solid var(--sk-accent-amber-border);
+}
+
+.sk-theme .badge.bg-light,
+.sk-theme .badge.bg-light.text-dark {
+    background-color: var(--sk-surface-low) !important;
+    color: var(--sk-text) !important;
+    border: 1px solid var(--sk-border) !important;
+}
+
+.sk-theme .alert-success {
+    background-color: var(--sk-accent-emerald-bg);
+    border-color: var(--sk-accent-emerald-border);
+    color: var(--sk-accent-emerald);
+}
+
+.sk-theme .alert-danger {
+    background-color: var(--sk-accent-rose-bg);
+    border-color: var(--sk-accent-rose-border);
+    color: var(--sk-accent-rose);
+}
+
+.sk-theme .alert-warning {
+    background-color: var(--sk-accent-amber-bg);
+    border-color: var(--sk-accent-amber-border);
+    color: var(--sk-accent-amber);
+}
+
+.sk-theme .alert-info {
+    background-color: var(--sk-accent-sky-bg);
+    border-color: var(--sk-accent-sky-border);
+    color: var(--sk-accent-sky);
+}
+
+.sk-theme .alert-light {
+    background-color: var(--sk-surface-low) !important;
+    border-color: var(--sk-border) !important;
+    color: var(--sk-text) !important;
+}
+
+/* Paginasi */
+.sk-theme .pagination,
+.sk-pagination .pagination {
+    --bs-pagination-color: var(--sk-text-muted);
+    --bs-pagination-bg: var(--sk-card);
+    --bs-pagination-border-color: var(--sk-border);
+    --bs-pagination-hover-color: var(--sk-active-text);
+    --bs-pagination-hover-bg: var(--sk-active-bg);
+    --bs-pagination-hover-border-color: var(--sk-active-border);
+    --bs-pagination-focus-box-shadow: 0 0 0 0.2rem var(--sk-focus-ring);
+    --bs-pagination-active-bg: var(--sk-primary);
+    --bs-pagination-active-border-color: var(--sk-primary);
+    --bs-pagination-active-color: #FFFFFF;
+    --bs-pagination-disabled-bg: var(--sk-surface-low);
+    --bs-pagination-disabled-color: var(--sk-text-dim);
+}
+
+/* =========================================================================
+   12. HALAMAN PUBLIK / LOGIN (UI-GUEST)
+   ========================================================================= */
+.sk-guest__aside {
+    --sk-mint-text: #C2E5DD;
+    --sk-mint-light: #E2F5F0;
+    --sk-hero-chip-bg: rgba(255, 255, 255, 0.12);
+    --sk-hero-chip-border: rgba(255, 255, 255, 0.22);
+    --sk-hero-chip-text: #D1FAE5;
+    background-color: #0B3B35;
+    background-image: var(--sk-guest-aside-overlay), var(--sk-guest-photo) !important;
+    background-size: cover !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    color: #FFFFFF;
+}
+
+.sk-guest__aside .sk-hero-chip {
+    background: rgba(255, 255, 255, 0.12) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    color: #D1FAE5 !important;
+}
+
+.sk-guest__aside .sk-sidebar__subtitle {
+    color: #C2E5DD;
+}
+
+.sk-guest__aside .sk-guest__lead {
+    color: #D7EFEA;
+}
+
+.sk-guest__aside .sk-guest__points li {
+    color: #C2E5DD;
+}
+
+.sk-guest__aside .sk-guest__points strong {
+    color: #FFFFFF;
+}
+
+.sk-guest__aside .sk-guest__points i {
+    background: rgba(255, 255, 255, 0.11);
+    color: #6EE7B7;
+}
+
+.sk-guest__aside .sk-guest__copy {
+    color: #B4DAD2;
+    border-top-color: rgba(255, 255, 255, 0.14);
+}
+
+.sk-guest__aside::before {
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.30) 0%, rgba(16, 185, 129, 0) 70%);
+}
+
+.sk-guest__aside::after {
+    display: none;
+}
+
+.sk-guest__card {
+    position: relative;
+    z-index: 1;
+}
+
+.sk-guest__card::before {
+    content: "";
+    position: absolute;
+    inset: -24px;
+    background: var(--sk-guest-card-glow);
+    border-radius: 32px;
+    filter: blur(22px);
+    z-index: -1;
+    pointer-events: none;
+}
+
+.sk-guest__card .card {
+    background-color: var(--sk-card);
+    border: 1px solid var(--sk-border);
+    box-shadow: var(--sk-card-shadow-hover);
+}
+
+/* Zona tenang putih untuk QR Code agar kamera tetap akurat di mode gelap */
+#customer-qr-code,
+.sk-qr-box,
+.sk-qr-panel #qr-camera-reader {
+    background-color: #FFFFFF !important;
+    color: #13211B !important;
+    border-radius: var(--sk-radius, 0.5rem);
+}
+
+[data-bs-theme="dark"] #customer-qr-code {
+    padding: 0.5rem;
+}
+
+/* =========================================================================
+   13. PETA LEAFLET (TILE OSM TETAP, FILTER GELAP LEMBUT)
+   ========================================================================= */
+.sk-map,
+.map-picker-canvas,
+#pickup-map,
+#customer-form-map {
+    border-color: var(--sk-border) !important;
+}
+
+[data-bs-theme="dark"] .leaflet-container {
+    background-color: #0E1116;
+}
+
+[data-bs-theme="dark"] .leaflet-tile-pane {
+    filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(88%) saturate(85%);
+}
+
+[data-bs-theme="dark"] .leaflet-control-zoom a {
+    background-color: #1C242F;
+    color: #E6EDF3;
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+[data-bs-theme="dark"] .leaflet-control-zoom a:hover {
+    background-color: #242E3C;
+    color: #FFFFFF;
+}
+
+[data-bs-theme="dark"] .leaflet-control-attribution {
+    background-color: rgba(14, 17, 22, 0.85) !important;
+    color: #93A1B3 !important;
+}
+
+[data-bs-theme="dark"] .leaflet-control-attribution a {
+    color: #34D399 !important;
+}
+
+[data-bs-theme="dark"] .leaflet-popup-content-wrapper,
+[data-bs-theme="dark"] .leaflet-popup-tip {
+    background-color: #1C242F;
+    color: #E6EDF3;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+}
+
+/* =========================================================================
+   14. DROPDOWN SARAN PENCARIAN LOKASI PETA (BAGIAN A)
+   ========================================================================= */
+.sk-map-search {
+    position: relative;
+}
+
+.sk-map-search__dropdown {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    left: 0;
+    right: 0;
+    z-index: 1050;
+    max-height: 270px;
+    overflow-y: auto;
+    background-color: var(--sk-surface-elevated);
+    border: 1px solid var(--sk-border);
+    border-radius: var(--sk-radius-md, 0.625rem);
+    box-shadow: var(--sk-card-shadow-hover);
+}
+
+.sk-map-search__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    width: 100%;
+    text-align: left;
+    padding: 0.65rem 0.85rem;
+    border: 0;
+    border-bottom: 1px solid var(--sk-table-border);
+    background: transparent;
+    color: var(--sk-text);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+}
+
+.sk-map-search__item:last-child {
+    border-bottom: 0;
+}
+
+.sk-map-search__item:hover,
+.sk-map-search__item:focus,
+.sk-map-search__item.active {
+    background-color: var(--sk-active-bg);
+    color: var(--sk-text);
+    outline: none;
+}
+
+.sk-map-search__item i {
+    color: var(--sk-active-text);
+    margin-top: 0.2rem;
+    flex-shrink: 0;
+}
+
+.sk-map-search__content {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.sk-map-search__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.sk-map-search__title {
+    font-weight: 600;
+    color: var(--sk-text);
+    word-break: break-word;
+}
+
+.sk-map-search__badge {
+    flex-shrink: 0;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    padding: 0.1rem 0.48rem;
+    border-radius: 999px;
+    background-color: var(--sk-active-bg);
+    color: var(--sk-active-text);
+    border: 1px solid var(--sk-active-border);
+    white-space: nowrap;
+}
+
+.sk-map-search__subtitle {
+    margin-top: 0.15rem;
+    font-size: 0.75rem;
+    color: var(--sk-text-muted);
+    line-height: 1.35;
+}
+
+.sk-map-search__empty,
+.sk-map-search__loading,
+.sk-map-search__error {
+    padding: 0.75rem 0.9rem;
+    font-size: 0.8125rem;
+    color: var(--sk-text-muted);
+}
+
+.sk-map-search__error {
+    color: var(--sk-accent-rose);
+}
+
+/* =========================================================================
+   15. MODE CETAK (SELALU TERANG & BERSIH)
+   ========================================================================= */
+@media print {
+    [data-bs-theme="dark"],
+    [data-bs-theme="dark"] body,
+    [data-bs-theme="dark"] .card,
+    [data-bs-theme="dark"] .card-body,
+    [data-bs-theme="dark"] .card-header,
+    [data-bs-theme="dark"] .bg-white {
+        background-color: #FFFFFF !important;
+        color: #13211B !important;
+        box-shadow: none !important;
+    }
+
+    .sk-utility-controls,
+    .sk-staff-topbar,
+    .sk-guest__toolbar {
+        display: none !important;
+    }
+}
