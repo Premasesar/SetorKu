@@ -33,6 +33,7 @@ Jika deploy menggunakan **New + → Blueprint** (`render.yaml`), variabel dengan
 | `APP_DEBUG` | `false` | Ya | Otomatis | **Wajib `false`** agar stack trace/env tidak bocor |
 | `APP_LOCALE` | `id` | Ya | Otomatis | Bahasa antarmuka & pesan validasi default |
 | `APP_FALLBACK_LOCALE` | `id` | Ya | Otomatis | Bahasa cadangan |
+| `APP_TIMEZONE` | `Asia/Jakarta` | Ya | Otomatis | Zona waktu aplikasi (WIB) untuk waktu transaksi, jadwal hari ini, & rekap bulanan |
 | `APP_KEY` | `base64:<hasil_key_generate_show>` | **Ya** | **Isi manual (`sync: false`)** | Wajib terisi; `entrypoint.sh` akan menghentikan startup bila kosong |
 | `APP_URL` | `https://<nama-service>.onrender.com` | **Ya** | **Isi manual (`sync: false`)** | Wajib diawali `https://`, **tanpa** garis miring akhir (`/`) |
 | `LOG_CHANNEL` | `stderr` | Ya | Otomatis | Mengalirkan log Laravel ke tab **Logs** dashboard Render |
