@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminRouteController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\CustomerNewsController;
 use App\Http\Controllers\CustomerPickupController;
 use App\Http\Controllers\CustomerPortalController;
 use App\Http\Controllers\DashboardController;
@@ -203,5 +204,9 @@ Route::middleware('auth')->group(function () {
         // PBI-12: Kartu QR Nasabah ("Kartu Saya")
         Route::get('kartu/{customer?}', [CustomerPortalController::class, 'card'])
             ->name('kartu.show');
+
+        // PBI-19: Berita Sampah Indonesia untuk Nasabah (read-only, auto-update)
+        Route::get('/berita', [CustomerNewsController::class, 'index'])
+            ->name('berita.index');
     });
 });

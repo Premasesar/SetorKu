@@ -177,4 +177,60 @@
         @endif
     </div>
 </div>
+
+<div class="card shadow-sm mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-semibold"><i class="bi bi-newspaper text-success me-1"></i> {{ __('app.news.latest_title') }}</span>
+        <a href="{{ route('nasabah.berita.index') }}" class="btn btn-sm btn-link">{{ __('app.news.view_all') }}</a>
+    </div>
+    <div class="card-body">
+        @if(empty($latestNews) || $latestNews->isEmpty())
+            <x-empty-state
+                icon="bi-newspaper"
+                :compact="true"
+                :message="__('app.news.empty')"
+            />
+        @else
+            <div class="row g-3">
+                @foreach($latestNews as $newsItem)
+                    @php
+                        $publishedWib = $newsItem->published_at?->copy()->timezone('Asia/Jakarta');
+                    @endphp
+                    <div class="col-md-4">
+                        <article class="sk-news-mini h-100 d-flex flex-column">
+                            <div class="sk-news-card__meta mb-2">
+                                <span class="sk-news-card__source">
+                                    <i class="bi bi-broadcast me-1" aria-hidden="true"></i>{{ $newsItem->source_name }}
+                                </span>
+                                <time
+                                    class="sk-news-card__date"
+                                    datetime="{{ $publishedWib?->toIso8601String() }}"
+                                >
+                                    {{ $publishedWib ? $publishedWib->translatedFormat('d M Y, H:i') . ' WIB' : '-' }}
+                                </time>
+                            </div>
+
+                            <h3 class="h6 fw-bold mb-2">
+                                <a
+                                    href="{{ $newsItem->url }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="sk-news-card__link"
+                                >
+                                    {{ $newsItem->title }}
+                                </a>
+                            </h3>
+
+                            @if($newsItem->summary)
+                                <p class="sk-news-mini__summary text-muted small mb-0 mt-auto">
+                                    {{ $newsItem->summary }}
+                                </p>
+                            @endif
+                        </article>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </div>
+</div>
 @endsection

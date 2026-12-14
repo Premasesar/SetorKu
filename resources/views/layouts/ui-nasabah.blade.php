@@ -55,6 +55,11 @@
                             <i class="bi bi-clock-history"></i>
                             <span>{{ __('app.nav.transactions') }}</span>
                         </a>
+                        <a class="sk-topnav__link {{ request()->routeIs('nasabah.berita.*') ? 'active' : '' }}"
+                           href="{{ route('nasabah.berita.index') }}">
+                            <i class="bi bi-newspaper"></i>
+                            <span>{{ __('app.nav.news') }}</span>
+                        </a>
                         <a class="sk-topnav__link {{ request()->routeIs('nasabah.kartu.*') ? 'active' : '' }}"
                            href="{{ route('nasabah.kartu.show') }}">
                             <i class="bi bi-qr-code"></i>
@@ -136,6 +141,11 @@
                        href="{{ route('nasabah.riwayat.index') }}">
                         <i class="bi bi-clock-history"></i>
                         <span>{{ __('app.nav.transactions') }}</span>
+                    </a>
+                    <a class="sk-topnav__link {{ request()->routeIs('nasabah.berita.*') ? 'active' : '' }}"
+                       href="{{ route('nasabah.berita.index') }}">
+                        <i class="bi bi-newspaper"></i>
+                        <span>{{ __('app.nav.news') }}</span>
                     </a>
                     <a class="sk-topnav__link {{ request()->routeIs('nasabah.kartu.*') ? 'active' : '' }}"
                        href="{{ route('nasabah.kartu.show') }}">
