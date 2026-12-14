@@ -13,6 +13,7 @@
 5. **Optimasi Rute Penjemputan**: Perhitungan rute tertutup dari dan kembali ke Bank Sampah menggunakan rumus **Haversine + Nearest Neighbor + 2-Opt** (`App\Services\RouteOptimizer`) lengkap dengan visualisasi peta bernomor.
 6. **Kartu QR Nasabah & Pemindaian Cepat**: Kartu anggota siap cetak (hanya memuat kode `NSB-xxxx` tanpa data sensitif) serta pencarian cepat via alat *scanner* maupun kamera di form setoran dan penarikan.
 7. **Dashboard Peran, Laporan Bulanan & Dashboard Dampak**: Rekapitulasi periodik serta grafik tren berat sampah 12 bulan terakhir (Chart.js) berdasarkan data aktual yang tersimpan.
+8. **Berita Sampah Indonesia untuk Nasabah (PBI-19)**: Halaman baca berita sampah & lingkungan Indonesia (*read-only* khusus Nasabah) dengan pembaruan otomatis dari feed RSS resmi tanpa API key, dilengkapi widget **Berita Terbaru** pada Dashboard Nasabah.
 
 Seluruh pustaka antarmuka (Bootstrap 5, Bootstrap Icons, Leaflet, QRCode.js, Html5-QRCode, dan Chart.js) dimuat melalui **CDN publik** tanpa memerlukan *API key* maupun kompilasi aset tambahan.
 
@@ -89,6 +90,8 @@ Konfigurasi titik keberangkatan dan kepulangan rute penjemputan dibaca oleh `con
 | `GOOGLE_CLIENT_SECRET` | Client Secret OAuth 2.0 dari Google Cloud Console | *(kosong)* |
 | `GOOGLE_REDIRECT_URI` | Callback URI Google OAuth lokal | `http://localhost:8000/auth/google/callback` |
 | `SEED_ADMIN_EMAIL` | Email akun Admin awal saat menjalankan `db:seed` (isi dengan Gmail asli pemilik agar cocok saat login Google) | `admin@banksampah.test` |
+| `BERITA_AKTIF` | Mengaktifkan pembaruan otomatis berita sampah Indonesia untuk nasabah (PBI-19) | `true` |
+| `BERITA_INTERVAL_JAM` | Interval minimal (jam) antar sinkronisasi otomatis feed RSS berita | `6` |
 
 ---
 
@@ -124,3 +127,4 @@ php artisan test --filter=RouteOptimizerTest
 - [Panduan Pengguna per Peran (`docs/PANDUAN_PENGGUNA.md`)](docs/PANDUAN_PENGGUNA.md)
 - [Panduan Setup Login & Pendaftaran Google (`docs/SETUP_GOOGLE_LOGIN.md`)](docs/SETUP_GOOGLE_LOGIN.md)
 - [Dokumentasi Algoritma Optimasi Rute (`docs/OPTIMASI_RUTE.md`)](docs/OPTIMASI_RUTE.md)
+- [Dokumentasi Fitur Berita Sampah Indonesia (`docs/FITUR_BERITA.md`)](docs/FITUR_BERITA.md)

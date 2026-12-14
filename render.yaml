@@ -83,3 +83,9 @@ services:
         value: "-7.7970680"
       - key: BANK_SAMPAH_LNG
         value: "110.3705290"
+
+      # Berita Sampah Indonesia untuk Nasabah (PBI-19)
+      - key: BERITA_AKTIF
+        value: "true"
+      - key: BERITA_INTERVAL_JAM
+        value: "6"

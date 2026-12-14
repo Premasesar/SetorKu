@@ -60,6 +60,7 @@ return [
         'deposits' => 'Waste Deposits',
         'withdrawals' => 'Balance Withdrawals',
         'transactions' => 'Transaction History',
+        'news' => 'News',
         'my_card' => 'My Card',
         'my_profile' => 'My Profile',
         'logout' => 'Sign Out',
@@ -114,6 +115,7 @@ return [
             'pickups' => 'pickups',
             'tasks' => 'tasks',
             'transactions' => 'transactions',
+            'news' => 'articles',
             'default' => 'items',
         ],
     ],
@@ -728,5 +730,16 @@ return [
         'subtitle' => 'Print-ready customer ID card. The QR code contains only the customer code with no balance or sensitive data.',
         'member_card_heading' => 'Customer Membership Card',
         'instruction' => 'Show this card to the officer during deposits or withdrawals.',
+    ],
+
+    'news' => [
+        'title' => 'Indonesia Waste & Recycling News',
+        'subtitle' => 'Latest Indonesian news on waste management, recycling, and the environment updated automatically.',
+        'latest_title' => 'Latest News',
+        'view_all' => 'View all',
+        'read_original' => 'Read at source',
+        'empty' => 'No news yet. Articles will be loaded automatically, please try again shortly.',
+        'disclaimer' => 'Note: News articles come from third-party sources. SetorKu only displays summaries and links to original sources.',
+        'last_updated' => 'Updated :time WIB',
     ],
 ];

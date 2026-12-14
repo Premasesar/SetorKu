@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\UpdateCustomerProfileRequest;
 use App\Models\Customer;
 use App\Models\Deposit;
+use App\Models\NewsArticle;
 use App\Models\PickupRequest;
 use App\Models\Withdrawal;
 use App\Services\CustomerPortalService;
+use App\Services\NewsFeedService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -19,8 +21,10 @@ use Illuminate\Support\Facades\DB;
  */
 class CustomerPortalController extends Controller
 {
-    public function __construct(private readonly CustomerPortalService $portalService)
-    {
+    public function __construct(
+        private readonly CustomerPortalService $portalService,
+        private readonly NewsFeedService $newsFeedService,
+    ) {
     }
 
     public function dashboard(Request $request)
@@ -43,6 +47,15 @@ class CustomerPortalController extends Controller
             ->latest('id')
             ->first();
 
+        // PBI-19: Picu pembaruan berita otomatis jika sudah stale & tampilkan 3 berita terbaru
+        $this->newsFeedService->refreshIfStale(afterResponse: true);
+
+        $latestNews = NewsArticle::query()
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->limit(3)
+            ->get();
+
         return view('dashboard.nasabah', compact(
             'customer',
             'recentTransactions',
@@ -51,6 +64,7 @@ class CustomerPortalController extends Controller
             'totalWeightKg',
             'depositsCount',
             'activePickup',
+            'latestNews',
         ));
     }
 

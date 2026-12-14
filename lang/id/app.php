@@ -60,6 +60,7 @@ return [
         'deposits' => 'Setoran Sampah',
         'withdrawals' => 'Penarikan Saldo',
         'transactions' => 'Riwayat Transaksi',
+        'news' => 'Berita',
         'my_card' => 'Kartu Saya',
         'my_profile' => 'Profil Saya',
         'logout' => 'Keluar',
@@ -114,6 +115,7 @@ return [
             'pickups' => 'penjemputan',
             'tasks' => 'tugas',
             'transactions' => 'transaksi',
+            'news' => 'berita',
             'default' => 'data',
         ],
     ],
@@ -728,5 +730,16 @@ return [
         'subtitle' => 'Kartu identitas nasabah siap cetak. Kode QR hanya memuat kode nasabah tanpa saldo maupun data sensitif.',
         'member_card_heading' => 'Kartu Anggota Nasabah',
         'instruction' => 'Tunjukkan kartu ini kepada petugas saat setoran atau penarikan.',
+    ],
+
+    'news' => [
+        'title' => 'Berita Sampah Indonesia',
+        'subtitle' => 'Berita terbaru seputar pengelolaan sampah, daur ulang, dan lingkungan di Indonesia yang diperbarui otomatis.',
+        'latest_title' => 'Berita Terbaru',
+        'view_all' => 'Lihat semua',
+        'read_original' => 'Baca di sumber',
+        'empty' => 'Belum ada berita. Berita akan dimuat otomatis, coba lagi beberapa saat.',
+        'disclaimer' => 'Catatan: Berita berasal dari pihak ketiga. SetorKu hanya menampilkan ringkasan dan tautan ke sumber asli.',
+        'last_updated' => 'Diperbarui :time WIB',
     ],
 ];
