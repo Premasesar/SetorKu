@@ -19,9 +19,9 @@ class CustomerNewsController extends Controller
     {
         abort_unless($request->user()?->isNasabah(), 403);
 
-        // Pemicu pembaruan otomatis: sinkron langsung jika tabel kosong (maks 10 detik),
-        // atau setelah respons dikirim jika data sudah melewati interval_jam.
-        $this->newsFeedService->refreshIfStale(afterResponse: true);
+        // Pemicu pembaruan otomatis langsung saat halaman dibuka/di-refresh ketika data stale
+        // sehingga satu kali refresh langsung menampilkan berita terbaru.
+        $this->newsFeedService->refreshIfStale();
 
         $articles = NewsArticle::query()
             ->orderByDesc('published_at')

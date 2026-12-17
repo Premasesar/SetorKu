@@ -14,24 +14,24 @@ Dokumentasi teknis dan panduan uji untuk fitur **Berita Sampah Indonesia** (*rea
 
 ## 2. Cara Kerja Pembaruan Otomatis
 
-### a. Pemicu Utama (Saat Halaman Dibuka)
-Setiap kali nasabah membuka halaman **Berita** (`/nasabah/berita`) atau **Dashboard Nasabah** (`/nasabah/dashboard`), sistem memanggil `NewsFeedService::refreshIfStale(afterResponse: true)`:
+### a. Pemicu Utama (Saat Halaman Dibuka / Di-Refresh)
+Setiap kali nasabah membuka atau me-refresh halaman **Berita** (`/nasabah/berita`) atau **Dashboard Nasabah** (`/nasabah/dashboard`), sistem memanggil `NewsFeedService::refreshIfStale()` secara langsung:
 
 1. **Pengecekan kesegaran (*staleness*)**:
    - Waktu sinkronisasi terakhir disimpan pada Cache key `berita:last_sync_at` dengan driver `CACHE_STORE=database` (tabel `cache` di MySQL lokal maupun TiDB Cloud pada Render — aman terhadap *ephemeral filesystem* Render).
    - Jika cache kosong/dibersihkan, sistem melakukan fallback ke `NewsArticle::max('fetched_at')` pada database.
-   - Jika selisih waktu masih di bawah `BERITA_INTERVAL_JAM` (default `6` jam), sinkronisasi dilewati.
-2. **Kunjungan pertama (tabel `news_articles` kosong)**:
-   - Menjalankan satu kali sinkronisasi langsung dengan batas waktu total maksimal `10` detik (`batas_sinkron_awal_detik`) agar nasabah tidak melihat halaman kosong pada kunjungan pertama.
-3. **Pembaruan saat data lama (*stale*)**:
-   - Jika tabel sudah memiliki artikel namun sudah melewati `interval_jam`, sinkronisasi dijadwalkan melalui *terminating callback* (`app()->terminating(...)`) sehingga berjalan **setelah respons halaman dikirim** dan tidak memperlambat tampilan.
-4. **Pencegahan sinkronisasi ganda & isolasi kesalahan**:
+   - Jika selisih waktu masih di bawah `BERITA_INTERVAL_MENIT` (default `15` menit; bila `0` otomatis memakai `BERITA_INTERVAL_JAM * 60` menit), sinkronisasi dilewati sehingga halaman sangat cepat.
+2. **Pengambilan paralel & sinkron langsung saat refresh**:
+   - Seluruh feed RSS/Atom diambil **secara paralel** menggunakan `Http::pool()` (`connectTimeout` maks `4` detik).
+   - Pada **kunjungan pertama (tabel `news_articles` kosong)**: batas total sinkronisasi adalah `10` detik (`BERITA_BATAS_SINKRON_AWAL_DETIK`).
+   - Pada **refresh halaman ketika data melewati interval (`stale`)**: batas waktu ketat adalah `6` detik (`BERITA_BATAS_SINKRON_HALAMAN_DETIK`), berjalan sebelum query database/render view sehingga **satu kali refresh langsung menampilkan berita terbaru** tanpa perlu refresh kedua.
+3. **Pencegahan sinkronisasi ganda & isolasi kesalahan**:
    - Dilindungi `Cache::lock('berita:sync_lock', ...)` (tabel `cache_locks` pada `CACHE_STORE=database`) agar permintaan bersamaan tidak menjalankan sinkronisasi ganda.
    - Kegagalan pada satu sumber (timeout, HTTP 4xx/5xx, XML rusak) dicatat lewat `Log::warning()`, tidak menghentikan sumber lain, tidak menghapus data lama yang masih valid, dan tidak pernah menampilkan halaman error kepada nasabah.
-   - Jika seluruh sumber gagal serentak, dipasang jeda singkat (`5` menit) agar halaman tidak berulang kali menunggu timeout.
+   - Jika seluruh sumber gagal serentak, dipasang jeda singkat (`2` menit) agar halaman tidak berulang kali menunggu timeout.
 
 ### b. Pemicu Pendukung (Laravel Scheduler)
-Perintah `berita:sinkronisasi` didaftarkan pada `routes/console.php` setiap `interval_jam` (`0 */6 * * *` untuk default 6 jam) dengan `->withoutOverlapping()`.
+Perintah `berita:sinkronisasi` didaftarkan pada `routes/console.php` mengikuti `BERITA_INTERVAL_MENIT` (`*/15 * * * *` untuk default 15 menit, atau mengikuti `BERITA_INTERVAL_JAM` bila `BERITA_INTERVAL_MENIT=0`) dengan `->withoutOverlapping()`.
 
 - **Di lingkungan lokal (Windows/Laragon)**: scheduler berjalan bila Anda menjalankan perintah berikut di terminal terpisah:
   ```powershell
@@ -74,11 +74,13 @@ Seluruh feed berikut didefinisikan pada `config/berita.php` dan telah diverifika
 | Variabel | Nilai Default | Deskripsi |
 | --- | --- | --- |
 | `BERITA_AKTIF` | `true` | Mengaktifkan/menonaktifkan sinkronisasi otomatis berita |
-| `BERITA_INTERVAL_JAM` | `6` | Jeda minimal antar pembaruan otomatis (jam) |
+| `BERITA_INTERVAL_MENIT` | `15` | Jeda minimal antar pembaruan otomatis saat halaman di-refresh (menit; `0` = fallback ke `BERITA_INTERVAL_JAM`) |
+| `BERITA_INTERVAL_JAM` | `6` | Jeda minimal cadangan (jam) bila `BERITA_INTERVAL_MENIT=0` |
 | `BERITA_HTTP_TIMEOUT` | `8` | Batas waktu permintaan HTTP per sumber feed (detik) |
 | `BERITA_MAKS_ITEM_PER_SUMBER` | `30` | Batas jumlah item yang dibaca per sumber tiap sinkronisasi |
 | `BERITA_MAKS_UMUR_HARI` | `90` | Batas umur maksimal artikel sebelum dihapus otomatis (hari) |
 | `BERITA_BATAS_SINKRON_AWAL_DETIK` | `10` | Batas waktu total sinkronisasi langsung saat tabel kosong (detik) |
+| `BERITA_BATAS_SINKRON_HALAMAN_DETIK` | `6` | Batas waktu ketat sinkronisasi paralel langsung saat refresh halaman berisi data stale (detik) |
 
 ---
 

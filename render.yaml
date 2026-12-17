@@ -87,5 +87,7 @@ services:
       # Berita Sampah Indonesia untuk Nasabah (PBI-19)
       - key: BERITA_AKTIF
         value: "true"
+      - key: BERITA_INTERVAL_MENIT
+        value: "15"
       - key: BERITA_INTERVAL_JAM
         value: "6"

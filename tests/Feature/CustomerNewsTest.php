@@ -33,8 +33,11 @@ class CustomerNewsTest extends TestCase
 
         config([
             'berita.aktif' => true,
+            'berita.interval_menit' => 15,
             'berita.interval_jam' => 6,
             'berita.http_timeout' => 5,
+            'berita.batas_sinkron_awal_detik' => 10,
+            'berita.batas_sinkron_halaman_detik' => 6,
             'berita.maks_item_per_sumber' => 30,
             'berita.maks_umur_hari' => 90,
             'berita.sumber' => [
@@ -410,23 +413,23 @@ XML;
             'https://feed.example.test/rss.xml' => Http::response($rss, 200),
         ]);
 
-        // 1. Data masih baru (1 jam lalu, interval 6 jam) -> tidak boleh memanggil HTTP
+        // 1. Data masih baru (5 menit lalu, interval 15 menit) -> tidak boleh memanggil HTTP
         NewsArticle::create([
             'title' => 'Artikel Segar Bank Sampah',
             'url' => 'https://berita.example.test/segar',
             'url_hash' => NewsArticle::hashUrl('https://berita.example.test/segar'),
             'summary' => 'Artikel masih baru.',
             'source_name' => 'Sumber Uji',
-            'published_at' => now()->subHours(1),
-            'fetched_at' => now()->subHours(1),
+            'published_at' => now()->subMinutes(5),
+            'fetched_at' => now()->subMinutes(5),
         ]);
 
         $service = app(NewsFeedService::class);
         $this->assertFalse($service->refreshIfStale());
         Http::assertNothingSent();
 
-        // 2. Data sudah stale (8 jam lalu) -> refreshIfStale harus memicu sinkronisasi
-        NewsArticle::query()->update(['fetched_at' => now()->subHours(8)]);
+        // 2. Data sudah stale (> 15 menit, misal 20 menit lalu) -> refreshIfStale harus memicu sinkronisasi
+        NewsArticle::query()->update(['fetched_at' => now()->subMinutes(20)]);
         Cache::forget(NewsFeedService::LAST_SYNC_CACHE_KEY);
 
         $this->assertTrue($service->refreshIfStale());
@@ -434,9 +437,25 @@ XML;
         $this->assertDatabaseHas('news_articles', [
             'url_hash' => NewsArticle::hashUrl('https://berita.example.test/baru-stale'),
         ]);
+
+        // 3. Fallback ke interval_jam saat interval_menit bernilai 0
+        config([
+            'berita.interval_menit' => 0,
+            'berita.interval_jam' => 6,
+        ]);
+        $this->assertSame(360, $service->staleIntervalMinutes());
+
+        Cache::forget(NewsFeedService::LAST_SYNC_CACHE_KEY);
+        NewsArticle::query()->update(['fetched_at' => now()->subHours(2)]);
+        $this->assertFalse($service->isStale());
+        $this->assertFalse($service->refreshIfStale());
+        Http::assertSentCount(1);
+
+        NewsArticle::query()->update(['fetched_at' => now()->subHours(7)]);
+        $this->assertTrue($service->isStale());
     }
 
-    public function test_refresh_if_stale_after_response_and_first_load_on_nasabah_page(): void
+    public function test_single_page_refresh_immediately_syncs_and_renders_latest_news_on_news_and_dashboard(): void
     {
         $rssFirst = <<<XML
 <?xml version="1.0" encoding="UTF-8"?>
@@ -457,10 +476,24 @@ XML;
 <rss version="2.0">
   <channel>
     <item>
-      <title>Berita Susulan Setelah Stale Kompos</title>
-      <link>https://berita.example.test/susulan-stale</link>
+      <title>Berita Kedua Langsung Tampil Saat Refresh Kompos</title>
+      <link>https://berita.example.test/kedua-refresh</link>
       <pubDate>Mon, 14 Dec 2026 04:00:00 GMT</pubDate>
       <description>Pengolahan kompos di tingkat RT meningkat.</description>
+    </item>
+  </channel>
+</rss>
+XML;
+
+        $rssThird = <<<XML
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <item>
+      <title>Berita Ketiga Langsung Tampil Di Dashboard Sampah</title>
+      <link>https://berita.example.test/ketiga-dashboard</link>
+      <pubDate>Mon, 14 Dec 2026 05:00:00 GMT</pubDate>
+      <description>Program daur ulang sampah rumah tangga diperluas.</description>
     </item>
   </channel>
 </rss>
@@ -469,28 +502,43 @@ XML;
         Http::fake([
             'https://feed.example.test/rss.xml' => Http::sequence()
                 ->push($rssFirst, 200)
-                ->push($rssSecond, 200),
+                ->push($rssSecond, 200)
+                ->push($rssThird, 200),
         ]);
 
-        // 1. Tabel kosong -> saat nasabah membuka /nasabah/berita langsung sinkronisasi sinkron (maks 10 detik)
+        // 1. Tabel kosong -> kunjungan pertama ke /nasabah/berita langsung menampilkan berita hasil sinkronisasi
         $response = $this->actingAs($this->nasabah)->get(route('nasabah.berita.index'));
         $response->assertOk()
             ->assertSee('Berita Pertama Bank Sampah Nasional');
+        Http::assertSentCount(1);
 
-        // 2. Buat data menjadi stale -> buka halaman lagi: respons merender data lama dulu,
-        // lalu callback terminating (afterResponse) menyinkronkan artikel susulan ke DB
-        NewsArticle::query()->update(['fetched_at' => now()->subHours(8)]);
+        // 2. Data melewati interval 15 menit -> satu kali refresh ke /nasabah/berita
+        //    langsung menyinkronkan dan merender artikel baru pada respons yang sama
+        NewsArticle::query()->update(['fetched_at' => now()->subMinutes(20)]);
         Cache::forget(NewsFeedService::LAST_SYNC_CACHE_KEY);
 
-        $staleResponse = $this->actingAs($this->nasabah)->get(route('nasabah.berita.index'));
-        $staleResponse->assertOk()
-            ->assertSee('Berita Pertama Bank Sampah Nasional')
-            ->assertDontSee('Berita Susulan Setelah Stale Kompos');
+        $refreshedNews = $this->actingAs($this->nasabah)->get(route('nasabah.berita.index'));
+        $refreshedNews->assertOk()
+            ->assertSee('Berita Kedua Langsung Tampil Saat Refresh Kompos')
+            ->assertSee('Berita Pertama Bank Sampah Nasional');
+        Http::assertSentCount(2);
 
-        // Setelah terminating selesai, artikel baru sudah masuk DB
-        $this->assertDatabaseHas('news_articles', [
-            'url_hash' => NewsArticle::hashUrl('https://berita.example.test/susulan-stale'),
-        ]);
+        // 3. Refresh ulang segera setelahnya (masih < 15 menit) tidak memanggil HTTP lagi
+        $this->actingAs($this->nasabah)->get(route('nasabah.berita.index'))
+            ->assertOk()
+            ->assertSee('Berita Kedua Langsung Tampil Saat Refresh Kompos');
+        Http::assertSentCount(2);
+
+        // 4. Data melewati interval 15 menit lagi -> satu kali refresh ke /nasabah/dashboard
+        //    langsung menampilkan artikel baru di widget Berita Terbaru
+        NewsArticle::query()->update(['fetched_at' => now()->subMinutes(20)]);
+        Cache::forget(NewsFeedService::LAST_SYNC_CACHE_KEY);
+
+        $refreshedDashboard = $this->actingAs($this->nasabah)->get(route('nasabah.dashboard'));
+        $refreshedDashboard->assertOk()
+            ->assertSee('Berita Terbaru')
+            ->assertSee('Berita Ketiga Langsung Tampil Di Dashboard Sampah');
+        Http::assertSentCount(3);
     }
 
     public function test_artisan_command_runs_and_outputs_summary(): void

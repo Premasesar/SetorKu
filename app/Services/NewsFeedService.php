@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\NewsArticle;
+use Illuminate\Http\Client\Pool;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -56,14 +58,14 @@ class NewsFeedService
     ];
 
     /**
-     * Ambil seluruh sumber RSS/Atom terkonfigurasi, saring kata kunci,
-     * sanitasi, simpan secara anti-duplikat (upsert url_hash), dan hapus artikel kedaluwarsa.
+     * Ambil seluruh sumber RSS/Atom terkonfigurasi secara paralel (Http::pool),
+     * saring kata kunci, sanitasi, simpan anti-duplikat (upsert url_hash),
+     * dan hapus artikel kedaluwarsa.
      *
      * @return array{baru: int, diperbarui: int, dilewati: int, dihapus: int, sumber_gagal: list<string>}
      */
     public function sync(?int $maxTotalSeconds = null): array
     {
-        $startedAt = microtime(true);
         $now = now();
 
         $sources = config('berita.sumber', []);
@@ -81,7 +83,10 @@ class NewsFeedService
         /** @var array<string, array<string, mixed>> $collectedByHash */
         $collectedByHash = [];
 
-        foreach ($sources as $source) {
+        /** @var array<string, array{name: string, url: string}> $validSources */
+        $validSources = [];
+
+        foreach ($sources as $index => $source) {
             if (! is_array($source)) {
                 continue;
             }
@@ -98,27 +103,78 @@ class NewsFeedService
                 continue;
             }
 
-            $requestTimeout = $httpTimeout;
-            if ($maxTotalSeconds !== null) {
-                $elapsed = microtime(true) - $startedAt;
-                $remaining = $maxTotalSeconds - $elapsed;
-                if ($remaining <= 1.0) {
-                    Log::warning('Batas waktu total sinkronisasi awal berita tercapai; sumber tersisa dilewati.', [
-                        'source' => $sourceName,
-                        'max_total_seconds' => $maxTotalSeconds,
-                    ]);
-                    break;
-                }
-                $requestTimeout = min($httpTimeout, max(2, (int) floor($remaining)));
-            }
+            $validSources['source_' . $index] = [
+                'name' => $sourceName,
+                'url' => $sourceUrl,
+            ];
+        }
+
+        if ($validSources !== []) {
+            $requestTimeout = $maxTotalSeconds !== null
+                ? min($httpTimeout, max(2, $maxTotalSeconds))
+                : $httpTimeout;
+            $connectTimeout = min(4, $requestTimeout);
+            $headers = [
+                'User-Agent' => $userAgent,
+                'Accept' => 'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8',
+            ];
+
+            /** @var array<string, Throwable> $poolExceptions */
+            $poolExceptions = [];
+            $responses = [];
 
             try {
-                $response = Http::withHeaders([
-                    'User-Agent' => $userAgent,
-                    'Accept' => 'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8',
-                ])
-                    ->timeout($requestTimeout)
-                    ->get($sourceUrl);
+                $responses = Http::pool(function (Pool $pool) use (
+                    $validSources,
+                    $headers,
+                    $connectTimeout,
+                    $requestTimeout,
+                    &$poolExceptions
+                ): void {
+                    foreach ($validSources as $key => $source) {
+                        try {
+                            $pool->as($key)
+                                ->withHeaders($headers)
+                                ->connectTimeout($connectTimeout)
+                                ->timeout($requestTimeout)
+                                ->get($source['url']);
+                        } catch (Throwable $e) {
+                            $poolExceptions[$key] = $e;
+                        }
+                    }
+                });
+            } catch (Throwable $e) {
+                Log::warning('Pool sinkronisasi feed berita gagal dieksekusi.', [
+                    'error' => $e->getMessage(),
+                ]);
+                foreach ($validSources as $key => $source) {
+                    $poolExceptions[$key] = $e;
+                }
+            }
+
+            foreach ($validSources as $key => $source) {
+                $sourceName = $source['name'];
+                $sourceUrl = $source['url'];
+                $response = $poolExceptions[$key] ?? ($responses[$key] ?? null);
+
+                if ($response instanceof Throwable) {
+                    $sumberGagal[] = $sourceName;
+                    Log::warning('Terjadi kesalahan saat sinkronisasi sumber feed berita.', [
+                        'source' => $sourceName,
+                        'url' => $sourceUrl,
+                        'error' => $response->getMessage(),
+                    ]);
+                    continue;
+                }
+
+                if (! ($response instanceof Response)) {
+                    $sumberGagal[] = $sourceName;
+                    Log::warning('Respons feed berita tidak dikenali.', [
+                        'source' => $sourceName,
+                        'url' => $sourceUrl,
+                    ]);
+                    continue;
+                }
 
                 if (! $response->successful()) {
                     $sumberGagal[] = $sourceName;
@@ -130,40 +186,42 @@ class NewsFeedService
                     continue;
                 }
 
-                $parsedItems = $this->parseFeedXml($response->body(), $sourceName, $maxItemsPerSource);
-                if ($parsedItems === null) {
+                try {
+                    $parsedItems = $this->parseFeedXml($response->body(), $sourceName, $maxItemsPerSource);
+                    if ($parsedItems === null) {
+                        $sumberGagal[] = $sourceName;
+                        Log::warning('Gagal mem-parsing XML feed berita.', [
+                            'source' => $sourceName,
+                            'url' => $sourceUrl,
+                        ]);
+                        continue;
+                    }
+
+                    $succeededSources++;
+
+                    foreach ($parsedItems as $rawItem) {
+                        $normalized = $this->normalizeAndFilterItem($rawItem, $sourceName, $cutoff, $now);
+                        if ($normalized === null) {
+                            $dilewati++;
+                            continue;
+                        }
+
+                        $hash = $normalized['url_hash'];
+                        if (isset($collectedByHash[$hash])) {
+                            $dilewati++;
+                            continue;
+                        }
+
+                        $collectedByHash[$hash] = $normalized;
+                    }
+                } catch (Throwable $e) {
                     $sumberGagal[] = $sourceName;
-                    Log::warning('Gagal mem-parsing XML feed berita.', [
+                    Log::warning('Terjadi kesalahan saat memproses XML feed berita.', [
                         'source' => $sourceName,
                         'url' => $sourceUrl,
+                        'error' => $e->getMessage(),
                     ]);
-                    continue;
                 }
-
-                $succeededSources++;
-
-                foreach ($parsedItems as $rawItem) {
-                    $normalized = $this->normalizeAndFilterItem($rawItem, $sourceName, $cutoff, $now);
-                    if ($normalized === null) {
-                        $dilewati++;
-                        continue;
-                    }
-
-                    $hash = $normalized['url_hash'];
-                    if (isset($collectedByHash[$hash])) {
-                        $dilewati++;
-                        continue;
-                    }
-
-                    $collectedByHash[$hash] = $normalized;
-                }
-            } catch (Throwable $e) {
-                $sumberGagal[] = $sourceName;
-                Log::warning('Terjadi kesalahan saat sinkronisasi sumber feed berita.', [
-                    'source' => $sourceName,
-                    'url' => $sourceUrl,
-                    'error' => $e->getMessage(),
-                ]);
             }
         }
 
@@ -210,8 +268,8 @@ class NewsFeedService
             // Jika seluruh sumber gagal, beri jeda singkat agar halaman tidak berulang kali menunggu timeout
             Cache::put(
                 self::FAILED_COOLDOWN_CACHE_KEY,
-                $now->copy()->addMinutes(5)->toIso8601String(),
-                $now->copy()->addMinutes(5)
+                $now->copy()->addMinutes(2)->toIso8601String(),
+                $now->copy()->addMinutes(2)
             );
         }
 
@@ -225,12 +283,13 @@ class NewsFeedService
     }
 
     /**
-     * Sinkronisasi otomatis hanya jika fitur aktif dan data sudah melewati interval_jam.
+     * Sinkronisasi otomatis hanya jika fitur aktif dan data sudah melewati interval kesegaran.
      *
-     * - Jika tabel kosong (kunjungan pertama): jalankan 1x sinkronisasi langsung dengan batas total
-     *   waktu maksimal 10 detik agar nasabah langsung melihat berita.
-     * - Jika tabel sudah berisi data namun stale: jadwalkan sinkronisasi setelah respons dikirim
-     *   (terminating callback) ketika $afterResponse = true agar halaman tetap cepat.
+     * - Secara bawaan ($afterResponse = false): bila tabel kosong memakai batas waktu awal (10 dtk),
+     *   bila tabel sudah berisi data stale memakai batas waktu ketat halaman (6 dtk), sehingga satu
+     *   kali refresh langsung menampilkan berita terbaru tanpa perlu refresh kedua.
+     * - Jika $afterResponse = true dan tabel sudah berisi data: menjadwalkan sinkronisasi setelah
+     *   respons dikirim melalui terminating callback.
      * - Menggunakan Cache::lock untuk mencegah sinkronisasi ganda bersamaan.
      * - Kegagalan tidak pernah melempar exception ke pengguna.
      */
@@ -250,9 +309,11 @@ class NewsFeedService
             }
 
             $isEmpty = ! NewsArticle::query()->exists();
+            $budgetSeconds = $isEmpty
+                ? max(3, (int) config('berita.batas_sinkron_awal_detik', 10))
+                : max(3, (int) config('berita.batas_sinkron_halaman_detik', 6));
 
-            if ($isEmpty) {
-                $budgetSeconds = max(3, (int) config('berita.batas_sinkron_awal_detik', 10));
+            if ($isEmpty || ! $afterResponse) {
                 $lock = Cache::lock(self::SYNC_LOCK_KEY, max(30, $budgetSeconds + 15));
 
                 if (! $lock->get()) {
@@ -260,9 +321,11 @@ class NewsFeedService
                 }
 
                 try {
-                    if ($this->isStale()) {
-                        $this->sync($budgetSeconds);
+                    if (! $this->isStale() || $this->isInFailureCooldown()) {
+                        return false;
                     }
+
+                    $this->sync($budgetSeconds);
                 } finally {
                     $lock->release();
                 }
@@ -270,15 +333,11 @@ class NewsFeedService
                 return true;
             }
 
-            if ($afterResponse) {
-                app()->terminating(function (): void {
-                    $this->runLockedStaleSync();
-                });
+            app()->terminating(function (): void {
+                $this->runLockedStaleSync();
+            });
 
-                return true;
-            }
-
-            return $this->runLockedStaleSync();
+            return true;
         } catch (Throwable $e) {
             Log::warning('Gagal memeriksa atau memicu pembaruan otomatis berita.', [
                 'error' => $e->getMessage(),
@@ -289,7 +348,23 @@ class NewsFeedService
     }
 
     /**
-     * Periksa apakah data berita perlu disinkronkan ulang berdasarkan interval_jam.
+     * Kembalikan interval kesegaran berita dalam menit.
+     * Menggunakan interval_menit jika > 0, atau fallback ke interval_jam * 60 menit.
+     */
+    public function staleIntervalMinutes(): int
+    {
+        $minutes = (int) config('berita.interval_menit', 15);
+        if ($minutes > 0) {
+            return $minutes;
+        }
+
+        $hours = max(1, (int) config('berita.interval_jam', 6));
+
+        return $hours * 60;
+    }
+
+    /**
+     * Periksa apakah data berita perlu disinkronkan ulang berdasarkan staleIntervalMinutes().
      */
     public function isStale(): bool
     {
@@ -298,9 +373,7 @@ class NewsFeedService
             return true;
         }
 
-        $intervalHours = max(1, (int) config('berita.interval_jam', 6));
-
-        return $lastSynced->lte(now()->subHours($intervalHours));
+        return $lastSynced->lte(now()->subMinutes($this->staleIntervalMinutes()));
     }
 
     /**

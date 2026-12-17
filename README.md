@@ -91,7 +91,8 @@ Konfigurasi titik keberangkatan dan kepulangan rute penjemputan dibaca oleh `con
 | `GOOGLE_REDIRECT_URI` | Callback URI Google OAuth lokal | `http://localhost:8000/auth/google/callback` |
 | `SEED_ADMIN_EMAIL` | Email akun Admin awal saat menjalankan `db:seed` (isi dengan Gmail asli pemilik agar cocok saat login Google) | `admin@banksampah.test` |
 | `BERITA_AKTIF` | Mengaktifkan pembaruan otomatis berita sampah Indonesia untuk nasabah (PBI-19) | `true` |
-| `BERITA_INTERVAL_JAM` | Interval minimal (jam) antar sinkronisasi otomatis feed RSS berita | `6` |
+| `BERITA_INTERVAL_MENIT` | Interval minimal (menit) antar sinkronisasi otomatis saat halaman berita/dashboard di-refresh (`0` = fallback ke `BERITA_INTERVAL_JAM`) | `15` |
+| `BERITA_INTERVAL_JAM` | Interval minimal cadangan (jam) bila `BERITA_INTERVAL_MENIT=0` | `6` |
 
 ---
 

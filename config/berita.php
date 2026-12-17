@@ -13,7 +13,11 @@ return [
 
     'aktif' => filter_var(env('BERITA_AKTIF', true), FILTER_VALIDATE_BOOLEAN),
 
-    // Interval pembaruan otomatis (jam) untuk refreshIfStale() dan scheduler
+    // Interval pembaruan otomatis (menit) untuk refreshIfStale() dan scheduler;
+    // jika bernilai 0, akan fallback ke interval_jam * 60 menit.
+    'interval_menit' => max(0, (int) env('BERITA_INTERVAL_MENIT', 15)),
+
+    // Interval pembaruan otomatis (jam) untuk kompatibilitas mundur / scheduler bila interval_menit = 0
     'interval_jam' => max(1, (int) env('BERITA_INTERVAL_JAM', 6)),
 
     // Batas waktu tunggu HTTP per sumber feed (detik)
@@ -21,6 +25,9 @@ return [
 
     // Batas waktu total (detik) untuk sinkronisasi langsung saat tabel masih kosong
     'batas_sinkron_awal_detik' => max(3, (int) env('BERITA_BATAS_SINKRON_AWAL_DETIK', 10)),
+
+    // Batas waktu ketat (detik) saat sinkronisasi sinkron pada refresh halaman yang sudah berisi data lama
+    'batas_sinkron_halaman_detik' => max(3, (int) env('BERITA_BATAS_SINKRON_HALAMAN_DETIK', 6)),
 
     // Jumlah item maksimal yang diproses per sumber dalam satu kali sinkronisasi
     'maks_item_per_sumber' => max(1, (int) env('BERITA_MAKS_ITEM_PER_SUMBER', 30)),

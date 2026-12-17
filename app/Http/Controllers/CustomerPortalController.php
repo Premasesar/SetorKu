@@ -47,8 +47,8 @@ class CustomerPortalController extends Controller
             ->latest('id')
             ->first();
 
-        // PBI-19: Picu pembaruan berita otomatis jika sudah stale & tampilkan 3 berita terbaru
-        $this->newsFeedService->refreshIfStale(afterResponse: true);
+        // PBI-19: Picu pembaruan berita otomatis langsung saat halaman dibuka/di-refresh & tampilkan 3 berita terbaru
+        $this->newsFeedService->refreshIfStale();
 
         $latestNews = NewsArticle::query()
             ->orderByDesc('published_at')
