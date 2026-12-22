@@ -192,7 +192,7 @@
             </nav>
 
             {{-- Mobile Offcanvas Sidebar --}}
-            <div class="offcanvas offcanvas-start bg-success text-white" id="mobileSidebar">
+            <div class="offcanvas offcanvas-end bg-success text-white" id="mobileSidebar">
                 <div class="offcanvas-header">
                     <h5 class="offcanvas-title"><i class="bi bi-recycle"></i> SetorKu</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>

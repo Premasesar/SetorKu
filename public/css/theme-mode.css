@@ -653,7 +653,7 @@ body.sk-theme {
 .sk-offcanvas {
     background: var(--sk-surface-elevated) !important;
     color: var(--sk-text);
-    border-right: 1px solid var(--sk-border);
+    border-left: 1px solid var(--sk-border);
 }
 
 .sk-offcanvas .offcanvas-header {
