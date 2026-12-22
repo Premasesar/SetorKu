@@ -653,7 +653,7 @@ body.sk-theme {
 .sk-offcanvas {
     background: var(--sk-surface-elevated) !important;
     color: var(--sk-text);
-    border-right: 1px solid var(--sk-border);
+    border-left: 1px solid var(--sk-border);
 }
 
 .sk-offcanvas .offcanvas-header {
@@ -1536,6 +1536,90 @@ body.sk-theme {
     background-color: var(--sk-card);
     border: 1px solid var(--sk-border);
     box-shadow: var(--sk-card-shadow-hover);
+}
+
+/* Tata letak mobile khusus layar < 992px: hero jadi latar penuh, form di atas, copyright di bawah */
+@media (max-width: 991.98px) {
+    .sk-guest {
+        min-height: 100vh;
+        min-height: 100dvh;
+        position: relative;
+        overflow-x: clip;
+        background-color: #0B3B35;
+        background-image: var(--sk-guest-aside-overlay), var(--sk-guest-photo);
+        background-size: cover;
+        background-position: center center;
+        background-repeat: no-repeat;
+    }
+
+    .sk-guest__panel {
+        flex: 0 0 auto;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        width: 100%;
+        padding: 0.75rem 16px 0.75rem;
+        background: transparent !important;
+    }
+
+    .sk-guest__toolbar {
+        position: static;
+        top: auto;
+        right: auto;
+        width: 100%;
+        max-width: 440px;
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 0.625rem;
+    }
+
+    .sk-guest__panel:has(.sk-guest__card--wide) .sk-guest__toolbar {
+        max-width: 600px;
+    }
+
+    .sk-guest__card {
+        width: 100%;
+        max-width: 440px;
+    }
+
+    .sk-guest__card--wide {
+        max-width: 600px;
+    }
+
+    .sk-guest__card::before {
+        inset: -12px;
+    }
+
+    .sk-guest__card .card-body {
+        padding: 1.5rem 1.25rem;
+    }
+
+    [data-bs-theme="dark"] .sk-guest__card .card {
+        border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .sk-guest__aside {
+        order: 2;
+        flex: 1 0 auto;
+        justify-content: flex-end;
+        background: transparent !important;
+        background-image: none !important;
+        padding: 0.5rem 16px max(1.25rem, env(safe-area-inset-bottom));
+        gap: 0;
+        overflow: visible;
+    }
+
+    .sk-guest__aside::before {
+        display: none;
+    }
+
+    .sk-guest__aside .sk-guest__copy {
+        color: rgba(255, 255, 255, 0.88);
+        border-top: 0;
+        padding-top: 0;
+        text-align: center;
+        font-size: 0.75rem;
+    }
 }
 
 /* Zona tenang putih untuk QR Code agar kamera tetap akurat di mode gelap */

@@ -251,7 +251,7 @@
             </header>
 
             {{-- Mobile Offcanvas Sidebar --}}
-            <div class="offcanvas offcanvas-start sk-offcanvas" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">
+            <div class="offcanvas offcanvas-end sk-offcanvas" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">
                 <div class="offcanvas-header">
                     <div class="d-flex align-items-center gap-2" id="mobileSidebarLabel">
                         <span class="sk-logo"><i class="bi bi-recycle"></i></span>

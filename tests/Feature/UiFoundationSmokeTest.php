@@ -121,7 +121,12 @@ class UiFoundationSmokeTest extends TestCase
 
         $response->assertOk()
             ->assertSee('css/setorku-theme.css', false)
-            ->assertSee('sk-guest', false)
+            ->assertSee('css/theme-mode.css', false)
+            ->assertSee('<div class="sk-guest" style="--sk-guest-photo:', false)
+            ->assertSee('d-none d-lg-flex align-items-center gap-3', false)
+            ->assertSee('d-none d-lg-block my-auto py-3', false)
+            ->assertSee('sk-guest__copy', false)
+            ->assertSee('sk-guest__toolbar', false)
             ->assertSee('name="email"', false)
             ->assertSee('name="password"', false)
             ->assertSee('name="remember"', false)

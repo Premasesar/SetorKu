@@ -20,15 +20,15 @@
     @stack('styles')
 </head>
 <body class="sk-theme">
-    <div class="sk-guest">
-        {{-- Panel Kiri: Identitas & Informasi Layanan SetorKu --}}
-        @php
-            $guestHeroPhoto = file_exists(public_path('images/bank-sampah.jpg'))
-                ? asset('images/bank-sampah.jpg')
-                : 'https://images.unsplash.com/photo-1595278069441-2cf29f8005a4?auto=format&fit=crop&w=1200&q=80';
-        @endphp
-        <aside class="sk-guest__aside" style="--sk-guest-photo: url('{{ $guestHeroPhoto }}');">
-            <div class="d-flex align-items-center gap-3">
+    @php
+        $guestHeroPhoto = file_exists(public_path('images/bank-sampah.jpg'))
+            ? asset('images/bank-sampah.jpg')
+            : 'https://images.unsplash.com/photo-1595278069441-2cf29f8005a4?auto=format&fit=crop&w=1200&q=80';
+    @endphp
+    <div class="sk-guest" style="--sk-guest-photo: url('{{ $guestHeroPhoto }}');">
+        {{-- Panel Kiri (Desktop) / Copyright Bawah (Mobile): Identitas & Informasi Layanan SetorKu --}}
+        <aside class="sk-guest__aside">
+            <div class="d-none d-lg-flex align-items-center gap-3">
                 <span class="sk-logo" style="width:2.5rem;height:2.5rem;font-size:1.25rem;">
                     <i class="bi bi-recycle"></i>
                 </span>
@@ -38,7 +38,7 @@
                 </div>
             </div>
 
-            <div class="my-auto py-3">
+            <div class="d-none d-lg-block my-auto py-3">
                 <span class="sk-hero-chip mb-3">
                     <i class="bi bi-shield-check"></i> {{ __('app.guest.badge') }}
                 </span>
