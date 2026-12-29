@@ -3,8 +3,10 @@
 @section('title', __('app.withdrawals.receipt_title'))
 
 @section('content')
-@php($isPetugas = auth()->user()->isPetugas())
-@php($routePrefix = $isPetugas ? 'petugas.penarikan' : 'admin.penarikan')
+@php
+    $isPetugas = auth()->user()->isPetugas();
+    $routePrefix = $isPetugas ? 'petugas.penarikan' : 'admin.penarikan';
+@endphp
 
 <nav aria-label="breadcrumb" class="d-print-none mb-2">
     <ol class="breadcrumb mb-0">
@@ -54,14 +56,24 @@
 
             @if($withdrawal->isTunai())
                 <dt class="col-sm-5 text-muted">{{ __('app.deposits.officer_recorder') }}</dt>
-                <dd class="col-sm-7">{{ $withdrawal->officer?->name ?? '-' }}</dd>
+                <dd class="col-sm-7">
+                    {{ $withdrawal->officer?->name ?? '-' }}
+                    @if($withdrawal->officer?->role)
+                        <x-status-pill :status="$withdrawal->officer->role" class="ms-1" />
+                    @endif
+                </dd>
+
+                @if($withdrawal->processed_at)
+                    <dt class="col-sm-5 text-muted">{{ __('app.withdrawals.processed_at') }}</dt>
+                    <dd class="col-sm-7">{{ $withdrawal->processed_at->format('d-m-Y H:i:s') }}</dd>
+                @endif
             @else
                 <dt class="col-sm-5 text-muted">{{ __('app.withdrawals.provider_name') }}</dt>
                 <dd class="col-sm-7 fw-semibold">{{ $withdrawal->provider_name }}</dd>
 
                 <dt class="col-sm-5 text-muted">{{ __('app.withdrawals.account_number') }}</dt>
                 <dd class="col-sm-7">
-                    <code>{{ $isPetugas ? $withdrawal->maskedAccountNumber() : $withdrawal->account_number }}</code>
+                    <code>{{ $withdrawal->isMenunggu() ? $withdrawal->account_number : $withdrawal->maskedAccountNumber() }}</code>
                 </dd>
 
                 <dt class="col-sm-5 text-muted">{{ __('app.withdrawals.account_holder') }}</dt>
@@ -72,7 +84,10 @@
 
                 @if($withdrawal->processor)
                     <dt class="col-sm-5 text-muted">{{ __('app.withdrawals.processed_by') }}</dt>
-                    <dd class="col-sm-7">{{ $withdrawal->processor->name }}</dd>
+                    <dd class="col-sm-7">
+                        {{ $withdrawal->processor->name }}
+                        <x-status-pill :status="$withdrawal->processor->role" class="ms-1" />
+                    </dd>
                 @endif
 
                 @if($withdrawal->processed_at)
@@ -117,7 +132,7 @@
     </div>
 </div>
 
-@if(! $isPetugas && $withdrawal->isOnline() && $withdrawal->isMenunggu())
+@if($withdrawal->isOnline() && $withdrawal->isMenunggu())
     <div class="card sk-card shadow-sm mx-auto mt-4 d-print-none" style="max-width: 680px;">
         <div class="card-header fw-semibold py-3">
             <i class="bi bi-shield-check text-success me-1"></i> {{ __('app.withdrawals.admin_process_title') }}
@@ -150,7 +165,7 @@
                             <i class="bi bi-check-circle me-1"></i>{{ __('app.withdrawals.approve_title') }}
                         </h6>
                         <form method="POST"
-                              action="{{ route('admin.penarikan.approve', $withdrawal) }}"
+                              action="{{ route($routePrefix . '.approve', $withdrawal) }}"
                               onsubmit="return confirm('{{ __('app.withdrawals.approve_confirm', ['amount' => format_rupiah($withdrawal->amount, 2)]) }}')">
                             @csrf
                             @method('PATCH')
@@ -183,7 +198,7 @@
                             <i class="bi bi-x-circle me-1"></i>{{ __('app.withdrawals.reject_title') }}
                         </h6>
                         <form method="POST"
-                              action="{{ route('admin.penarikan.reject', $withdrawal) }}"
+                              action="{{ route($routePrefix . '.reject', $withdrawal) }}"
                               onsubmit="return confirm('{{ __('app.withdrawals.reject_confirm', ['amount' => format_rupiah($withdrawal->amount, 2)]) }}')">
                             @csrf
                             @method('PATCH')

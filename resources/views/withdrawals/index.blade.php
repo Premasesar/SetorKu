@@ -3,9 +3,11 @@
 @section('title', __('app.withdrawals.title'))
 
 @section('content')
-@php($isPetugas = auth()->user()->isPetugas())
-@php($routePrefix = $isPetugas ? 'petugas.penarikan' : 'admin.penarikan')
-@php($portalLabel = $isPetugas ? __('app.portal_petugas') : __('app.portal_admin'))
+@php
+    $isPetugas = auth()->user()->isPetugas();
+    $routePrefix = $isPetugas ? 'petugas.penarikan' : 'admin.penarikan';
+    $portalLabel = $isPetugas ? __('app.portal_petugas') : __('app.portal_admin');
+@endphp
 
 <x-page-hero
     :title="__('app.withdrawals.hero_title')"
@@ -24,13 +26,13 @@
 
 <div class="card sk-card shadow-sm">
     <div class="card-body p-3 p-md-4">
-        @if(! $isPetugas && ($pendingOnlineCount ?? 0) > 0)
+        @if(($pendingOnlineCount ?? 0) > 0)
             <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div>
                     <i class="bi bi-hourglass-split me-1"></i>
                     {{ __('app.withdrawals.admin_pending_banner', ['count' => $pendingOnlineCount]) }}
                 </div>
-                <a href="{{ route('admin.penarikan.index', ['status' => \App\Models\Withdrawal::STATUS_MENUNGGU]) }}" class="btn btn-sm btn-warning">
+                <a href="{{ route($routePrefix . '.index', ['status' => \App\Models\Withdrawal::STATUS_MENUNGGU]) }}" class="btn btn-sm btn-warning">
                     {{ __('app.withdrawals.statuses.menunggu') }} ({{ $pendingOnlineCount }})
                 </a>
             </div>
@@ -97,10 +99,20 @@
                                 </td>
                                 <td><x-status-pill :status="$withdrawal->status" /></td>
                                 <td class="text-end fw-semibold text-danger">Rp {{ number_format($withdrawal->amount, 2, ',', '.') }}</td>
-                                <td>{{ $withdrawal->officer?->name ?? $withdrawal->processor?->name ?? '-' }}</td>
+                                <td>
+                                    @php
+                                        $handler = $withdrawal->officer ?? $withdrawal->processor;
+                                    @endphp
+                                    @if($handler)
+                                        {{ $handler->name }}
+                                        <x-status-pill :status="$handler->role" class="ms-1" />
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
+                                </td>
                                 <td class="text-end">
                                     <a href="{{ route($routePrefix . '.show', $withdrawal) }}" class="btn btn-sm btn-outline-primary">
-                                        {{ $isPetugas ? __('app.common.receipt') : ($withdrawal->isOnline() && $withdrawal->isMenunggu() ? __('app.withdrawals.process_btn') : __('app.common.receipt')) }}
+                                        {{ $withdrawal->isOnline() && $withdrawal->isMenunggu() ? __('app.withdrawals.process_btn') : __('app.common.receipt') }}
                                     </a>
                                 </td>
                             </tr>
@@ -131,11 +143,22 @@
                                 @if($withdrawal->isOnline())
                                     <div><strong>{{ __('app.withdrawals.col_destination') }}:</strong> {{ $withdrawal->provider_name }} (<code>{{ $withdrawal->maskedAccountNumber() }}</code>)</div>
                                 @endif
-                                <div><strong>{{ __('app.pickups.col_officer') }}:</strong> {{ $withdrawal->officer?->name ?? $withdrawal->processor?->name ?? '-' }}</div>
+                                @php
+                                    $handler = $withdrawal->officer ?? $withdrawal->processor;
+                                @endphp
+                                <div>
+                                    <strong>{{ __('app.pickups.col_officer') }}:</strong>
+                                    @if($handler)
+                                        {{ $handler->name }}
+                                        <x-status-pill :status="$handler->role" class="ms-1" />
+                                    @else
+                                        -
+                                    @endif
+                                </div>
                             </div>
                             <div class="d-flex justify-content-end">
                                 <a href="{{ route($routePrefix . '.show', $withdrawal) }}" class="btn btn-sm btn-outline-primary">
-                                    {{ $isPetugas ? __('app.common.receipt') : ($withdrawal->isOnline() && $withdrawal->isMenunggu() ? __('app.withdrawals.process_btn') : __('app.common.receipt')) }}
+                                    {{ $withdrawal->isOnline() && $withdrawal->isMenunggu() ? __('app.withdrawals.process_btn') : __('app.common.receipt') }}
                                 </a>
                             </div>
                         </div>

@@ -100,7 +100,18 @@
                                         @endif
                                     @endif
                                 </td>
-                                <td>{{ $tx->officer_name ?? '-' }}</td>
+                                <td>
+                                    @if(!empty($tx->officer_name))
+                                        {{ $tx->officer_name }}
+                                    @elseif(!empty($tx->processor_name))
+                                        {{ $tx->processor_name }}
+                                        @if(!empty($tx->processor_role))
+                                            <x-status-pill :status="$tx->processor_role" class="ms-1" />
+                                        @endif
+                                    @else
+                                        -
+                                    @endif
+                                </td>
                                 <td class="text-end fw-semibold {{ $tx->type === 'setoran' ? 'text-success' : 'text-danger' }}">
                                     {{ $tx->type === 'setoran' ? '+' : '-' }} Rp {{ number_format($tx->amount, 2, ',', '.') }}
                                 </td>
@@ -178,7 +189,18 @@
                         </div>
                         <div class="sk-mobile-card__row">
                             <span class="sk-mobile-card__label">{{ __('app.pickups.col_officer') }}</span>
-                            <span class="sk-mobile-card__value">{{ $tx->officer_name ?? '-' }}</span>
+                            <span class="sk-mobile-card__value">
+                                @if(!empty($tx->officer_name))
+                                    {{ $tx->officer_name }}
+                                @elseif(!empty($tx->processor_name))
+                                    {{ $tx->processor_name }}
+                                    @if(!empty($tx->processor_role))
+                                        <x-status-pill :status="$tx->processor_role" class="ms-1" />
+                                    @endif
+                                @else
+                                    -
+                                @endif
+                            </span>
                         </div>
                         <div class="sk-mobile-card__row">
                             <span class="sk-mobile-card__label">{{ __('app.dashboard.col_amount') }}</span>

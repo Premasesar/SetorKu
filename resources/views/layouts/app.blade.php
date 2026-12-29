@@ -132,8 +132,13 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('petugas.penarikan.*') ? 'active' : '' }}" href="{{ route('petugas.penarikan.index') }}">
+                            <a class="nav-link {{ request()->routeIs('petugas.penarikan.*') && request()->query('status') !== \App\Models\Withdrawal::STATUS_MENUNGGU ? 'active' : '' }}" href="{{ route('petugas.penarikan.index') }}">
                                 <i class="bi bi-arrow-up-circle"></i> {{ __('app.nav.withdrawals') }}
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('petugas.penarikan.index') && request()->query('status') === \App\Models\Withdrawal::STATUS_MENUNGGU ? 'active' : '' }}" href="{{ route('petugas.penarikan.index', ['status' => \App\Models\Withdrawal::STATUS_MENUNGGU]) }}">
+                                <i class="bi bi-hourglass-split"></i> {{ __('app.nav.pending_withdrawals') }}
                             </a>
                         </li>
                     @endif

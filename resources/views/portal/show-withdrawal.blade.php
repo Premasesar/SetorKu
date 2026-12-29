@@ -63,7 +63,17 @@
 
             @if($withdrawal->isTunai())
                 <dt class="col-sm-5 text-muted">{{ __('app.deposits.officer_recorder') }}</dt>
-                <dd class="col-sm-7">{{ $withdrawal->officer?->name ?? '-' }}</dd>
+                <dd class="col-sm-7">
+                    {{ $withdrawal->officer?->name ?? '-' }}
+                    @if($withdrawal->officer?->role)
+                        <x-status-pill :status="$withdrawal->officer->role" class="ms-1" />
+                    @endif
+                </dd>
+
+                @if($withdrawal->processed_at)
+                    <dt class="col-sm-5 text-muted">{{ __('app.withdrawals.processed_at') }}</dt>
+                    <dd class="col-sm-7">{{ $withdrawal->processed_at->format('d-m-Y H:i:s') }}</dd>
+                @endif
             @else
                 <dt class="col-sm-5 text-muted">{{ __('app.withdrawals.provider_name') }}</dt>
                 <dd class="col-sm-7 fw-semibold">{{ $withdrawal->provider_name }}</dd>
@@ -76,7 +86,10 @@
 
                 @if($withdrawal->processor)
                     <dt class="col-sm-5 text-muted">{{ __('app.withdrawals.processed_by') }}</dt>
-                    <dd class="col-sm-7">{{ $withdrawal->processor->name }}</dd>
+                    <dd class="col-sm-7">
+                        {{ $withdrawal->processor->name }}
+                        <x-status-pill :status="$withdrawal->processor->role" class="ms-1" />
+                    </dd>
                 @endif
 
                 @if($withdrawal->processed_at)

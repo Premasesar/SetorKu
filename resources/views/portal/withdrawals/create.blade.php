@@ -273,6 +273,17 @@
                                     </div>
                                 </div>
 
+                                @if($item->processor)
+                                    <div class="small text-muted mb-2">
+                                        <strong>{{ __('app.withdrawals.processed_by') }}:</strong>
+                                        {{ $item->processor->name }}
+                                        <x-status-pill :status="$item->processor->role" class="ms-1" />
+                                        @if($item->processed_at)
+                                            • {{ $item->processed_at->format('d-m-Y H:i') }}
+                                        @endif
+                                    </div>
+                                @endif
+
                                 @if($item->isBerhasil() && $item->transfer_reference)
                                     <div class="small text-success mb-2">
                                         <i class="bi bi-check-circle me-1"></i>
