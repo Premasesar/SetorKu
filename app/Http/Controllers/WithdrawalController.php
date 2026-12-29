@@ -13,8 +13,8 @@ use Illuminate\Http\Request;
 /**
  * Transaksi Penarikan Saldo — PBI-05 / FR-005 / PBI-20.
  *
- * - Petugas: lihat riwayat, cari nasabah & catat penarikan tunai, lihat bukti penarikan.
- * - Admin: melihat riwayat, detail lengkap, dan memproses pengajuan penarikan online.
+ * - Petugas aktif: catat penarikan tunai, lihat riwayat, lihat detail, & memproses pengajuan penarikan online.
+ * - Admin: melihat riwayat, detail lengkap, & memproses pengajuan penarikan online.
  */
 class WithdrawalController extends Controller
 {
@@ -108,7 +108,13 @@ class WithdrawalController extends Controller
 
     public function show(Request $request, Withdrawal $withdrawal)
     {
-        abort_unless($request->user()?->isAdmin() || $request->user()?->isPetugas(), 403);
+        $user = $request->user();
+        $current = $user?->fresh() ?? $user;
+
+        abort_unless(
+            $current !== null && ($current->isAdmin() || $current->isPetugas()) && $current->isActiveAccount(),
+            403
+        );
 
         $withdrawal->load(['customer', 'officer', 'requester', 'processor']);
 
@@ -120,11 +126,13 @@ class WithdrawalController extends Controller
         $this->withdrawalService->approveOnlineWithdrawal(
             withdrawal: $withdrawal,
             transferReference: $request->validated()['transfer_reference'],
-            admin: $request->user(),
+            processor: $request->user(),
         );
 
+        $routePrefix = $request->user()->isPetugas() ? 'petugas.penarikan' : 'admin.penarikan';
+
         return redirect()
-            ->route('admin.penarikan.show', $withdrawal)
+            ->route($routePrefix . '.show', $withdrawal)
             ->with('success', __('app.withdrawals.flash_approved'));
     }
 
@@ -133,11 +141,13 @@ class WithdrawalController extends Controller
         $this->withdrawalService->rejectOnlineWithdrawal(
             withdrawal: $withdrawal,
             reason: $request->validated()['rejection_reason'],
-            admin: $request->user(),
+            processor: $request->user(),
         );
 
+        $routePrefix = $request->user()->isPetugas() ? 'petugas.penarikan' : 'admin.penarikan';
+
         return redirect()
-            ->route('admin.penarikan.show', $withdrawal)
+            ->route($routePrefix . '.show', $withdrawal)
             ->with('success', __('app.withdrawals.flash_rejected'));
     }
 }

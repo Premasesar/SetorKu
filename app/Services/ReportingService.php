@@ -99,9 +99,17 @@ class ReportingService
         $todayDepositsQuery = Deposit::where('officer_id', $officer->id)
             ->whereBetween('created_at', [$dayStart, $dayEnd]);
 
-        $todayWithdrawalsQuery = Withdrawal::where('officer_id', $officer->id)
+        $todayWithdrawalsQuery = Withdrawal::query()
+            ->where(function ($q) use ($officer) {
+                $q->where('processed_by', $officer->id)
+                    ->orWhere('officer_id', $officer->id);
+            })
             ->where('status', Withdrawal::STATUS_BERHASIL)
             ->whereBetween('processed_at', [$dayStart, $dayEnd]);
+
+        $pendingOnlineWithdrawalsQuery = Withdrawal::query()
+            ->whereIn('method', Withdrawal::ONLINE_METHODS)
+            ->where('status', Withdrawal::STATUS_MENUNGGU);
 
         return [
             'today_pickups' => $todayPickups,
@@ -109,6 +117,8 @@ class ReportingService
             'today_deposits_value' => round((float) (clone $todayDepositsQuery)->sum('total_value'), 2),
             'today_withdrawals_count' => (clone $todayWithdrawalsQuery)->count(),
             'today_withdrawals_amount' => round((float) (clone $todayWithdrawalsQuery)->sum('amount'), 2),
+            'pending_online_withdrawals_count' => (clone $pendingOnlineWithdrawalsQuery)->count(),
+            'pending_online_withdrawals_amount' => round((float) (clone $pendingOnlineWithdrawalsQuery)->sum('amount'), 2),
         ];
     }
 

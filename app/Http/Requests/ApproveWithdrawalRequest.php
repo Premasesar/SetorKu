@@ -5,13 +5,19 @@ namespace App\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Validasi persetujuan penarikan saldo online (transfer manual berhasil) oleh Admin — PBI-20.
+ * Validasi persetujuan penarikan saldo online (transfer manual berhasil) oleh Admin atau Petugas aktif — PBI-20.
  */
 class ApproveWithdrawalRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->isAdmin();
+        $user = $this->user();
+        $current = $user?->fresh() ?? $user;
+
+        return $current !== null
+            && ($current->isAdmin() || $current->isPetugas())
+            && $user->isActiveAccount()
+            && $current->isActiveAccount();
     }
 
     protected function prepareForValidation(): void

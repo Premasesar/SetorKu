@@ -45,12 +45,13 @@ class WithdrawalService
     }
 
     /**
-     * Penarikan tunai langsung oleh Petugas di bank sampah (PBI-05).
+     * Penarikan tunai langsung oleh Petugas aktif di bank sampah (PBI-05).
      * Langsung berstatus 'berhasil'.
      */
     public function recordWithdrawal(int $customerId, float|string $amount, User $officer): Withdrawal
     {
-        abort_unless($officer->isPetugas(), 403);
+        $isActiveOfficer = $officer->isActiveAccount() && ($officer->fresh()?->isActiveAccount() ?? false);
+        abort_unless($officer->isPetugas() && $isActiveOfficer, 403);
 
         $amountNum = round((float) $amount, 2);
         if ($amountNum <= 0) {
@@ -231,12 +232,14 @@ class WithdrawalService
     }
 
     /**
-     * Tandai penarikan online 'menunggu' menjadi 'berhasil' setelah transfer manual oleh Admin.
+     * Tandai penarikan online 'menunggu' menjadi 'berhasil' setelah transfer manual oleh Admin atau Petugas aktif.
+     * Menggunakan lockForUpdate agar pengajuan tidak bisa diproses dua kali secara bersamaan.
      * Tetap dapat diproses meskipun nasabah telah dinonaktifkan setelah pengajuan dibuat.
      */
-    public function approveOnlineWithdrawal(Withdrawal $withdrawal, string $transferReference, User $admin): Withdrawal
+    public function approveOnlineWithdrawal(Withdrawal $withdrawal, string $transferReference, User $processor): Withdrawal
     {
-        abort_unless($admin->isAdmin(), 403);
+        $isActiveProcessor = $processor->isActiveAccount() && ($processor->fresh()?->isActiveAccount() ?? false);
+        abort_unless(($processor->isAdmin() || $processor->isPetugas()) && $isActiveProcessor, 403);
 
         $cleanReference = trim($transferReference);
         if ($cleanReference === '') {
@@ -245,7 +248,7 @@ class WithdrawalService
             ]);
         }
 
-        return DB::transaction(function () use ($withdrawal, $cleanReference, $admin) {
+        return DB::transaction(function () use ($withdrawal, $cleanReference, $processor) {
             $locked = Withdrawal::whereKey($withdrawal->id)->lockForUpdate()->firstOrFail();
 
             if (! $locked->isOnline() || ! $locked->isMenunggu()) {
@@ -257,7 +260,7 @@ class WithdrawalService
             $locked->status = Withdrawal::STATUS_BERHASIL;
             $locked->transfer_reference = $cleanReference;
             $locked->rejection_reason = null;
-            $locked->processed_by = $admin->id;
+            $locked->processed_by = $processor->id;
             $locked->processed_at = now();
             $locked->save();
 
@@ -266,12 +269,14 @@ class WithdrawalService
     }
 
     /**
-     * Tolak penarikan online 'menunggu' oleh Admin dan kembalikan saldo nasabah tepat satu kali.
+     * Tolak penarikan online 'menunggu' oleh Admin atau Petugas aktif dan kembalikan saldo nasabah tepat satu kali.
+     * Menggunakan lockForUpdate agar penolakan/pengembalian saldo bersifat atomik dan hanya terjadi satu kali.
      * Tetap dapat diproses meskipun nasabah telah dinonaktifkan setelah pengajuan dibuat.
      */
-    public function rejectOnlineWithdrawal(Withdrawal $withdrawal, string $reason, User $admin): Withdrawal
+    public function rejectOnlineWithdrawal(Withdrawal $withdrawal, string $reason, User $processor): Withdrawal
     {
-        abort_unless($admin->isAdmin(), 403);
+        $isActiveProcessor = $processor->isActiveAccount() && ($processor->fresh()?->isActiveAccount() ?? false);
+        abort_unless(($processor->isAdmin() || $processor->isPetugas()) && $isActiveProcessor, 403);
 
         $cleanReason = trim($reason);
         if ($cleanReason === '') {
@@ -280,7 +285,7 @@ class WithdrawalService
             ]);
         }
 
-        return DB::transaction(function () use ($withdrawal, $cleanReason, $admin) {
+        return DB::transaction(function () use ($withdrawal, $cleanReason, $processor) {
             $locked = Withdrawal::whereKey($withdrawal->id)->lockForUpdate()->firstOrFail();
 
             if (! $locked->isOnline() || ! $locked->isMenunggu()) {
@@ -296,7 +301,7 @@ class WithdrawalService
             $locked->status = Withdrawal::STATUS_DITOLAK;
             $locked->rejection_reason = $cleanReason;
             $locked->transfer_reference = null;
-            $locked->processed_by = $admin->id;
+            $locked->processed_by = $processor->id;
             $locked->processed_at = now();
             $locked->save();
 

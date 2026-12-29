@@ -56,11 +56,14 @@ class CustomerPortalService
                 "NULL as transfer_reference, " .
                 "NULL as rejection_reason, " .
                 "officers.name as officer_name, " .
+                "NULL as processor_name, " .
+                "NULL as processor_role, " .
                 "deposits.created_at as transacted_at"
             );
 
         $withdrawals = DB::table('withdrawals')
             ->leftJoin('users as officers', 'withdrawals.officer_id', '=', 'officers.id')
+            ->leftJoin('users as processors', 'withdrawals.processed_by', '=', 'processors.id')
             ->where('withdrawals.customer_id', $customer->id)
             ->selectRaw(
                 "'penarikan' as type, " .
@@ -78,6 +81,8 @@ class CustomerPortalService
                 "withdrawals.transfer_reference as transfer_reference, " .
                 "withdrawals.rejection_reason as rejection_reason, " .
                 "officers.name as officer_name, " .
+                "processors.name as processor_name, " .
+                "processors.role as processor_role, " .
                 "withdrawals.created_at as transacted_at"
             );
 
@@ -119,6 +124,8 @@ class CustomerPortalService
             'transfer_reference' => $row->transfer_reference,
             'rejection_reason' => $row->rejection_reason,
             'officer_name' => $row->officer_name,
+            'processor_name' => $row->processor_name,
+            'processor_role' => $row->processor_role,
             'transacted_at' => $row->transacted_at ? Carbon::parse($row->transacted_at) : null,
         ];
     }

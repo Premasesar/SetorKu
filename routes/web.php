@@ -173,10 +173,14 @@ Route::middleware('auth')->group(function () {
             ->parameters(['setoran' => 'deposit'])
             ->only(['index', 'create', 'store', 'show']);
 
-        // PBI-05: Petugas mencatat penarikan & melihat riwayat/bukti penarikan
+        // PBI-05 & PBI-20: Petugas mencatat penarikan tunai, melihat riwayat, dan memproses pengajuan penarikan online
         Route::resource('penarikan', WithdrawalController::class)
             ->parameters(['penarikan' => 'withdrawal'])
             ->only(['index', 'create', 'store', 'show']);
+        Route::patch('penarikan/{withdrawal}/berhasil', [WithdrawalController::class, 'approve'])
+            ->name('penarikan.approve');
+        Route::patch('penarikan/{withdrawal}/tolak', [WithdrawalController::class, 'reject'])
+            ->name('penarikan.reject');
 
         // PBI-09 & PBI-11: Tugas Penjemputan Petugas, Peta Rute Read-Only & Pencatatan Hasil menjadi Setoran
         Route::get('penjemputan', [OfficerPickupController::class, 'index'])
