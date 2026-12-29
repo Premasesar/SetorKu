@@ -10,6 +10,7 @@ use App\Models\PickupRequest;
 use App\Models\Withdrawal;
 use App\Services\CustomerPortalService;
 use App\Services\NewsFeedService;
+use App\Services\WithdrawalService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -24,6 +25,7 @@ class CustomerPortalController extends Controller
     public function __construct(
         private readonly CustomerPortalService $portalService,
         private readonly NewsFeedService $newsFeedService,
+        private readonly WithdrawalService $withdrawalService,
     ) {
     }
 
@@ -37,7 +39,13 @@ class CustomerPortalController extends Controller
             : collect();
 
         $totalDeposits = $customer !== null ? (float) $customer->deposits()->sum('total_value') : 0.0;
-        $totalWithdrawals = $customer !== null ? (float) $customer->withdrawals()->sum('amount') : 0.0;
+        $totalWithdrawals = $customer !== null
+            ? (float) $customer->withdrawals()->where('status', Withdrawal::STATUS_BERHASIL)->sum('amount')
+            : 0.0;
+        $pendingWithdrawalsQuery = $customer?->withdrawals()->where('status', Withdrawal::STATUS_MENUNGGU);
+        $pendingWithdrawalsCount = $pendingWithdrawalsQuery !== null ? (int) (clone $pendingWithdrawalsQuery)->count() : 0;
+        $pendingWithdrawalsAmount = $pendingWithdrawalsQuery !== null ? (float) (clone $pendingWithdrawalsQuery)->sum('amount') : 0.0;
+        $minOnlineWithdrawal = $this->withdrawalService->minOnlineAmount();
         $totalWeightKg = $customer !== null ? round((float) $customer->deposits()->sum('weight'), 3) : 0.0;
         $depositsCount = $customer !== null ? (int) $customer->deposits()->count() : 0;
 
@@ -61,6 +69,9 @@ class CustomerPortalController extends Controller
             'recentTransactions',
             'totalDeposits',
             'totalWithdrawals',
+            'pendingWithdrawalsCount',
+            'pendingWithdrawalsAmount',
+            'minOnlineWithdrawal',
             'totalWeightKg',
             'depositsCount',
             'activePickup',
@@ -98,7 +109,7 @@ class CustomerPortalController extends Controller
 
         abort_unless((int) $withdrawal->customer_id === (int) $customer->id, 403);
 
-        $withdrawal->load(['customer', 'officer']);
+        $withdrawal->load(['customer', 'officer', 'requester', 'processor']);
 
         return view('portal.show-withdrawal', compact('withdrawal'));
     }

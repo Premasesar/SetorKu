@@ -8,6 +8,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerNewsController;
 use App\Http\Controllers\CustomerPickupController;
 use App\Http\Controllers\CustomerPortalController;
+use App\Http\Controllers\CustomerWithdrawalController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DepositController;
 use App\Http\Controllers\GeocodeController;
@@ -105,10 +106,14 @@ Route::middleware('auth')->group(function () {
             ->parameters(['setoran' => 'deposit'])
             ->only(['index', 'show']);
 
-        // PBI-05: Admin hanya melihat riwayat dan bukti penarikan
+        // PBI-05 & PBI-20: Admin melihat riwayat, detail, dan memproses pengajuan penarikan online
         Route::resource('penarikan', WithdrawalController::class)
             ->parameters(['penarikan' => 'withdrawal'])
             ->only(['index', 'show']);
+        Route::patch('penarikan/{withdrawal}/berhasil', [WithdrawalController::class, 'approve'])
+            ->name('penarikan.approve');
+        Route::patch('penarikan/{withdrawal}/tolak', [WithdrawalController::class, 'reject'])
+            ->name('penarikan.reject');
 
         // PBI-06b: Kelola Petugas (khusus akun ber-role petugas, tanpa hard delete)
         Route::resource('petugas', OfficerController::class)
@@ -204,6 +209,12 @@ Route::middleware('auth')->group(function () {
         // PBI-12: Kartu QR Nasabah ("Kartu Saya")
         Route::get('kartu/{customer?}', [CustomerPortalController::class, 'card'])
             ->name('kartu.show');
+
+        // PBI-20: Pengajuan Penarikan Saldo Online (Nasabah)
+        Route::get('/penarikan/ajukan', [CustomerWithdrawalController::class, 'create'])
+            ->name('penarikan.create');
+        Route::post('/penarikan', [CustomerWithdrawalController::class, 'store'])
+            ->name('penarikan.store');
 
         // PBI-19: Berita Sampah Indonesia untuk Nasabah (read-only, auto-update)
         Route::get('/berita', [CustomerNewsController::class, 'index'])
