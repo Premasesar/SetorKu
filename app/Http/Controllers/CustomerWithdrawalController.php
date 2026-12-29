@@ -21,6 +21,7 @@ class CustomerWithdrawalController extends Controller
     {
         $customer = $this->requireOwnCustomer($request);
         $minOnlineAmount = $this->withdrawalService->minOnlineAmount();
+        $providersByMethod = $this->withdrawalService->providersByMethod();
         $balance = round((float) $customer->balance, 2);
         $shortfall = max(0.0, round($minOnlineAmount - $balance, 2));
         $canWithdrawOnline = $customer->is_active && $balance >= $minOnlineAmount;
@@ -34,6 +35,7 @@ class CustomerWithdrawalController extends Controller
         return view('portal.withdrawals.create', compact(
             'customer',
             'minOnlineAmount',
+            'providersByMethod',
             'balance',
             'shortfall',
             'canWithdrawOnline',

@@ -22,6 +22,29 @@ class WithdrawalService
     }
 
     /**
+     * Daftar penyedia penarikan online per metode dari config.
+     *
+     * @return array<string, list<string>>
+     */
+    public function providersByMethod(): array
+    {
+        $configured = config('setorku.withdrawal.providers', []);
+
+        return [
+            Withdrawal::METHOD_BANK => array_values($configured[Withdrawal::METHOD_BANK] ?? ['BCA', 'BRI', 'BNI', 'Mandiri', 'BSI']),
+            Withdrawal::METHOD_EWALLET => array_values($configured[Withdrawal::METHOD_EWALLET] ?? ['DANA', 'GoPay', 'OVO', 'ShopeePay']),
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function providersForMethod(string $method): array
+    {
+        return $this->providersByMethod()[$method] ?? [];
+    }
+
+    /**
      * Penarikan tunai langsung oleh Petugas di bank sampah (PBI-05).
      * Langsung berstatus 'berhasil'.
      */
@@ -85,17 +108,59 @@ class WithdrawalService
     /**
      * Pengajuan penarikan saldo online (bank / e-wallet) oleh Nasabah aktif — PBI-20.
      * Saldo langsung dipotong saat pengajuan dan berstatus 'menunggu'.
+     * Nama pemilik (account_holder) diisi otomatis dari nama nasabah di server.
      *
-     * @param  array{method: string, provider_name: string, account_number: string, account_holder: string, amount: float|string}  $data
+     * @param  array{method: string, provider_name: string, account_number: string, amount: float|string}  $data
      */
     public function requestOnlineWithdrawal(int $customerId, array $data, User $actor): Withdrawal
     {
         abort_unless($actor->isNasabah(), 403);
 
-        $method = (string) ($data['method'] ?? '');
+        $method = trim((string) ($data['method'] ?? ''));
         if (! in_array($method, Withdrawal::ONLINE_METHODS, true)) {
             throw ValidationException::withMessages([
                 'method' => __('app.withdrawals.err_invalid_method'),
+            ]);
+        }
+
+        $providerName = trim((string) ($data['provider_name'] ?? ''));
+        $allowedProviders = $this->providersForMethod($method);
+        if (! in_array($providerName, $allowedProviders, true)) {
+            throw ValidationException::withMessages([
+                'provider_name' => __('app.withdrawals.err_invalid_provider'),
+            ]);
+        }
+
+        $accountNumber = trim((string) ($data['account_number'] ?? ''));
+        if ($accountNumber === '' || ! preg_match('/^[0-9]+$/', $accountNumber)) {
+            throw ValidationException::withMessages([
+                'account_number' => __('app.withdrawals.err_account_digits_only'),
+            ]);
+        }
+
+        if ($method === Withdrawal::METHOD_EWALLET) {
+            if (! str_starts_with($accountNumber, '08')) {
+                throw ValidationException::withMessages([
+                    'account_number' => __('app.withdrawals.err_ewallet_prefix'),
+                ]);
+            }
+
+            if (strlen($accountNumber) < 10 || strlen($accountNumber) > 15) {
+                throw ValidationException::withMessages([
+                    'account_number' => __('validation.between.string', [
+                        'attribute' => __('validation.attributes.account_number_ewallet'),
+                        'min' => 10,
+                        'max' => 15,
+                    ]),
+                ]);
+            }
+        } elseif (strlen($accountNumber) < 8 || strlen($accountNumber) > 25) {
+            throw ValidationException::withMessages([
+                'account_number' => __('validation.between.string', [
+                    'attribute' => __('validation.attributes.account_number_bank'),
+                    'min' => 8,
+                    'max' => 25,
+                ]),
             ]);
         }
 
@@ -115,7 +180,7 @@ class WithdrawalService
             ]);
         }
 
-        return DB::transaction(function () use ($customerId, $data, $actor, $method, $amountNum) {
+        return DB::transaction(function () use ($customerId, $actor, $method, $providerName, $accountNumber, $amountNum) {
             $customer = Customer::whereKey($customerId)->lockForUpdate()->first();
 
             if ($customer === null || ! $customer->is_active) {
@@ -146,9 +211,9 @@ class WithdrawalService
                 'officer_id' => null,
                 'method' => $method,
                 'amount' => $amountNum,
-                'provider_name' => trim((string) $data['provider_name']),
-                'account_number' => trim((string) $data['account_number']),
-                'account_holder' => trim((string) $data['account_holder']),
+                'provider_name' => $providerName,
+                'account_number' => $accountNumber,
+                'account_holder' => trim((string) $customer->name),
                 'requested_by' => $actor->id,
             ]);
             $withdrawal->status = Withdrawal::STATUS_MENUNGGU;
