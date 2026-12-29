@@ -87,4 +87,81 @@ class BalanceConsistencyTest extends TestCase
         $assertConsistent();
         $this->assertEquals(0.00, (float) $customer->fresh()->balance);
     }
+
+    public function test_balance_consistency_holds_across_cash_and_online_withdrawal_states(): void
+    {
+        $admin = \App\Models\User::create([
+            'name' => 'Admin Konsistensi',
+            'email' => 'admin-konsistensi@test.com',
+            'password' => 'password',
+            'role' => 'admin',
+        ]);
+        $officer = \App\Models\User::create([
+            'name' => 'Petugas Konsistensi',
+            'email' => 'petugas-konsistensi@test.com',
+            'password' => 'password',
+            'role' => 'petugas',
+        ]);
+        $nasabahUser = \App\Models\User::create([
+            'name' => 'Nasabah Konsistensi',
+            'email' => 'nasabah-konsistensi@test.com',
+            'password' => 'password',
+            'role' => 'nasabah',
+        ]);
+        $customer = $nasabahUser->customer()->create([
+            'name' => 'Nasabah Konsistensi',
+            'address' => 'Jl. Test 1',
+        ]);
+        $wasteType = WasteType::create([
+            'name' => 'Botol Kaca',
+            'unit' => 'kg',
+            'price_per_unit' => 5000.00,
+        ]);
+
+        $depositService = app(DepositService::class);
+        $withdrawalService = app(WithdrawalService::class);
+
+        $assertConsistent = function () use ($customer) {
+            $fresh = $customer->fresh();
+            $this->assertSame($fresh->calculatedBalance(), round((float) $fresh->balance, 2));
+        };
+
+        // Setoran awal 100.000
+        $depositService->recordDeposit($customer->id, $wasteType->id, 20.000, $officer);
+        $assertConsistent();
+
+        // Tunai 5.000 -> sisa 95.000
+        $withdrawalService->recordWithdrawal($customer->id, 5000.00, $officer);
+        $assertConsistent();
+
+        // Ajukan online 1 (menunggu) 25.000 -> sisa 70.000
+        $w1 = $withdrawalService->requestOnlineWithdrawal($customer->id, [
+            'method' => \App\Models\Withdrawal::METHOD_BANK,
+            'provider_name' => 'BCA',
+            'account_number' => '1234567890',
+            'account_holder' => 'Nasabah Konsistensi',
+            'amount' => 25000.00,
+        ], $nasabahUser);
+        $assertConsistent();
+
+        // Ajukan online 2 (menunggu -> akan ditolak) 15.000 -> sisa 55.000
+        $w2 = $withdrawalService->requestOnlineWithdrawal($customer->id, [
+            'method' => \App\Models\Withdrawal::METHOD_EWALLET,
+            'provider_name' => 'DANA',
+            'account_number' => '081234567890',
+            'account_holder' => 'Nasabah Konsistensi',
+            'amount' => 15000.00,
+        ], $nasabahUser);
+        $assertConsistent();
+
+        // Setujui online 1 -> tetap terpotong (55.000)
+        $withdrawalService->approveOnlineWithdrawal($w1, 'TRF-KONSISTEN-01', $admin);
+        $assertConsistent();
+        $this->assertEquals(55000.00, (float) $customer->fresh()->balance);
+
+        // Tolak online 2 -> saldo kembali +15.000 = 70.000
+        $withdrawalService->rejectOnlineWithdrawal($w2, 'Rekening tidak aktif', $admin);
+        $assertConsistent();
+        $this->assertEquals(70000.00, (float) $customer->fresh()->balance);
+    }
 }

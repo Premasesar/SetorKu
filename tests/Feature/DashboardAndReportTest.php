@@ -200,4 +200,97 @@ class DashboardAndReportTest extends TestCase
     {
         $this->get(route('admin.laporan.index'))->assertRedirect(route('login'));
     }
+
+    public function test_cross_month_online_withdrawal_counts_by_processed_at_pending_separately_and_excludes_rejected(): void
+    {
+        try {
+            Carbon::setTestNow(Carbon::parse('2026-10-20 10:00:00'));
+
+            $admin = User::create(['name' => 'Admin Lintas Bulan', 'email' => 'admin-cross@test.com', 'password' => 'password', 'role' => 'admin']);
+            $officer = User::create(['name' => 'Petugas Lintas Bulan', 'email' => 'petugas-cross@test.com', 'password' => 'password', 'role' => 'petugas']);
+            $nasabahUser = User::create(['name' => 'Nasabah Lintas Bulan', 'email' => 'nasabah-cross@test.com', 'password' => 'password', 'role' => 'nasabah']);
+            $customer = $nasabahUser->customer()->create([
+                'name' => 'Nasabah Lintas Bulan',
+                'address' => 'Jl. Malioboro 50',
+                'latitude' => -7.7925,
+                'longitude' => 110.3658,
+            ]);
+            $pet = WasteType::create(['name' => 'Plastik PET Cross', 'unit' => 'kg', 'price_per_unit' => 10000.00]);
+
+            // Saldo awal Oktober = 100.000
+            app(DepositService::class)->recordDeposit($customer->id, $pet->id, 10.000, $officer);
+
+            $withdrawalService = app(WithdrawalService::class);
+
+            // 25 Oktober: ajukan wApprovedNextMonth (15.000), wPending (10.000), wRejected (20.000)
+            Carbon::setTestNow(Carbon::parse('2026-10-25 11:00:00'));
+            $wApprovedNextMonth = $withdrawalService->requestOnlineWithdrawal($customer->id, [
+                'method' => \App\Models\Withdrawal::METHOD_BANK,
+                'provider_name' => 'BCA',
+                'account_number' => '1234500001',
+                'account_holder' => 'Nasabah Lintas Bulan',
+                'amount' => 15000,
+            ], $nasabahUser);
+
+            $wPending = $withdrawalService->requestOnlineWithdrawal($customer->id, [
+                'method' => \App\Models\Withdrawal::METHOD_EWALLET,
+                'provider_name' => 'DANA',
+                'account_number' => '0812000002',
+                'account_holder' => 'Nasabah Lintas Bulan',
+                'amount' => 10000,
+            ], $nasabahUser);
+
+            $wRejected = $withdrawalService->requestOnlineWithdrawal($customer->id, [
+                'method' => \App\Models\Withdrawal::METHOD_BANK,
+                'provider_name' => 'BRI',
+                'account_number' => '1234500003',
+                'account_holder' => 'Nasabah Lintas Bulan',
+                'amount' => 20000,
+            ], $nasabahUser);
+
+            // 28 Oktober: wRejected ditolak di Oktober -> saldo kembali
+            Carbon::setTestNow(Carbon::parse('2026-10-28 15:00:00'));
+            $withdrawalService->rejectOnlineWithdrawal($wRejected, 'Rekening tidak ditemukan', $admin);
+
+            // 2 November: Admin baru memproses & menandai wApprovedNextMonth berhasil di November!
+            Carbon::setTestNow(Carbon::parse('2026-11-02 09:30:00'));
+            $withdrawalService->approveOnlineWithdrawal($wApprovedNextMonth, 'TRF-NOV-001', $admin);
+
+            // Laporan Oktober:
+            // - 'berhasil' = 0 (karena wApprovedNextMonth diproses di November, bukan Oktober!)
+            // - 'menunggu' terpisah (created_at Oktober) = 1 transaksi (10.000)
+            // - 'ditolak' tidak dihitung di mana pun
+            $octResp = $this->actingAs($admin)->get(route('admin.laporan.index', ['month' => 10, 'year' => 2026]));
+            $octResp->assertOk();
+            $octRep = $octResp->viewData('report');
+            $this->assertSame(0, $octRep['withdrawal_summary']['transactions_count']);
+            $this->assertEquals(0.00, $octRep['withdrawal_summary']['total_amount']);
+            $this->assertSame(1, $octRep['withdrawal_summary']['pending_count']);
+            $this->assertEquals(10000.00, $octRep['withdrawal_summary']['pending_amount']);
+
+            // Laporan November:
+            // - 'berhasil' dihitung berdasarkan processed_at = 1 transaksi (15.000)
+            // - 'menunggu' (created_at November) = 0
+            $novResp = $this->actingAs($admin)->get(route('admin.laporan.index', ['month' => 11, 'year' => 2026]));
+            $novResp->assertOk();
+            $novRep = $novResp->viewData('report');
+            $this->assertSame(1, $novRep['withdrawal_summary']['transactions_count']);
+            $this->assertEquals(15000.00, $novRep['withdrawal_summary']['total_amount']);
+            $this->assertSame(0, $novRep['withdrawal_summary']['pending_count']);
+            $this->assertEquals(0.00, $novRep['withdrawal_summary']['pending_amount']);
+
+            // Dashboard Admin pada November:
+            // - month_withdrawals (processed_at Nov) = 1 trx (15.000)
+            // - pending_withdrawals keseluruhan tetap menampilkan wPending (1 trx, 10.000)
+            $dashAdminResp = $this->actingAs($admin)->get(route('admin.dashboard'));
+            $dashAdminResp->assertOk();
+            $stats = $dashAdminResp->viewData('stats');
+            $this->assertSame(1, $stats['month_withdrawals']['count']);
+            $this->assertEquals(15000.00, $stats['month_withdrawals']['total_amount']);
+            $this->assertSame(1, $stats['pending_withdrawals']['count']);
+            $this->assertEquals(10000.00, $stats['pending_withdrawals']['total_amount']);
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
 }
