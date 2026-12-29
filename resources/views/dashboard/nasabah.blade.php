@@ -16,7 +16,10 @@
 
         @if(isset($customer) && $customer)
             <x-slot:actions>
-                <a href="{{ route('nasabah.kartu.show') }}" class="btn btn-success">
+                <a href="{{ route('nasabah.penarikan.create') }}" class="btn btn-success">
+                    <i class="bi bi-cash-coin"></i> {{ __('app.dashboard.withdraw_balance') }}
+                </a>
+                <a href="{{ route('nasabah.kartu.show') }}" class="btn btn-outline-success">
                     <i class="bi bi-qr-code"></i> {{ __('app.nav.my_card') }}
                 </a>
                 <a href="{{ route('nasabah.riwayat.index') }}" class="btn btn-outline-success">
@@ -54,6 +57,7 @@
         <x-stat-card
             :label="__('app.dashboard.total_withdrawals')"
             :value="format_rupiah($totalWithdrawals ?? 0, 2)"
+            :hint="($pendingWithdrawalsCount ?? 0) > 0 ? __('app.withdrawals.pending_hint', ['count' => $pendingWithdrawalsCount, 'amount' => format_rupiah($pendingWithdrawalsAmount ?? 0, 2)]) : null"
             icon="bi-arrow-up-circle"
             variant="rose"
             :compact="true"
@@ -156,7 +160,25 @@
                                     @if($tx->type === 'setoran')
                                         {{ $tx->waste_type_name }} ({{ format_angka($tx->weight, 3) }} {{ $tx->waste_unit }})
                                     @else
-                                        {{ __('app.dashboard.withdrawal_description') }}
+                                        @php
+                                            $wMethod = $tx->withdrawal_method ?? 'tunai';
+                                            $wStatus = $tx->withdrawal_status ?? 'berhasil';
+                                        @endphp
+                                        <div>
+                                            {{ __('app.withdrawals.methods.' . $wMethod) }}
+                                            @if($wMethod !== 'tunai' && !empty($tx->provider_name))
+                                                — {{ $tx->provider_name }}
+                                                @if(!empty($tx->masked_account_number))
+                                                    <span class="text-muted">({{ $tx->masked_account_number }})</span>
+                                                @endif
+                                            @endif
+                                            <x-status-pill :status="$wStatus" class="ms-1" />
+                                        </div>
+                                        @if($wStatus === 'ditolak' && !empty($tx->rejection_reason))
+                                            <div class="small text-danger mt-1">
+                                                <i class="bi bi-x-circle me-1"></i>{{ $tx->rejection_reason }}
+                                            </div>
+                                        @endif
                                     @endif
                                 </td>
                                 <td class="text-end fw-semibold {{ $tx->type === 'setoran' ? 'text-success' : 'text-danger' }}">

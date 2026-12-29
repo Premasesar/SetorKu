@@ -150,6 +150,11 @@
                             </a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('nasabah.penarikan.*') ? 'active' : '' }}" href="{{ route('nasabah.penarikan.create') }}">
+                                <i class="bi bi-cash-coin"></i> {{ __('app.nav.withdraw_balance') }}
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('nasabah.kartu.*') ? 'active' : '' }}" href="{{ route('nasabah.kartu.show') }}">
                                 <i class="bi bi-qr-code"></i> {{ __('app.nav.my_card') }}
                             </a>

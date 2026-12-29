@@ -54,12 +54,27 @@
         <x-stat-card
             :label="__('app.dashboard.withdrawals_this_month') . ' (' . $stats['month_withdrawals']['count'] . ' trx)'"
             :value="format_rupiah($stats['month_withdrawals']['total_amount'], 2)"
+            :hint="($stats['pending_withdrawals']['count'] ?? 0) > 0 ? __('app.withdrawals.pending_hint', ['count' => $stats['pending_withdrawals']['count'], 'amount' => format_rupiah($stats['pending_withdrawals']['total_amount'], 2)]) : null"
             icon="bi-arrow-up-circle"
             variant="rose"
             :compact="true"
         />
     </div>
 </div>
+
+@if(($stats['pending_withdrawals']['count'] ?? 0) > 0)
+    <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <i class="bi bi-hourglass-split me-1"></i>
+            <strong>{{ __('app.dashboard.pending_withdrawals_label') }}:</strong>
+            {{ __('app.withdrawals.admin_pending_banner', ['count' => $stats['pending_withdrawals']['count']]) }}
+            ({{ format_rupiah($stats['pending_withdrawals']['total_amount'], 2) }})
+        </div>
+        <a href="{{ route('admin.penarikan.index', ['status' => \App\Models\Withdrawal::STATUS_MENUNGGU]) }}" class="btn btn-sm btn-warning fw-semibold">
+            <i class="bi bi-arrow-right-circle me-1"></i>{{ __('app.dashboard.review_pending') }}
+        </a>
+    </div>
+@endif
 
 <div class="row g-3 mb-4">
     <div class="col-lg-5">

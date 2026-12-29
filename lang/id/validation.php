@@ -68,6 +68,9 @@ return [
         'coordinate' => [
             'numeric' => 'Kolom :attribute harus berupa angka koordinat.',
         ],
+        'account_number' => [
+            'regex' => 'Nomor rekening / HP hanya boleh berisi angka, spasi, tanda +, atau tanda -.',
+        ],
     ],
 
     'attributes' => [
@@ -95,6 +98,12 @@ return [
         'price_per_unit' => 'harga per satuan',
         'weight' => 'berat sampah',
         'amount' => 'nominal penarikan',
+        'withdrawal_method' => 'metode penarikan',
+        'provider_name' => 'nama bank / e-wallet',
+        'account_number' => 'nomor rekening / HP',
+        'account_holder' => 'nama pemilik rekening',
+        'withdrawal_amount' => 'nominal penarikan',
+        'transfer_reference' => 'nomor referensi transfer',
         'customer_id' => 'nasabah',
         'waste_type_id' => 'jenis sampah',
         'waste_type_name' => 'nama jenis sampah',

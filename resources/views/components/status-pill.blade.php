@@ -15,6 +15,7 @@
             'menunggu' => __('app.pickup_status.menunggu'),
             'terjadwal' => __('app.pickup_status.terjadwal'),
             'selesai' => __('app.pickup_status.selesai'),
+            'berhasil' => __('app.status.berhasil'),
             'ditolak' => __('app.pickup_status.ditolak'),
             'aktif', 'active', '1', 'true' => __('app.status.aktif'),
             'nonaktif', 'inactive', '0', 'false' => __('app.status.nonaktif'),
@@ -30,7 +31,7 @@
     $pillClass = match ($normalized) {
         'menunggu' => 'sk-pill--warning',
         'terjadwal' => 'sk-pill--info',
-        'selesai', 'aktif', 'active', '1', 'true' => 'sk-pill--success',
+        'selesai', 'berhasil', 'aktif', 'active', '1', 'true' => 'sk-pill--success',
         'ditolak' => 'sk-pill--danger',
         'nonaktif', 'inactive', '0', 'false' => 'sk-pill--neutral',
         'setoran', 'deposit' => 'sk-pill--deposit',

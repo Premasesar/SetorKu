@@ -75,10 +75,32 @@
                                             <br><span class="badge bg-info text-dark mt-1">{{ __('app.deposits.from_pickup', ['code' => $tx->pickup_code]) }}</span>
                                         @endif
                                     @else
-                                        {{ __('app.dashboard.withdrawal_description') }}
+                                        @php
+                                            $wMethod = $tx->withdrawal_method ?? 'tunai';
+                                            $wStatus = $tx->withdrawal_status ?? 'berhasil';
+                                        @endphp
+                                        <div>
+                                            {{ __('app.withdrawals.methods.' . $wMethod) }}
+                                            @if($wMethod !== 'tunai' && !empty($tx->provider_name))
+                                                — {{ $tx->provider_name }}
+                                                @if(!empty($tx->masked_account_number))
+                                                    <span class="text-muted">({{ $tx->masked_account_number }})</span>
+                                                @endif
+                                            @endif
+                                            <x-status-pill :status="$wStatus" class="ms-1" />
+                                        </div>
+                                        @if($wStatus === 'berhasil' && !empty($tx->transfer_reference))
+                                            <small class="text-success d-block mt-1">
+                                                <i class="bi bi-check-circle me-1"></i>{{ __('app.withdrawals.transfer_reference') }}: <code>{{ $tx->transfer_reference }}</code>
+                                            </small>
+                                        @elseif($wStatus === 'ditolak' && !empty($tx->rejection_reason))
+                                            <small class="text-danger d-block mt-1">
+                                                <i class="bi bi-x-circle me-1"></i>{{ __('app.withdrawals.rejection_reason') }}: {{ $tx->rejection_reason }}
+                                            </small>
+                                        @endif
                                     @endif
                                 </td>
-                                <td>{{ $tx->officer_name }}</td>
+                                <td>{{ $tx->officer_name ?? '-' }}</td>
                                 <td class="text-end fw-semibold {{ $tx->type === 'setoran' ? 'text-success' : 'text-danger' }}">
                                     {{ $tx->type === 'setoran' ? '+' : '-' }} Rp {{ number_format($tx->amount, 2, ',', '.') }}
                                 </td>
@@ -126,13 +148,37 @@
                                         <span class="badge bg-info text-dark d-inline-block mt-1">{{ __('app.deposits.from_pickup', ['code' => $tx->pickup_code]) }}</span>
                                     @endif
                                 @else
-                                    {{ __('app.dashboard.withdrawal_description') }}
+                                    @php
+                                        $wMethod = $tx->withdrawal_method ?? 'tunai';
+                                        $wStatus = $tx->withdrawal_status ?? 'berhasil';
+                                    @endphp
+                                    <div>
+                                        {{ __('app.withdrawals.methods.' . $wMethod) }}
+                                        @if($wMethod !== 'tunai' && !empty($tx->provider_name))
+                                            — {{ $tx->provider_name }}
+                                            @if(!empty($tx->masked_account_number))
+                                                <span class="text-muted">({{ $tx->masked_account_number }})</span>
+                                            @endif
+                                        @endif
+                                    </div>
+                                    <div class="mt-1">
+                                        <x-status-pill :status="$wStatus" />
+                                    </div>
+                                    @if($wStatus === 'berhasil' && !empty($tx->transfer_reference))
+                                        <small class="text-success d-block mt-1">
+                                            {{ __('app.withdrawals.transfer_reference') }}: <code>{{ $tx->transfer_reference }}</code>
+                                        </small>
+                                    @elseif($wStatus === 'ditolak' && !empty($tx->rejection_reason))
+                                        <small class="text-danger d-block mt-1">
+                                            {{ __('app.withdrawals.rejection_reason') }}: {{ $tx->rejection_reason }}
+                                        </small>
+                                    @endif
                                 @endif
                             </span>
                         </div>
                         <div class="sk-mobile-card__row">
                             <span class="sk-mobile-card__label">{{ __('app.pickups.col_officer') }}</span>
-                            <span class="sk-mobile-card__value">{{ $tx->officer_name }}</span>
+                            <span class="sk-mobile-card__value">{{ $tx->officer_name ?? '-' }}</span>
                         </div>
                         <div class="sk-mobile-card__row">
                             <span class="sk-mobile-card__label">{{ __('app.dashboard.col_amount') }}</span>

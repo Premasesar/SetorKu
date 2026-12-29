@@ -68,6 +68,9 @@ return [
         'coordinate' => [
             'numeric' => 'The :attribute field must be a numeric coordinate.',
         ],
+        'account_number' => [
+            'regex' => 'Account / phone number may only contain digits, spaces, +, or -.',
+        ],
     ],
 
     'attributes' => [
@@ -95,6 +98,12 @@ return [
         'price_per_unit' => 'price per unit',
         'weight' => 'waste weight',
         'amount' => 'withdrawal amount',
+        'withdrawal_method' => 'withdrawal method',
+        'provider_name' => 'bank / e-wallet name',
+        'account_number' => 'account / phone number',
+        'account_holder' => 'account holder name',
+        'withdrawal_amount' => 'withdrawal amount',
+        'transfer_reference' => 'transfer reference number',
         'customer_id' => 'customer',
         'waste_type_id' => 'waste type',
         'waste_type_name' => 'waste type name',
