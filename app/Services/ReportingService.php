@@ -25,7 +25,19 @@ class ReportingService
         $today = $now->toDateString();
 
         $monthDepositsQuery = Deposit::whereBetween('created_at', [$monthStart, $monthEnd]);
-        $monthWithdrawalsQuery = Withdrawal::whereBetween('created_at', [$monthStart, $monthEnd]);
+
+        // PBI-20: Penarikan 'berhasil' dihitung berdasar processed_at (waktu ditransfer/selesai);
+        // 'menunggu' berdasarkan created_at secara terpisah; 'ditolak' tidak dihitung.
+        $monthWithdrawalsQuery = Withdrawal::query()
+            ->where('status', Withdrawal::STATUS_BERHASIL)
+            ->whereBetween('processed_at', [$monthStart, $monthEnd]);
+
+        $monthPendingWithdrawalsQuery = Withdrawal::query()
+            ->where('status', Withdrawal::STATUS_MENUNGGU)
+            ->whereBetween('created_at', [$monthStart, $monthEnd]);
+
+        $pendingWithdrawalsQuery = Withdrawal::query()
+            ->where('status', Withdrawal::STATUS_MENUNGGU);
 
         $rawStatusCounts = PickupRequest::query()
             ->select('status', DB::raw('COUNT(*) as total'))
@@ -55,6 +67,14 @@ class ReportingService
                 'count' => (clone $monthWithdrawalsQuery)->count(),
                 'total_amount' => round((float) (clone $monthWithdrawalsQuery)->sum('amount'), 2),
             ],
+            'month_pending_withdrawals' => [
+                'count' => (clone $monthPendingWithdrawalsQuery)->count(),
+                'total_amount' => round((float) (clone $monthPendingWithdrawalsQuery)->sum('amount'), 2),
+            ],
+            'pending_withdrawals' => [
+                'count' => (clone $pendingWithdrawalsQuery)->count(),
+                'total_amount' => round((float) (clone $pendingWithdrawalsQuery)->sum('amount'), 2),
+            ],
             'pickups_by_status' => $pickupsByStatus,
             'today_scheduled_pickups' => $todayScheduledPickups,
         ];
@@ -80,7 +100,8 @@ class ReportingService
             ->whereBetween('created_at', [$dayStart, $dayEnd]);
 
         $todayWithdrawalsQuery = Withdrawal::where('officer_id', $officer->id)
-            ->whereBetween('created_at', [$dayStart, $dayEnd]);
+            ->where('status', Withdrawal::STATUS_BERHASIL)
+            ->whereBetween('processed_at', [$dayStart, $dayEnd]);
 
         return [
             'today_pickups' => $todayPickups,
@@ -129,11 +150,19 @@ class ReportingService
             'total_value' => round((float) $depositsByWasteType->sum('total_value'), 2),
         ];
 
-        // (2) Rekap penarikan
-        $withdrawalsQuery = Withdrawal::whereBetween('created_at', [$start, $end]);
+        // (2) Rekap penarikan: hanya 'berhasil' (dasar processed_at), 'menunggu' terpisah (created_at), 'ditolak' tidak dihitung
+        $withdrawalsQuery = Withdrawal::query()
+            ->where('status', Withdrawal::STATUS_BERHASIL)
+            ->whereBetween('processed_at', [$start, $end]);
+        $pendingWithdrawalsQuery = Withdrawal::query()
+            ->where('status', Withdrawal::STATUS_MENUNGGU)
+            ->whereBetween('created_at', [$start, $end]);
+
         $withdrawalSummary = [
             'transactions_count' => (clone $withdrawalsQuery)->count(),
             'total_amount' => round((float) (clone $withdrawalsQuery)->sum('amount'), 2),
+            'pending_count' => (clone $pendingWithdrawalsQuery)->count(),
+            'pending_amount' => round((float) (clone $pendingWithdrawalsQuery)->sum('amount'), 2),
         ];
 
         // (3) Rekap penjemputan per status (berdasarkan waktu pembuatan pengajuan pada bulan/tahun terkait)

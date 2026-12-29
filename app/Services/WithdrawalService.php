@@ -9,14 +9,22 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Layanan transaksi penarikan saldo nasabah — PBI-05 / FR-005 / BR-003.
+ * Layanan transaksi penarikan saldo nasabah (tunai oleh petugas & online oleh nasabah) — PBI-05 / PBI-20.
  *
- * Seluruh validasi kecukupan saldo & pengurangan saldo dilakukan secara atomik
- * di backend menggunakan DB::transaction + lockForUpdate pada baris nasabah.
- * Saldo nasabah dijamin tidak pernah bernilai negatif.
+ * Seluruh validasi kecukupan saldo, pemotongan saldo, pengembalian saldo saat ditolak,
+ * serta perubahan status final dilakukan atomik memakai DB::transaction + lockForUpdate.
  */
 class WithdrawalService
 {
+    public function minOnlineAmount(): float
+    {
+        return (float) max(1, (int) config('setorku.withdrawal.min_online_amount', 10000));
+    }
+
+    /**
+     * Penarikan tunai langsung oleh Petugas di bank sampah (PBI-05).
+     * Langsung berstatus 'berhasil'.
+     */
     public function recordWithdrawal(int $customerId, float|string $amount, User $officer): Withdrawal
     {
         abort_unless($officer->isPetugas(), 403);
@@ -53,16 +61,181 @@ class WithdrawalService
                 ]);
             }
 
-            $withdrawal = Withdrawal::create([
+            $now = now();
+
+            $withdrawal = new Withdrawal([
                 'customer_id' => $customer->id,
                 'officer_id' => $officer->id,
+                'method' => Withdrawal::METHOD_TUNAI,
                 'amount' => $amountNum,
+                'requested_by' => $officer->id,
             ]);
+            $withdrawal->status = Withdrawal::STATUS_BERHASIL;
+            $withdrawal->processed_by = $officer->id;
+            $withdrawal->processed_at = $now;
+            $withdrawal->save();
 
             $customer->balance = $newBalance;
             $customer->save();
 
             return $withdrawal;
+        });
+    }
+
+    /**
+     * Pengajuan penarikan saldo online (bank / e-wallet) oleh Nasabah aktif — PBI-20.
+     * Saldo langsung dipotong saat pengajuan dan berstatus 'menunggu'.
+     *
+     * @param  array{method: string, provider_name: string, account_number: string, account_holder: string, amount: float|string}  $data
+     */
+    public function requestOnlineWithdrawal(int $customerId, array $data, User $actor): Withdrawal
+    {
+        abort_unless($actor->isNasabah(), 403);
+
+        $method = (string) ($data['method'] ?? '');
+        if (! in_array($method, Withdrawal::ONLINE_METHODS, true)) {
+            throw ValidationException::withMessages([
+                'method' => __('app.withdrawals.err_invalid_method'),
+            ]);
+        }
+
+        $minAmount = $this->minOnlineAmount();
+        $amountNum = round((float) ($data['amount'] ?? 0), 2);
+        if ($amountNum <= 0) {
+            throw ValidationException::withMessages([
+                'amount' => __('app.withdrawals.err_amount_positive'),
+            ]);
+        }
+
+        if ($amountNum < $minAmount) {
+            throw ValidationException::withMessages([
+                'amount' => __('app.withdrawals.err_min_online', [
+                    'min' => format_rupiah($minAmount, 0),
+                ]),
+            ]);
+        }
+
+        return DB::transaction(function () use ($customerId, $data, $actor, $method, $amountNum) {
+            $customer = Customer::whereKey($customerId)->lockForUpdate()->first();
+
+            if ($customer === null || ! $customer->is_active) {
+                throw ValidationException::withMessages([
+                    'customer_id' => __('app.deposits.err_customer_inactive'),
+                ]);
+            }
+
+            abort_unless((int) $customer->user_id === (int) $actor->id, 403);
+
+            $currentBalance = round((float) $customer->balance, 2);
+
+            if ($amountNum > $currentBalance) {
+                throw ValidationException::withMessages([
+                    'amount' => __('app.withdrawals.err_insufficient_balance'),
+                ]);
+            }
+
+            $newBalance = round($currentBalance - $amountNum, 2);
+            if ($newBalance < 0) {
+                throw ValidationException::withMessages([
+                    'amount' => __('app.withdrawals.err_negative_balance'),
+                ]);
+            }
+
+            $withdrawal = new Withdrawal([
+                'customer_id' => $customer->id,
+                'officer_id' => null,
+                'method' => $method,
+                'amount' => $amountNum,
+                'provider_name' => trim((string) $data['provider_name']),
+                'account_number' => trim((string) $data['account_number']),
+                'account_holder' => trim((string) $data['account_holder']),
+                'requested_by' => $actor->id,
+            ]);
+            $withdrawal->status = Withdrawal::STATUS_MENUNGGU;
+            $withdrawal->processed_by = null;
+            $withdrawal->processed_at = null;
+            $withdrawal->transfer_reference = null;
+            $withdrawal->rejection_reason = null;
+            $withdrawal->save();
+
+            $customer->balance = $newBalance;
+            $customer->save();
+
+            return $withdrawal;
+        });
+    }
+
+    /**
+     * Tandai penarikan online 'menunggu' menjadi 'berhasil' setelah transfer manual oleh Admin.
+     * Tetap dapat diproses meskipun nasabah telah dinonaktifkan setelah pengajuan dibuat.
+     */
+    public function approveOnlineWithdrawal(Withdrawal $withdrawal, string $transferReference, User $admin): Withdrawal
+    {
+        abort_unless($admin->isAdmin(), 403);
+
+        $cleanReference = trim($transferReference);
+        if ($cleanReference === '') {
+            throw ValidationException::withMessages([
+                'transfer_reference' => __('app.withdrawals.err_reference_required'),
+            ]);
+        }
+
+        return DB::transaction(function () use ($withdrawal, $cleanReference, $admin) {
+            $locked = Withdrawal::whereKey($withdrawal->id)->lockForUpdate()->firstOrFail();
+
+            if (! $locked->isOnline() || ! $locked->isMenunggu()) {
+                throw ValidationException::withMessages([
+                    'status' => __('app.withdrawals.err_already_processed'),
+                ]);
+            }
+
+            $locked->status = Withdrawal::STATUS_BERHASIL;
+            $locked->transfer_reference = $cleanReference;
+            $locked->rejection_reason = null;
+            $locked->processed_by = $admin->id;
+            $locked->processed_at = now();
+            $locked->save();
+
+            return $locked;
+        });
+    }
+
+    /**
+     * Tolak penarikan online 'menunggu' oleh Admin dan kembalikan saldo nasabah tepat satu kali.
+     * Tetap dapat diproses meskipun nasabah telah dinonaktifkan setelah pengajuan dibuat.
+     */
+    public function rejectOnlineWithdrawal(Withdrawal $withdrawal, string $reason, User $admin): Withdrawal
+    {
+        abort_unless($admin->isAdmin(), 403);
+
+        $cleanReason = trim($reason);
+        if ($cleanReason === '') {
+            throw ValidationException::withMessages([
+                'rejection_reason' => __('app.withdrawals.err_rejection_reason_required'),
+            ]);
+        }
+
+        return DB::transaction(function () use ($withdrawal, $cleanReason, $admin) {
+            $locked = Withdrawal::whereKey($withdrawal->id)->lockForUpdate()->firstOrFail();
+
+            if (! $locked->isOnline() || ! $locked->isMenunggu()) {
+                throw ValidationException::withMessages([
+                    'status' => __('app.withdrawals.err_already_processed'),
+                ]);
+            }
+
+            $customer = Customer::whereKey($locked->customer_id)->lockForUpdate()->firstOrFail();
+            $customer->balance = round((float) $customer->balance + (float) $locked->amount, 2);
+            $customer->save();
+
+            $locked->status = Withdrawal::STATUS_DITOLAK;
+            $locked->rejection_reason = $cleanReason;
+            $locked->transfer_reference = null;
+            $locked->processed_by = $admin->id;
+            $locked->processed_at = now();
+            $locked->save();
+
+            return $locked;
         });
     }
 }

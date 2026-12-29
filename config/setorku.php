@@ -29,4 +29,13 @@ return [
     |
     */
     'seed_admin_email' => env('SEED_ADMIN_EMAIL'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Penarikan Saldo Online (Transfer Manual oleh Admin — PBI-20)
+    |--------------------------------------------------------------------------
+    */
+    'withdrawal' => [
+        'min_online_amount' => max(1, (int) env('MIN_ONLINE_WITHDRAWAL', 10000)),
+    ],
 ];

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Customer;
+use App\Models\Withdrawal;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
@@ -10,10 +11,10 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Layanan Portal Nasabah — PBI-06 / FR-006.
+ * Layanan Portal Nasabah — PBI-06 / PBI-20.
  *
- * Menyediakan kueri gabungan setoran & penarikan yang terisolasi ketat
- * untuk satu nasabah (customer_id), terurut waktu terbaru, dan terpaginasi.
+ * Menyediakan kueri gabungan setoran & penarikan (tunai maupun online) yang
+ * terisolasi ketat untuk satu nasabah (customer_id), terurut waktu terbaru, dan terpaginasi.
  */
 class CustomerPortalService
 {
@@ -48,12 +49,18 @@ class CustomerPortalService
                 "waste_types.name as waste_type_name, " .
                 "waste_types.unit as waste_unit, " .
                 "deposits.price_per_unit as price_per_unit, " .
+                "'tunai' as withdrawal_method, " .
+                "'berhasil' as withdrawal_status, " .
+                "NULL as provider_name, " .
+                "NULL as account_number, " .
+                "NULL as transfer_reference, " .
+                "NULL as rejection_reason, " .
                 "officers.name as officer_name, " .
                 "deposits.created_at as transacted_at"
             );
 
         $withdrawals = DB::table('withdrawals')
-            ->join('users as officers', 'withdrawals.officer_id', '=', 'officers.id')
+            ->leftJoin('users as officers', 'withdrawals.officer_id', '=', 'officers.id')
             ->where('withdrawals.customer_id', $customer->id)
             ->selectRaw(
                 "'penarikan' as type, " .
@@ -64,6 +71,12 @@ class CustomerPortalService
                 "NULL as waste_type_name, " .
                 "NULL as waste_unit, " .
                 "NULL as price_per_unit, " .
+                "withdrawals.method as withdrawal_method, " .
+                "withdrawals.status as withdrawal_status, " .
+                "withdrawals.provider_name as provider_name, " .
+                "withdrawals.account_number as account_number, " .
+                "withdrawals.transfer_reference as transfer_reference, " .
+                "withdrawals.rejection_reason as rejection_reason, " .
                 "officers.name as officer_name, " .
                 "withdrawals.created_at as transacted_at"
             );
@@ -97,6 +110,14 @@ class CustomerPortalService
             'waste_type_name' => $row->waste_type_name,
             'waste_unit' => $row->waste_unit,
             'price_per_unit' => $row->price_per_unit !== null ? (float) $row->price_per_unit : null,
+            'withdrawal_method' => $row->withdrawal_method ?? Withdrawal::METHOD_TUNAI,
+            'withdrawal_status' => $row->withdrawal_status ?? Withdrawal::STATUS_BERHASIL,
+            'provider_name' => $row->provider_name,
+            'masked_account_number' => $row->account_number !== null
+                ? Withdrawal::maskAccountNumber((string) $row->account_number)
+                : null,
+            'transfer_reference' => $row->transfer_reference,
+            'rejection_reason' => $row->rejection_reason,
             'officer_name' => $row->officer_name,
             'transacted_at' => $row->transacted_at ? Carbon::parse($row->transacted_at) : null,
         ];
