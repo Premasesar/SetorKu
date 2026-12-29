@@ -139,7 +139,6 @@ class BalanceConsistencyTest extends TestCase
             'method' => \App\Models\Withdrawal::METHOD_BANK,
             'provider_name' => 'BCA',
             'account_number' => '1234567890',
-            'account_holder' => 'Nasabah Konsistensi',
             'amount' => 25000.00,
         ], $nasabahUser);
         $assertConsistent();
@@ -149,7 +148,6 @@ class BalanceConsistencyTest extends TestCase
             'method' => \App\Models\Withdrawal::METHOD_EWALLET,
             'provider_name' => 'DANA',
             'account_number' => '081234567890',
-            'account_holder' => 'Nasabah Konsistensi',
             'amount' => 15000.00,
         ], $nasabahUser);
         $assertConsistent();

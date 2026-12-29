@@ -228,7 +228,6 @@ class DashboardAndReportTest extends TestCase
                 'method' => \App\Models\Withdrawal::METHOD_BANK,
                 'provider_name' => 'BCA',
                 'account_number' => '1234500001',
-                'account_holder' => 'Nasabah Lintas Bulan',
                 'amount' => 15000,
             ], $nasabahUser);
 
@@ -236,7 +235,6 @@ class DashboardAndReportTest extends TestCase
                 'method' => \App\Models\Withdrawal::METHOD_EWALLET,
                 'provider_name' => 'DANA',
                 'account_number' => '0812000002',
-                'account_holder' => 'Nasabah Lintas Bulan',
                 'amount' => 10000,
             ], $nasabahUser);
 
@@ -244,7 +242,6 @@ class DashboardAndReportTest extends TestCase
                 'method' => \App\Models\Withdrawal::METHOD_BANK,
                 'provider_name' => 'BRI',
                 'account_number' => '1234500003',
-                'account_holder' => 'Nasabah Lintas Bulan',
                 'amount' => 20000,
             ], $nasabahUser);
 
