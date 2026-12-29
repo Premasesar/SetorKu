@@ -69,7 +69,7 @@ return [
             'numeric' => 'The :attribute field must be a numeric coordinate.',
         ],
         'account_number' => [
-            'regex' => 'Account / phone number may only contain digits, spaces, +, or -.',
+            'regex' => 'Account or phone number must contain digits only.',
         ],
     ],
 
@@ -99,9 +99,10 @@ return [
         'weight' => 'waste weight',
         'amount' => 'withdrawal amount',
         'withdrawal_method' => 'withdrawal method',
-        'provider_name' => 'bank / e-wallet name',
+        'provider_name' => 'withdrawal provider',
         'account_number' => 'account / phone number',
-        'account_holder' => 'account holder name',
+        'account_number_bank' => 'bank account number',
+        'account_number_ewallet' => 'registered phone number',
         'withdrawal_amount' => 'withdrawal amount',
         'transfer_reference' => 'transfer reference number',
         'customer_id' => 'customer',

@@ -69,7 +69,7 @@ return [
             'numeric' => 'Kolom :attribute harus berupa angka koordinat.',
         ],
         'account_number' => [
-            'regex' => 'Nomor rekening / HP hanya boleh berisi angka, spasi, tanda +, atau tanda -.',
+            'regex' => 'Nomor rekening / HP hanya boleh berisi angka.',
         ],
     ],
 
@@ -99,9 +99,10 @@ return [
         'weight' => 'berat sampah',
         'amount' => 'nominal penarikan',
         'withdrawal_method' => 'metode penarikan',
-        'provider_name' => 'nama bank / e-wallet',
+        'provider_name' => 'penyedia penarikan',
         'account_number' => 'nomor rekening / HP',
-        'account_holder' => 'nama pemilik rekening',
+        'account_number_bank' => 'nomor rekening',
+        'account_number_ewallet' => 'nomor HP terdaftar',
         'withdrawal_amount' => 'nominal penarikan',
         'transfer_reference' => 'nomor referensi transfer',
         'customer_id' => 'nasabah',

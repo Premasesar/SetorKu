@@ -129,6 +129,10 @@
                 </div>
             @endif
 
+            <div class="alert alert-warning small mb-3">
+                <i class="bi bi-person-badge me-1"></i>{{ __('app.withdrawals.admin_match_holder_warning', ['name' => $withdrawal->account_holder ?? $withdrawal->customer?->name ?? '-']) }}
+            </div>
+
             @if($errors->any())
                 <div class="alert alert-danger small">
                     <ul class="mb-0 ps-3">

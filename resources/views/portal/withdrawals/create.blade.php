@@ -2,6 +2,31 @@
 
 @section('title', __('app.withdrawals.online_page_title'))
 
+@push('styles')
+<style>
+    .sk-method-option {
+        cursor: pointer;
+        border: 1px solid var(--bs-border-color);
+        border-radius: 0.5rem;
+        padding: 0.65rem 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+        user-select: none;
+    }
+
+    .sk-method-option:hover {
+        border-color: var(--sk-accent, #10b981);
+    }
+
+    .sk-method-option.is-selected {
+        border-color: var(--sk-accent, #10b981);
+        background-color: rgba(16, 185, 129, 0.12);
+    }
+</style>
+@endpush
+
 @section('hero')
     <x-page-hero
         :title="__('app.withdrawals.online_page_title')"
@@ -61,6 +86,14 @@
     </div>
 @endif
 
+@php
+    $selectedMethod = in_array(old('method'), \App\Models\Withdrawal::ONLINE_METHODS, true)
+        ? old('method')
+        : \App\Models\Withdrawal::METHOD_BANK;
+    $selectedProvider = (string) old('provider_name', '');
+    $initialProviders = $providersByMethod[$selectedMethod] ?? [];
+@endphp
+
 <div class="row g-4">
     <div class="col-lg-5">
         <div class="card sk-card shadow-sm h-100">
@@ -79,34 +112,29 @@
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('nasabah.penarikan.store') }}">
+                <form method="POST" action="{{ route('nasabah.penarikan.store') }}" id="onlineWithdrawalForm">
                     @csrf
 
                     <div class="mb-3">
                         <label class="form-label fw-semibold">{{ __('app.withdrawals.method_label') }} <span class="text-danger">*</span></label>
-                        @php
-                            $selectedMethod = old('method', 'bank');
-                        @endphp
                         <div class="row g-2">
                             <div class="col-6">
-                                <label class="border rounded p-2 d-flex align-items-center gap-2 cursor-pointer {{ $selectedMethod === 'bank' ? 'border-success bg-success bg-opacity-10' : '' }}">
+                                <label class="sk-method-option {{ $selectedMethod === \App\Models\Withdrawal::METHOD_BANK ? 'is-selected' : '' }}" data-method-card="{{ \App\Models\Withdrawal::METHOD_BANK }}">
                                     <input type="radio"
                                            name="method"
-                                           value="bank"
+                                           value="{{ \App\Models\Withdrawal::METHOD_BANK }}"
                                            class="form-check-input mt-0"
-                                           {{ $selectedMethod === 'bank' ? 'checked' : '' }}
-                                           {{ $canWithdrawOnline ? '' : 'disabled' }}>
+                                           {{ $selectedMethod === \App\Models\Withdrawal::METHOD_BANK ? 'checked' : '' }}>
                                     <span class="small fw-semibold"><i class="bi bi-bank me-1"></i>{{ __('app.withdrawals.methods.bank') }}</span>
                                 </label>
                             </div>
                             <div class="col-6">
-                                <label class="border rounded p-2 d-flex align-items-center gap-2 cursor-pointer {{ $selectedMethod === 'e_wallet' ? 'border-success bg-success bg-opacity-10' : '' }}">
+                                <label class="sk-method-option {{ $selectedMethod === \App\Models\Withdrawal::METHOD_EWALLET ? 'is-selected' : '' }}" data-method-card="{{ \App\Models\Withdrawal::METHOD_EWALLET }}">
                                     <input type="radio"
                                            name="method"
-                                           value="e_wallet"
+                                           value="{{ \App\Models\Withdrawal::METHOD_EWALLET }}"
                                            class="form-check-input mt-0"
-                                           {{ $selectedMethod === 'e_wallet' ? 'checked' : '' }}
-                                           {{ $canWithdrawOnline ? '' : 'disabled' }}>
+                                           {{ $selectedMethod === \App\Models\Withdrawal::METHOD_EWALLET ? 'checked' : '' }}>
                                     <span class="small fw-semibold"><i class="bi bi-phone me-1"></i>{{ __('app.withdrawals.methods.e_wallet') }}</span>
                                 </label>
                             </div>
@@ -117,56 +145,46 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="provider_name" class="form-label fw-semibold">
-                            {{ __('app.withdrawals.provider_name') }} <span class="text-danger">*</span>
+                        <label for="provider_name" id="provider_name_label" class="form-label fw-semibold">
+                            {{ $selectedMethod === \App\Models\Withdrawal::METHOD_EWALLET ? __('app.withdrawals.provider_name_ewallet') : __('app.withdrawals.provider_name_bank') }}
+                            <span class="text-danger">*</span>
                         </label>
-                        <input type="text"
-                               id="provider_name"
-                               name="provider_name"
-                               value="{{ old('provider_name') }}"
-                               class="form-control @error('provider_name') is-invalid @enderror"
-                               placeholder="{{ __('app.withdrawals.provider_placeholder') }}"
-                               maxlength="100"
-                               required
-                               {{ $canWithdrawOnline ? '' : 'disabled' }}>
+                        <select id="provider_name"
+                                name="provider_name"
+                                class="form-select @error('provider_name') is-invalid @enderror"
+                                required>
+                            <option value="">{{ __('app.withdrawals.provider_select_placeholder') }}</option>
+                            @foreach($initialProviders as $providerOption)
+                                <option value="{{ $providerOption }}" {{ $selectedProvider === $providerOption ? 'selected' : '' }}>
+                                    {{ $providerOption }}
+                                </option>
+                            @endforeach
+                        </select>
                         @error('provider_name')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
                     <div class="mb-3">
-                        <label for="account_number" class="form-label fw-semibold">
-                            {{ __('app.withdrawals.account_number') }} <span class="text-danger">*</span>
+                        <label for="account_number" id="account_number_label" class="form-label fw-semibold">
+                            {{ $selectedMethod === \App\Models\Withdrawal::METHOD_EWALLET ? __('app.withdrawals.account_number_ewallet') : __('app.withdrawals.account_number_bank') }}
+                            <span class="text-danger">*</span>
                         </label>
                         <input type="text"
                                id="account_number"
                                name="account_number"
                                value="{{ old('account_number') }}"
                                class="form-control @error('account_number') is-invalid @enderror"
-                               placeholder="{{ __('app.withdrawals.account_placeholder') }}"
-                               minlength="5"
-                               maxlength="50"
-                               required
-                               {{ $canWithdrawOnline ? '' : 'disabled' }}>
+                               inputmode="numeric"
+                               autocomplete="off"
+                               placeholder="{{ $selectedMethod === \App\Models\Withdrawal::METHOD_EWALLET ? __('app.withdrawals.account_placeholder_ewallet') : __('app.withdrawals.account_placeholder_bank') }}"
+                               minlength="{{ $selectedMethod === \App\Models\Withdrawal::METHOD_EWALLET ? 10 : 8 }}"
+                               maxlength="{{ $selectedMethod === \App\Models\Withdrawal::METHOD_EWALLET ? 15 : 25 }}"
+                               required>
+                        <div class="form-text" id="account_number_hint">
+                            {{ $selectedMethod === \App\Models\Withdrawal::METHOD_EWALLET ? __('app.withdrawals.account_hint_ewallet') : __('app.withdrawals.account_hint_bank') }}
+                        </div>
                         @error('account_number')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="account_holder" class="form-label fw-semibold">
-                            {{ __('app.withdrawals.account_holder') }} <span class="text-danger">*</span>
-                        </label>
-                        <input type="text"
-                               id="account_holder"
-                               name="account_holder"
-                               value="{{ old('account_holder', $customer->name) }}"
-                               class="form-control @error('account_holder') is-invalid @enderror"
-                               placeholder="{{ __('app.withdrawals.account_holder_placeholder') }}"
-                               maxlength="150"
-                               required
-                               {{ $canWithdrawOnline ? '' : 'disabled' }}>
-                        @error('account_holder')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
@@ -184,14 +202,18 @@
                                min="{{ (int) $minOnlineAmount }}"
                                max="{{ $balance }}"
                                step="100"
-                               required
-                               {{ $canWithdrawOnline ? '' : 'disabled' }}>
+                               required>
                         <div class="form-text">
                             {{ __('app.withdrawals.min_amount_info', ['min' => format_rupiah($minOnlineAmount, 0)]) }}
                         </div>
                         @error('amount')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
+                    </div>
+
+                    <div class="bg-body-tertiary border rounded p-2 small mb-3">
+                        <i class="bi bi-person-check text-success me-1"></i>
+                        {{ __('app.withdrawals.auto_holder_note', ['name' => $customer->name]) }}
                     </div>
 
                     <button type="submit"
@@ -285,3 +307,108 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var form = document.getElementById('onlineWithdrawalForm');
+    if (!form) {
+        return;
+    }
+
+    var providersByMethod = @json($providersByMethod);
+    var copyByMethod = {
+        bank: {
+            providerLabel: @json(__('app.withdrawals.provider_name_bank')),
+            accountLabel: @json(__('app.withdrawals.account_number_bank')),
+            placeholder: @json(__('app.withdrawals.account_placeholder_bank')),
+            hint: @json(__('app.withdrawals.account_hint_bank')),
+            minLength: 8,
+            maxLength: 25
+        },
+        e_wallet: {
+            providerLabel: @json(__('app.withdrawals.provider_name_ewallet')),
+            accountLabel: @json(__('app.withdrawals.account_number_ewallet')),
+            placeholder: @json(__('app.withdrawals.account_placeholder_ewallet')),
+            hint: @json(__('app.withdrawals.account_hint_ewallet')),
+            minLength: 10,
+            maxLength: 15
+        }
+    };
+    var selectPlaceholder = @json(__('app.withdrawals.provider_select_placeholder'));
+
+    var methodInputs = form.querySelectorAll('input[name="method"]');
+    var methodCards = form.querySelectorAll('[data-method-card]');
+    var providerLabelEl = document.getElementById('provider_name_label');
+    var providerSelect = document.getElementById('provider_name');
+    var accountLabelEl = document.getElementById('account_number_label');
+    var accountInput = document.getElementById('account_number');
+    var accountHintEl = document.getElementById('account_number_hint');
+
+    function setRequiredLabel(labelEl, text) {
+        if (!labelEl) {
+            return;
+        }
+        labelEl.textContent = text + ' ';
+        var star = document.createElement('span');
+        star.className = 'text-danger';
+        star.textContent = '*';
+        labelEl.appendChild(star);
+    }
+
+    function syncMethodUI(method) {
+        var meta = copyByMethod[method] || copyByMethod.bank;
+        var providers = providersByMethod[method] || [];
+        var currentProvider = providerSelect ? providerSelect.value : '';
+
+        methodCards.forEach(function (card) {
+            card.classList.toggle('is-selected', card.getAttribute('data-method-card') === method);
+        });
+
+        setRequiredLabel(providerLabelEl, meta.providerLabel);
+        setRequiredLabel(accountLabelEl, meta.accountLabel);
+
+        if (accountInput) {
+            accountInput.placeholder = meta.placeholder;
+            accountInput.minLength = meta.minLength;
+            accountInput.maxLength = meta.maxLength;
+        }
+
+        if (accountHintEl) {
+            accountHintEl.textContent = meta.hint;
+        }
+
+        if (providerSelect) {
+            providerSelect.innerHTML = '';
+            var defaultOpt = document.createElement('option');
+            defaultOpt.value = '';
+            defaultOpt.textContent = selectPlaceholder;
+            providerSelect.appendChild(defaultOpt);
+
+            providers.forEach(function (name) {
+                var opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = name;
+                if (name === currentProvider) {
+                    opt.selected = true;
+                }
+                providerSelect.appendChild(opt);
+            });
+        }
+    }
+
+    methodInputs.forEach(function (input) {
+        input.addEventListener('change', function () {
+            if (input.checked) {
+                syncMethodUI(input.value);
+            }
+        });
+    });
+
+    var checkedInput = form.querySelector('input[name="method"]:checked');
+    if (checkedInput) {
+        syncMethodUI(checkedInput.value);
+    }
+});
+</script>
+@endpush
