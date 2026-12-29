@@ -22,11 +22,11 @@ Panduan singkat penggunaan aplikasi **SetorKu** secara berurutan berdasarkan per
    - Buka menu **Rute Penjemputan**, pilih **Tanggal Jadwal Jemput** dan **Petugas Aktif**, lalu klik **Hitung rute**.
    - Tinjau perbandingan jarak (Urutan Awal, Nearest Neighbor, Nearest Neighbor + 2-Opt), peta rute bernomor, serta tabel urutan kunjungan.
    - Klik **Simpan urutan rute** agar urutan kunjungan tersimpan ke daftar tugas petugas.
-8. **Verifikasi Pengajuan Penarikan Saldo Online**:
+8. **Verifikasi Pengajuan Penarikan Saldo Online (Admin atau Petugas Aktif)**:
    - Buka menu **Riwayat Penarikan** (atau klik peringatan **Penarikan Menunggu** di **Dashboard**), lalu saring status **Menunggu** dan klik **Detail & Proses**.
-   - Periksa nomor rekening / nomor HP tujuan lengkap serta nama penerima (otomatis terisi dari profil nasabah) dan cocokkan dengan aplikasi bank/e-wallet sebelum melakukan transfer manual sesuai nominal yang tertera, lalu pilih salah satu tindakan final:
+   - Nomor rekening / HP tujuan hanya tampil lengkap pada halaman detail pengajuan berstatus **Menunggu** (tersamar di daftar maupun setelah diproses). Periksa dan cocokkan nama penerima (otomatis terisi dari profil nasabah) dengan aplikasi bank/e-wallet sebelum melakukan transfer manual sesuai nominal yang tertera, lalu pilih salah satu tindakan final:
      - **Tandai Berhasil**: isi **Nomor Referensi Transfer** (wajib) dan klik **Tandai Berhasil**.
-     - **Tolak & Kembalikan Saldo**: isi **Alasan Penolakan** (wajib) dan klik **Tolak Pengajuan**; saldo nasabah otomatis dikembalikan satu kali.
+     - **Tolak & Kembalikan Saldo**: isi **Alasan Penolakan** (wajib) dan klik **Tolak Pengajuan**; saldo nasabah otomatis dikembalikan satu kali. Nama dan peran pemroses tersimpan otomatis di detail & bukti.
 9. **Lihat Riwayat, Laporan Bulanan & Dampak**:
    - Menu **Riwayat Setoran** dan **Riwayat Penarikan** menampilkan seluruh transaksi (tunai maupun transfer online) dan bukti resminya.
    - Menu **Laporan Bulanan** menyajikan rekap setoran per jenis sampah, rekap penarikan (hanya menghitung status **Berhasil** berdasarkan waktu diproses, sementara **Menunggu** ditampilkan terpisah dan **Ditolak** tidak dihitung), serta status penjemputan berdasarkan filter bulan & tahun.
@@ -50,9 +50,13 @@ Panduan singkat penggunaan aplikasi **SetorKu** secara berurutan berdasarkan per
    - Buka menu **Setoran Sampah** -> **Catat Setoran**.
    - Arahkan alat *scanner* ke kolom **Input Cepat Kode** (otomatis fokus), klik **Scan dengan kamera** (pada koneksi HTTPS / `localhost`), atau cari nama/kode nasabah secara manual.
    - Pilih nasabah aktif, pilih satu jenis sampah aktif, isi berat (`kg`), lalu klik **Simpan Setoran** untuk menampilkan bukti setoran.
-6. **Catat Penarikan Saldo**:
+6. **Catat Penarikan Saldo Tunai**:
    - Buka menu **Penarikan Saldo** -> **Catat Penarikan**.
    - Pindai kartu QR atau cari nasabah aktif, masukkan nominal penarikan (tidak melebihi saldo nasabah), lalu klik **Simpan Penarikan** untuk menampilkan bukti penarikan.
+7. **Proses Pengajuan Penarikan Saldo Online**:
+   - Pantau jumlah pengajuan **Penarikan Menunggu** pada **Dashboard Petugas** atau melalui menu **Pengajuan Penarikan** (daftar penarikan tersaring status **Menunggu**).
+   - Pada daftar, nomor rekening/HP tampil tersamar; klik **Detail & Proses** untuk melihat nomor rekening/HP lengkap selama status masih **Menunggu** dan cocokkan nama penerima sebelum transfer manual.
+   - Pilih **Tandai Berhasil** (wajib nomor referensi transfer) atau **Tolak Pengajuan** (wajib alasan penolakan). Pengajuan yang sudah diproses tidak dapat diproses ulang oleh petugas lain maupun admin, dan nomor rekening/HP kembali disamarkan setelah diproses (disertai nama serta peran pemroses pada detail & bukti).
 
 ---
 
@@ -69,7 +73,7 @@ Panduan singkat penggunaan aplikasi **SetorKu** secara berurutan berdasarkan per
    - Pantau perubahan status (`Menunggu`, `Terjadwal`, `Ditolak`, atau `Selesai` beserta daftar bukti setorannya) pada detail pengajuan.
 5. **Ajukan Penarikan Saldo Online (Tarik Saldo)**:
    - Pastikan akun aktif dan saldo mencukupi minimum penarikan online (**Rp 10.000**). Jika saldo masih kurang, pilihan metode tetap dapat dilihat namun tombol ajukan dinonaktifkan disertai keterangan kekurangannya.
-   - Buka menu **Tarik Saldo** (`/nasabah/penarikan/ajukan`), pilih metode (**Transfer Bank** atau **E-Wallet**), pilih penyedia dari dropdown (**Bank**: BCA/BRI/BNI/Mandiri/BSI; **E-Wallet**: DANA/GoPay/OVO/ShopeePay), isi nomor rekening atau nomor HP terdaftar (hanya angka; nomor HP diawali `08`) serta nominal (nama penerima otomatis mengikuti nama akun nasabah), lalu klik **Ajukan Tarik Saldo**. Saldo langsung terpotong dengan status **Menunggu** hingga Admin memverifikasi transfer manual (jika ditolak, saldo otomatis dikembalikan dan alasan penolakan tampil pada riwayat).
+   - Buka menu **Tarik Saldo** (`/nasabah/penarikan/ajukan`), pilih metode (**Transfer Bank** atau **E-Wallet**), pilih penyedia dari dropdown (**Bank**: BCA/BRI/BNI/Mandiri/BSI; **E-Wallet**: DANA/GoPay/OVO/ShopeePay), isi nomor rekening atau nomor HP terdaftar (hanya angka; nomor HP diawali `08`) serta nominal (nama penerima otomatis mengikuti nama akun nasabah), lalu klik **Ajukan Tarik Saldo**. Saldo langsung terpotong dengan status **Menunggu** hingga Admin atau Petugas aktif memverifikasi transfer manual (jika ditolak, saldo otomatis dikembalikan dan alasan penolakan tampil pada riwayat).
 6. **Periksa Riwayat Transaksi**: Buka menu **Riwayat Transaksi** untuk menyaring riwayat gabungan setoran dan penarikan (beserta status penarikan, metode, nomor tujuan yang disamarkan, nomor referensi transfer atau alasan penolakan) serta membuka halaman bukti tiap transaksi.
 7. **Lihat & Perbarui Profil Mandiri**:
    - Buka menu **Profil Saya** (`/nasabah/profil`) untuk melihat ringkasan **Informasi Akun** dan **Data Diri** beserta peta lokasi rumah dalam mode baca (atau keterangan bila titik lokasi belum ditentukan).

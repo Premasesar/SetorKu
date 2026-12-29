@@ -294,7 +294,7 @@ class OnlineWithdrawalTest extends TestCase
         $this->assertEquals(50000.00, (float) $customer->fresh()->balance);
     }
 
-    public function test_account_number_is_masked_everywhere_except_admin_detail(): void
+    public function test_account_number_is_masked_everywhere_except_pending_staff_detail(): void
     {
         [$admin, $petugas, $nasabahUser] = $this->makeActors(50000.00);
 
@@ -310,6 +310,7 @@ class OnlineWithdrawalTest extends TestCase
 
         $withdrawal = Withdrawal::firstOrFail();
 
+        // Nasabah selalu melihat tersamar
         $this->actingAs($nasabahUser->fresh())->get(route('nasabah.penarikan.create'))
             ->assertOk()
             ->assertSee('Transfer Bank')
@@ -326,12 +327,8 @@ class OnlineWithdrawalTest extends TestCase
             ->assertSee($maskedAccount)
             ->assertDontSee($fullAccount);
 
-        $this->actingAs($petugas)->get(route('petugas.penarikan.index'))
-            ->assertOk()
-            ->assertSee($maskedAccount)
-            ->assertDontSee($fullAccount);
-
-        $this->actingAs($petugas)->get(route('petugas.penarikan.show', $withdrawal))
+        // Daftar admin & petugas selalu tersamar meskipun status masih menunggu
+        $this->actingAs($petugas)->get(route('petugas.penarikan.index', ['status' => Withdrawal::STATUS_MENUNGGU]))
             ->assertOk()
             ->assertSee($maskedAccount)
             ->assertDontSee($fullAccount);
@@ -341,9 +338,31 @@ class OnlineWithdrawalTest extends TestCase
             ->assertSee($maskedAccount)
             ->assertDontSee($fullAccount);
 
+        // Saat status 'menunggu', halaman detail Admin dan Petugas aktif menampilkan nomor lengkap
+        $this->actingAs($petugas)->get(route('petugas.penarikan.show', $withdrawal))
+            ->assertOk()
+            ->assertSee($fullAccount);
+
         $this->actingAs($admin)->get(route('admin.penarikan.show', $withdrawal))
             ->assertOk()
             ->assertSee($fullAccount);
+
+        // Setelah diproses menjadi 'berhasil', baik daftar maupun detail (petugas & admin) menyamarkannya
+        $this->actingAs($petugas)
+            ->patch(route('petugas.penarikan.approve', $withdrawal), [
+                'transfer_reference' => 'TRF-PTG-MASK-01',
+            ])
+            ->assertRedirect(route('petugas.penarikan.show', $withdrawal));
+
+        $this->actingAs($petugas)->get(route('petugas.penarikan.show', $withdrawal))
+            ->assertOk()
+            ->assertSee($maskedAccount)
+            ->assertDontSee($fullAccount);
+
+        $this->actingAs($admin)->get(route('admin.penarikan.show', $withdrawal))
+            ->assertOk()
+            ->assertSee($maskedAccount)
+            ->assertDontSee($fullAccount);
     }
 
     public function test_role_access_and_customer_isolation_are_enforced(): void
@@ -378,21 +397,195 @@ class OnlineWithdrawalTest extends TestCase
         $this->get(route('nasabah.penarikan.create'))->assertRedirect(route('login'));
         $this->patch(route('admin.penarikan.approve', $withdrawalA), ['transfer_reference' => 'X'])
             ->assertRedirect(route('login'));
+        $this->patch(route('petugas.penarikan.approve', $withdrawalA), ['transfer_reference' => 'X'])
+            ->assertRedirect(route('login'));
 
         $this->actingAs($petugas)->get(route('nasabah.penarikan.create'))->assertForbidden();
         $this->actingAs($admin)->get(route('nasabah.penarikan.create'))->assertForbidden();
 
+        // Nasabah tetap ditolak (403) pada seluruh endpoint proses admin maupun petugas
         $this->actingAs($nasabahA)->patch(route('admin.penarikan.approve', $withdrawalA), ['transfer_reference' => 'X'])
             ->assertForbidden();
         $this->actingAs($nasabahA)->patch(route('admin.penarikan.reject', $withdrawalA), ['rejection_reason' => 'X'])
             ->assertForbidden();
-        $this->actingAs($petugas)->patch(route('admin.penarikan.approve', $withdrawalA), ['transfer_reference' => 'X'])
+        $this->actingAs($nasabahA)->patch(route('petugas.penarikan.approve', $withdrawalA), ['transfer_reference' => 'X'])
             ->assertForbidden();
-        $this->actingAs($petugas)->patch(route('admin.penarikan.reject', $withdrawalA), ['rejection_reason' => 'X'])
+        $this->actingAs($nasabahA)->patch(route('petugas.penarikan.reject', $withdrawalA), ['rejection_reason' => 'X'])
+            ->assertForbidden();
+
+        // Petugas tidak boleh mengakses prefix rute admin
+        $this->actingAs($petugas)->patch(route('admin.penarikan.approve', $withdrawalA), ['transfer_reference' => 'X'])
             ->assertForbidden();
 
         $this->actingAs($nasabahB)->get(route('nasabah.riwayat.withdrawal', $withdrawalA))
             ->assertForbidden();
+    }
+
+    public function test_active_petugas_dashboard_menu_processing_processor_role_and_double_process_prevention(): void
+    {
+        [$admin, $petugas, $nasabahUser, $customer] = $this->makeActors(80000.00);
+
+        $this->actingAs($nasabahUser)->post(route('nasabah.penarikan.store'), [
+            'method' => Withdrawal::METHOD_BANK,
+            'provider_name' => 'BCA',
+            'account_number' => '5544332211',
+            'amount' => 20000,
+        ]);
+        $w1 = Withdrawal::latest('id')->firstOrFail();
+
+        $this->actingAs($nasabahUser)->post(route('nasabah.penarikan.store'), [
+            'method' => Withdrawal::METHOD_EWALLET,
+            'provider_name' => 'DANA',
+            'account_number' => '081234567890',
+            'amount' => 15000,
+        ]);
+        $w2 = Withdrawal::latest('id')->firstOrFail();
+
+        // Dashboard petugas menampilkan jumlah pengajuan 'menunggu' dan menu Pengajuan Penarikan
+        $dashResp = $this->actingAs($petugas)->get(route('petugas.dashboard'));
+        $dashResp->assertOk()
+            ->assertSee('Pengajuan Penarikan')
+            ->assertSee('Penarikan Menunggu')
+            ->assertSee(route('petugas.penarikan.index', ['status' => Withdrawal::STATUS_MENUNGGU]), false);
+        $this->assertSame(2, $dashResp->viewData('stats')['pending_online_withdrawals_count']);
+        $this->assertEquals(35000.00, (float) $dashResp->viewData('stats')['pending_online_withdrawals_amount']);
+
+        // Daftar pengajuan menunggu untuk petugas
+        $this->actingAs($petugas)->get(route('petugas.penarikan.index', ['status' => Withdrawal::STATUS_MENUNGGU]))
+            ->assertOk()
+            ->assertSee($w1->code)
+            ->assertSee($w2->code)
+            ->assertSee('Detail & Proses');
+
+        // Wajib nomor referensi / alasan saat diproses petugas
+        $this->actingAs($petugas)
+            ->from(route('petugas.penarikan.show', $w1))
+            ->patch(route('petugas.penarikan.approve', $w1), ['transfer_reference' => '   '])
+            ->assertSessionHasErrors('transfer_reference');
+
+        $this->actingAs($petugas)
+            ->from(route('petugas.penarikan.show', $w2))
+            ->patch(route('petugas.penarikan.reject', $w2), ['rejection_reason' => '   '])
+            ->assertSessionHasErrors('rejection_reason');
+
+        // Petugas aktif menyetujui w1 -> redirect ke petugas.penarikan.show, simpan processed_by & processed_at
+        $this->actingAs($petugas)
+            ->patch(route('petugas.penarikan.approve', $w1), ['transfer_reference' => 'TRF-PTG-001'])
+            ->assertRedirect(route('petugas.penarikan.show', $w1));
+
+        $w1->refresh();
+        $this->assertSame(Withdrawal::STATUS_BERHASIL, $w1->status);
+        $this->assertSame($petugas->id, $w1->processed_by);
+        $this->assertNotNull($w1->processed_at);
+
+        // Detail & bukti nasabah menampilkan nama & peran pemroses (Petugas Test + Petugas)
+        $this->actingAs($petugas)->get(route('petugas.penarikan.show', $w1))
+            ->assertOk()
+            ->assertSee('Petugas Test')
+            ->assertSee('Petugas');
+
+        $this->actingAs($nasabahUser->fresh())->get(route('nasabah.riwayat.withdrawal', $w1))
+            ->assertOk()
+            ->assertSee('Petugas Test')
+            ->assertSee('Petugas');
+
+        // Admin mencoba memproses ulang w1 yang sudah diproses petugas -> ditolak
+        $this->actingAs($admin)
+            ->from(route('admin.penarikan.show', $w1))
+            ->patch(route('admin.penarikan.reject', $w1), ['rejection_reason' => 'Terlambat'])
+            ->assertSessionHasErrors('status');
+        $this->assertSame(Withdrawal::STATUS_BERHASIL, $w1->fresh()->status);
+        $this->assertSame($petugas->id, $w1->fresh()->processed_by);
+
+        // Petugas aktif menolak w2 -> saldo kembali (+15.000: 80.000 - 20.000 - 15.000 + 15.000 = 60.000)
+        $this->actingAs($petugas)
+            ->patch(route('petugas.penarikan.reject', $w2), ['rejection_reason' => 'Akun e-wallet tidak aktif'])
+            ->assertRedirect(route('petugas.penarikan.show', $w2));
+
+        $w2->refresh();
+        $this->assertSame(Withdrawal::STATUS_DITOLAK, $w2->status);
+        $this->assertSame($petugas->id, $w2->processed_by);
+        $this->assertNotNull($w2->processed_at);
+        $this->assertEquals(60000.00, (float) $customer->fresh()->balance);
+
+        // Admin mencoba menyetujui ulang w2 yang sudah ditolak petugas -> ditolak, saldo tidak berubah
+        $this->actingAs($admin)
+            ->from(route('admin.penarikan.show', $w2))
+            ->patch(route('admin.penarikan.approve', $w2), ['transfer_reference' => 'TRF-DUP'])
+            ->assertSessionHasErrors('status');
+        $this->assertSame(Withdrawal::STATUS_DITOLAK, $w2->fresh()->status);
+        $this->assertEquals(60000.00, (float) $customer->fresh()->balance);
+
+        // Pengajuan baru diproses Admin -> detail & bukti menampilkan nama + peran Admin, petugas tak bisa proses ulang
+        $this->actingAs($nasabahUser->fresh())->post(route('nasabah.penarikan.store'), [
+            'method' => Withdrawal::METHOD_BANK,
+            'provider_name' => 'BRI',
+            'account_number' => '9988776655',
+            'amount' => 10000,
+        ]);
+        $w3 = Withdrawal::latest('id')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->patch(route('admin.penarikan.approve', $w3), ['transfer_reference' => 'TRF-ADM-003'])
+            ->assertRedirect(route('admin.penarikan.show', $w3));
+
+        $this->actingAs($nasabahUser->fresh())->get(route('nasabah.riwayat.withdrawal', $w3))
+            ->assertOk()
+            ->assertSee('Admin Test')
+            ->assertSee('Admin');
+
+        $this->actingAs($petugas)
+            ->from(route('petugas.penarikan.show', $w3))
+            ->patch(route('petugas.penarikan.reject', $w3), ['rejection_reason' => 'Bentrok'])
+            ->assertSessionHasErrors('status');
+        $this->assertSame($admin->id, $w3->fresh()->processed_by);
+    }
+
+    public function test_inactive_petugas_is_rejected_when_accessing_or_processing_online_withdrawals(): void
+    {
+        [, $petugas, $nasabahUser] = $this->makeActors(50000.00);
+
+        $this->actingAs($nasabahUser)->post(route('nasabah.penarikan.store'), [
+            'method' => Withdrawal::METHOD_BANK,
+            'provider_name' => 'Mandiri',
+            'account_number' => '1370001122334',
+            'amount' => 15000,
+        ]);
+        $withdrawal = Withdrawal::firstOrFail();
+
+        // Nonaktifkan petugas
+        $petugas->is_active = false;
+        $petugas->save();
+        $inactivePetugas = $petugas->fresh();
+
+        // Sesi petugas nonaktif otomatis logout & diarahkan ke login oleh EnsureAccountIsActive
+        $this->actingAs($inactivePetugas)
+            ->get(route('petugas.penarikan.index'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('email');
+
+        // FormRequest authorize() menolak petugas nonaktif dengan 403
+        $this->withoutMiddleware(\App\Http\Middleware\EnsureAccountIsActive::class)
+            ->actingAs($inactivePetugas)
+            ->patch(route('petugas.penarikan.approve', $withdrawal), ['transfer_reference' => 'TRF-BLOCK'])
+            ->assertForbidden();
+
+        $this->withoutMiddleware(\App\Http\Middleware\EnsureAccountIsActive::class)
+            ->actingAs($inactivePetugas)
+            ->patch(route('petugas.penarikan.reject', $withdrawal), ['rejection_reason' => 'Ditolak'])
+            ->assertForbidden();
+
+        // Service langsung juga menolak petugas nonaktif (403)
+        $service = app(WithdrawalService::class);
+        try {
+            $service->approveOnlineWithdrawal($withdrawal, 'TRF-SVC-BLOCK', $inactivePetugas);
+            $this->fail('Petugas nonaktif seharusnya ditolak oleh WithdrawalService.');
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+            $this->assertSame(403, $e->getStatusCode());
+        }
+
+        $this->assertSame(Withdrawal::STATUS_MENUNGGU, $withdrawal->fresh()->status);
+        $this->assertNull($withdrawal->fresh()->processed_by);
     }
 
     public function test_deactivated_customer_cannot_submit_new_request_but_admin_can_process_existing_pending_requests(): void
