@@ -14,6 +14,7 @@
 6. **Kartu QR Nasabah & Pemindaian Cepat**: Kartu anggota siap cetak (hanya memuat kode `NSB-xxxx` tanpa data sensitif) serta pencarian cepat via alat *scanner* maupun kamera di form setoran dan penarikan.
 7. **Dashboard Peran, Laporan Bulanan & Dashboard Dampak**: Rekapitulasi periodik serta grafik tren berat sampah 12 bulan terakhir (Chart.js) berdasarkan data aktual yang tersimpan.
 8. **Berita Sampah Indonesia untuk Nasabah (PBI-19)**: Halaman baca berita sampah & lingkungan Indonesia (*read-only* khusus Nasabah) dengan pembaruan otomatis dari feed RSS resmi tanpa API key, dilengkapi widget **Berita Terbaru** pada Dashboard Nasabah.
+9. **Penarikan Saldo Online (PBI-20)**: Pengajuan pencairan saldo ke rekening bank (BCA/BRI/BNI/Mandiri/BSI) atau e-wallet (DANA/GoPay/OVO/ShopeePay) dengan minimum `Rp 10.000`, pemotongan saldo atomik (`lockForUpdate`), verifikasi & transfer manual oleh **Admin maupun Petugas aktif**, penyamaran nomor rekening/HP pascaproses, dan perhitungan rekap bulanan berdasarkan waktu diproses (`processed_at`).
 
 Seluruh pustaka antarmuka (Bootstrap 5, Bootstrap Icons, Leaflet, QRCode.js, Html5-QRCode, dan Chart.js) dimuat melalui **CDN publik** tanpa memerlukan *API key* maupun kompilasi aset tambahan.
 
@@ -93,6 +94,7 @@ Konfigurasi titik keberangkatan dan kepulangan rute penjemputan dibaca oleh `con
 | `BERITA_AKTIF` | Mengaktifkan pembaruan otomatis berita sampah Indonesia untuk nasabah (PBI-19) | `true` |
 | `BERITA_INTERVAL_MENIT` | Interval minimal (menit) antar sinkronisasi otomatis saat halaman berita/dashboard di-refresh (`0` = fallback ke `BERITA_INTERVAL_JAM`) | `15` |
 | `BERITA_INTERVAL_JAM` | Interval minimal cadangan (jam) bila `BERITA_INTERVAL_MENIT=0` | `6` |
+| `MIN_ONLINE_WITHDRAWAL` | Nominal minimum pengajuan penarikan saldo online nasabah (Rupiah, PBI-20) | `10000` |
 
 ---
 

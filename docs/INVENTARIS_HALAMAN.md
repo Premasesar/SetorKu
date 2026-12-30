@@ -66,7 +66,7 @@ Peran Admin memiliki **23 halaman antarmuka (UI)** yang tersebar di 10 menu side
 | :--- | :--- |
 | **1. Nama route, URL, metode** | `admin.dashboard` — `GET /admin/dashboard` (`DashboardController@admin`) |
 | **2. Judul halaman & menu** | - `<title>`: `Dashboard Admin — SetorKu`<br>- Heading: `Dashboard Admin` + sapaan `Selamat datang, {nama}!`<br>- Menu sidebar: **Dashboard** |
-| **3. Data/ringkasan yang tampil** | - **4 Kartu Statistik Utama**:<br>  1. `Nasabah Aktif` (jumlah nasabah aktif)<br>  2. `Total Saldo Seluruh Nasabah` (`Rp x,xx`)<br>  3. `Setoran Bulan Ini ({n} trx)` — total nilai `Rp x,xx` & `Total Berat: x,xxx kg`<br>  4. `Penarikan Bulan Ini ({n} trx)` — total nominal `Rp x,xx`<br>- **Panel Ringkasan Penjemputan per Status**: 4 kotak angka untuk `Menunggu`, `Ditolak`, `Terjadwal`, `Selesai`.<br>- Tidak ada grafik atau peta. |
+| **3. Data/ringkasan yang tampil** | - **4 Kartu Statistik Utama**:<br>  1. `Nasabah Aktif` (jumlah nasabah aktif)<br>  2. `Total Saldo Seluruh Nasabah` (`Rp x,xx`)<br>  3. `Setoran Bulan Ini ({n} trx)` — total nilai `Rp x,xx` & `Total Berat: x,xxx kg`<br>  4. `Penarikan Bulan Ini ({n} trx)` — total nominal `Rp x,xx` (hanya berstatus `berhasil` berdasar `processed_at`, disertai catatan antrean `menunggu` bila ada)<br>- Banner peringatan **Penarikan Menunggu** bila masih ada pengajuan penarikan online menunggu transfer & verifikasi.<br>- **Panel Ringkasan Penjemputan per Status**: 4 kotak angka untuk `Menunggu`, `Ditolak`, `Terjadwal`, `Selesai`.<br>- Tidak ada grafik atau peta. |
 | **4. Tabel, pencarian, filter, urutan, pagination** | - **Tabel `Penjemputan Terjadwal Hari Ini ({n})`**: kolom `Kode`, `Nasabah`, `Petugas`, `Aksi`.<br>- Pencarian/filter/pagination di halaman ini: Tidak ada (daftar hari ini langsung ditampilkan). |
 | **5. Tombol/tautan aksi & peran** | Khusus `admin`:<br>- Tombol **Buka Laporan Bulanan** (`GET /admin/laporan`)<br>- Tautan **Lihat Semua** (`GET /admin/penjemputan?status=terjadwal&date={hari_ini}`)<br>- Tombol **Detail** per baris penjemputan (`GET /admin/penjemputan/{pickupRequest}`) |
 | **6. Field formulir & validasi** | Tidak ada formulir. |
@@ -272,27 +272,27 @@ Peran Admin memiliki **23 halaman antarmuka (UI)** yang tersebar di 10 menu side
 
 | Aspek | Detail |
 | :--- | :--- |
-| **1. Nama route, URL, metode** | `admin.penarikan.index` — `GET /admin/penarikan` (`WithdrawalController@index`, berbagi view `withdrawals/index.blade.php` dengan Petugas; Admin baca-saja) |
-| **2. Judul halaman & menu** | - `<title>`: `Riwayat Penarikan — SetorKu` \| Heading: `Riwayat Penarikan Saldo`<br>- Menu sidebar: **Riwayat Penarikan** |
-| **3. Data/ringkasan yang tampil** | Tidak ada kartu statistik, grafik, atau peta. |
-| **4. Tabel, pencarian, filter, urutan, pagination** | - **Kolom tabel**: `Kode`, `Waktu` (`d-m-Y H:i`), `Nasabah` (nama + `NSB-xxxx`), `Nominal Penarikan` (`Rp x,xx` merah), `Petugas`, `Aksi`.<br>- **Pencarian (`GET ?q=`)**: placeholder `"Cari nama/kode nasabah atau kode penarikan..."` (mencari nama nasabah, kode `NSB-xxxx`, serta kode `TRK-xxxx`).<br>- **Filter lain**: Tidak ada.<br>- **Urutan**: `latest('id')` (`id DESC`).<br>- **Pagination**: 10 per halaman (`withQueryString()`), teks `"Menampilkan {first}–{last} dari {total} penarikan"`. |
-| **5. Tombol/tautan aksi & peran** | - Tombol **Cari** & **Reset** — `admin`, `petugas`<br>- Tombol **Bukti** (`GET /admin/penarikan/{withdrawal}`) — `admin` (versi `petugas` ke `/petugas/penarikan/{withdrawal}`)<br>- *(Tombol **Catat Penarikan Baru** hanya muncul untuk `petugas`).* |
-| **6. Field formulir & validasi** | Form pencarian GET `q` (opsional). |
-| **7. Status/badge & format kode** | Format kode: `TRK-xxxx` (penarikan), `NSB-xxxx` (nasabah). |
+| **1. Nama route, URL, metode** | - Daftar: `admin.penarikan.index` — `GET /admin/penarikan` (`WithdrawalController@index`, berbagi view `withdrawals/index.blade.php` dengan Petugas)<br>- Proses Berhasil (dari detail): `admin.penarikan.approve` — `PATCH /admin/penarikan/{withdrawal}/berhasil` (`ApproveWithdrawalRequest`)<br>- Tolak Pengajuan (dari detail): `admin.penarikan.reject` — `PATCH /admin/penarikan/{withdrawal}/tolak` (`RejectWithdrawalRequest`) |
+| **2. Judul halaman & menu** | - `<title>`: `Riwayat Penarikan — SetorKu` \| Heading: `Riwayat Penarikan Saldo`<br>- Menu sidebar: **Riwayat Penarikan** (disertai lencana jumlah antrean `menunggu` bila > 0) |
+| **3. Data/ringkasan yang tampil** | Banner peringatan antrean penarikan online `Menunggu` beserta tombol cepat filter `Menunggu`. Tanpa grafik atau peta. |
+| **4. Tabel, pencarian, filter, urutan, pagination** | - **Kolom tabel**: `Kode`, `Waktu` (`d-m-Y H:i`), `Nasabah` (nama + `NSB-xxxx`), `Metode`, `Tujuan / Rekening` (selalu **tersamar** di daftar), `Status`, `Nominal Penarikan` (`Rp x,xx` merah), `Petugas` (nama + pill peran pemroses), `Aksi`.<br>- **Pencarian (`GET ?q=`)**: placeholder `"Cari nama/kode nasabah atau kode penarikan..."` (mencari nama nasabah, kode `NSB-xxxx`, `TRK-xxxx`, `provider_name`, `transfer_reference`).<br>- **Filter**: dropdown `status` (`Semua Status`, `Menunggu`, `Berhasil`, `Ditolak`).<br>- **Urutan**: `latest('id')` (`id DESC`).<br>- **Pagination**: 10 per halaman (`withQueryString()`), teks `"Menampilkan {first}–{last} dari {total} penarikan"`. |
+| **5. Tombol/tautan aksi & peran** | - Tombol **Cari** & **Reset** — `admin`, `petugas`<br>- Tombol **Detail & Proses** (untuk `menunggu`) atau **Bukti** (`GET /admin/penarikan/{withdrawal}`) — `admin` (versi `petugas` ke `/petugas/penarikan/{withdrawal}`)<br>- *(Tombol **Catat Penarikan Baru** hanya muncul untuk `petugas`).* |
+| **6. Field formulir & validasi** | Form pencarian GET `q` (opsional) & `status` (enum status penarikan). |
+| **7. Status/badge & format kode** | Pill `<x-status-pill>` `Menunggu` / `Berhasil` / `Ditolak` dan pill peran pemroses (`Admin` / `Petugas`); format kode `TRK-xxxx`, `NSB-xxxx`. |
 | **8. Pesan kosong, error, sukses** | - **Pesan kosong**: `"Belum ada riwayat penarikan saldo."`<br>- **Pesan sukses/error**: Flash global layout. |
 
-### 2.18 Bukti Penarikan Saldo (Admin)
+### 2.18 Bukti & Proses Penarikan Saldo (Admin)
 
 | Aspek | Detail |
 | :--- | :--- |
-| **1. Nama route, URL, metode** | `admin.penarikan.show` — `GET /admin/penarikan/{withdrawal}` (`WithdrawalController@show`, berbagi view `withdrawals/show.blade.php` dengan Petugas) |
+| **1. Nama route, URL, metode** | - Detail: `admin.penarikan.show` — `GET /admin/penarikan/{withdrawal}` (`WithdrawalController@show`, berbagi view `withdrawals/show.blade.php` dengan Petugas)<br>- Tandai Berhasil: `admin.penarikan.approve` — `PATCH /admin/penarikan/{withdrawal}/berhasil`<br>- Tolak & Kembalikan Saldo: `admin.penarikan.reject` — `PATCH /admin/penarikan/{withdrawal}/tolak` |
 | **2. Judul halaman & menu** | - `<title>`: `Bukti Penarikan Saldo — SetorKu` \| Header kartu: `Bukti Penarikan Saldo — SetorKu`<br>- Breadcrumb: `Riwayat Penarikan > Bukti TRK-xxxx` \| Menu sidebar: **Riwayat Penarikan** |
-| **3. Data/ringkasan yang tampil** | Kartu bukti siap cetak (`max-width: 680px`): `Kode Transaksi`, `Waktu Transaksi` (`d-m-Y H:i:s`), `Nasabah` (`Nama (NSB-xxxx)`), `Petugas Pencatat`, `Nominal Penarikan` (`Rp x,xx`), dan `Saldo Akhir Nasabah` (`Rp x,xx` saat ini). |
+| **3. Data/ringkasan yang tampil** | - Kartu bukti siap cetak (`max-width: 680px`): `Kode Transaksi`, `Waktu Transaksi` (`d-m-Y H:i:s`), `Nasabah`, `Metode Penarikan`, `Status`, serta detail tambahan sesuai metode: **Tunai** (`Petugas Pencatat` + peran, `Waktu Diproses`); **Online Bank/E-Wallet** (`Penyedia`, `Nomor Rekening / HP` tampil **utuh hanya saat status `Menunggu`**, tersamar pascaproses, `Nama Penerima`, `Diajukan Oleh`, `Diproses Oleh` + pill peran, `Waktu Diproses`, `Nomor Referensi Transfer` / `Alasan Penolakan`), `Nominal Penarikan`, dan `Saldo Akhir Nasabah`.<br>- Jika online & `Menunggu`: kartu **Proses Pengajuan Penarikan Online** dengan peringatan pencocokan nama penerima. |
 | **4. Tabel, pencarian, filter, urutan, pagination** | Tidak ada tabel. |
-| **5. Tombol/tautan aksi & peran** | Disembunyikan saat cetak (`d-print-none`):<br>- Tautan **Riwayat Penarikan** (`GET /admin/penarikan`) — `admin`<br>- Tombol **Cetak Bukti** (`window.print()`) — `admin`, `petugas`<br>- *(Tombol **Catat Penarikan Baru** hanya muncul untuk `petugas`).* |
-| **6. Field formulir & validasi** | Tidak ada formulir. |
-| **7. Status/badge & format kode** | Format kode: `TRK-xxxx`, `NSB-xxxx`. |
-| **8. Pesan kosong, error, sukses** | Flash global layout. |
+| **5. Tombol/tautan aksi & peran** | Disembunyikan saat cetak (`d-print-none`):<br>- Tautan **Riwayat Penarikan** (`GET /admin/penarikan`) & tombol **Cetak Bukti** (`window.print()`) — `admin`, `petugas`<br>- Saat online `Menunggu`: tombol **Tandai Berhasil** & **Tolak Pengajuan** — `admin` & `petugas` aktif (dengan `lockForUpdate` agar tidak bisa diproses ganda)<br>- *(Tombol **Catat Penarikan Baru** hanya muncul untuk `petugas`).* |
+| **6. Field formulir & validasi** | Saat online `Menunggu`:<br>1. `ApproveWithdrawalRequest`: `transfer_reference` (`required`, `string`, `max:120`)<br>2. `RejectWithdrawalRequest`: `rejection_reason` (`required`, `string`, `max:1000`) |
+| **7. Status/badge & format kode** | Pill status (`Menunggu`/`Berhasil`/`Ditolak`), pill peran pemroses (`Admin`/`Petugas`), kode `TRK-xxxx`, `NSB-xxxx`. |
+| **8. Pesan kosong, error, sukses** | Flash sukses: `"Pengajuan penarikan saldo berhasil ditandai berhasil."` atau `"Pengajuan penarikan saldo ditolak dan saldo nasabah telah dikembalikan."` |
 
 ### 2.19 Daftar Kelola Penjemputan Sampah
 
@@ -340,7 +340,7 @@ Peran Admin memiliki **23 halaman antarmuka (UI)** yang tersebar di 10 menu side
 | **1. Nama route, URL, metode** | `admin.laporan.index` — `GET /admin/laporan` (`ReportController@index`) |
 | **2. Judul halaman & menu** | - `<title>`: `Laporan Rekap Bulanan — SetorKu` \| Heading: `Laporan Rekap Bulanan`<br>- Menu sidebar: **Laporan Bulanan** |
 | **3. Data/ringkasan yang tampil** | Rekapitulasi bulanan dalam 3 tabel berbaris total (tanpa kartu terpisah, grafik, atau peta; belum ada tombol ekspor PDF/Excel). |
-| **4. Tabel, pencarian, filter, urutan, pagination** | - **Filter (`GET`)**: `month` (Januari–Desember, default bulan berjalan) dan `year` (`2020`–`2100`, default tahun berjalan).<br>- **Tabel 1 — `1. Rekap Setoran per Jenis Sampah ({Bulan} {Tahun})`**: kolom `Jenis Sampah`, `Satuan`, `Jumlah Transaksi`, `Total Berat`, `Total Nilai (Rp)` + baris footer `Total` (menampilkan semua jenis sampah termasuk yang 0 transaksi).<br>- **Tabel 2 — `2. Rekap Penarikan Saldo ({Bulan} {Tahun})`**: baris `Jumlah Transaksi Penarikan` dan `Total Nominal Penarikan`.<br>- **Tabel 3 — `3. Rekap Penjemputan per Status ({Bulan} {Tahun})`**: kolom `Status`, `Jumlah` + baris footer `Total Pengajuan`.<br>- Tanpa pencarian teks dan tanpa pagination. |
+| **4. Tabel, pencarian, filter, urutan, pagination** | - **Filter (`GET`)**: `month` (Januari–Desember, default bulan berjalan) dan `year` (`2020`–`2100`, default tahun berjalan).<br>- **Tabel 1 — `1. Rekap Setoran per Jenis Sampah ({Bulan} {Tahun})`**: kolom `Jenis Sampah`, `Satuan`, `Jumlah Transaksi`, `Total Berat`, `Total Nilai (Rp)` + baris footer `Total` (menampilkan semua jenis sampah termasuk yang 0 transaksi).<br>- **Tabel 2 — `2. Rekap Penarikan Saldo ({Bulan} {Tahun})`**: baris `Jumlah Transaksi Penarikan` & `Total Nominal Penarikan` (hanya berstatus `berhasil` berdasar `processed_at`; `ditolak` dikecualikan) serta baris terpisah `Pengajuan Menunggu (Terpisah)` & `Total Nominal Menunggu` (berdasar `created_at`).<br>- **Tabel 3 — `3. Rekap Penjemputan per Status ({Bulan} {Tahun})`**: kolom `Status`, `Jumlah` + baris footer `Total Pengajuan`.<br>- Tanpa pencarian teks dan tanpa pagination. |
 | **5. Tombol/tautan aksi & peran** | Khusus `admin`: tombol **Tampilkan** (`GET /admin/laporan?month=...&year=...`). |
 | **6. Field formulir & validasi** | Form filter GET (`ReportController@index`):<br>- `month` (`select`, opsional): `nullable`, `integer`, `between:1,12`<br>- `year` (`number`, opsional, `min="2020"`, `max="2100"`): `nullable`, `integer`, `between:2020,2100` |
 | **7. Status/badge & format kode** | Badge status penjemputan pada Tabel 3: `Menunggu` (`bg-warning text-dark`), `Ditolak` (`bg-danger`), `Terjadwal` (`bg-primary`), `Selesai` (`bg-success`). |
@@ -363,7 +363,7 @@ Peran Admin memiliki **23 halaman antarmuka (UI)** yang tersebar di 10 menu side
 
 ## 3. Peran Petugas (Middleware `auth`, `role:petugas`, Prefix `/petugas`, Nama `petugas.`)
 
-Peran Petugas memiliki **15 halaman antarmuka (UI)** yang tersebar di 6 menu sidebar. Petugas berfokus pada operasional lapangan & loket: mencatat setoran dan penarikan saldo (termasuk pemindaian QR nasabah), menambah nasabah baru, serta menyelesaikan tugas penjemputan miliknya sendiri.
+Peran Petugas memiliki **15 halaman antarmuka (UI)** yang tersebar di 7 menu sidebar (termasuk menu khusus **Pengajuan Penarikan** dengan lencana antrean `menunggu`). Petugas berfokus pada operasional loket & lapangan: mencatat setoran dan penarikan tunai (termasuk pemindaian QR nasabah), **memproses pengajuan penarikan saldo online** (bersama Admin), menambah nasabah baru, serta menyelesaikan tugas penjemputan miliknya sendiri.
 
 ### 3.1 Dashboard Petugas
 
@@ -371,9 +371,9 @@ Peran Petugas memiliki **15 halaman antarmuka (UI)** yang tersebar di 6 menu sid
 | :--- | :--- |
 | **1. Nama route, URL, metode** | `petugas.dashboard` — `GET /petugas/dashboard` (`DashboardController@petugas`) |
 | **2. Judul halaman & menu** | - `<title>`: `Dashboard Petugas — SetorKu` \| Heading: `Dashboard Petugas` + sapaan `Selamat datang, {nama}!`<br>- Menu sidebar: **Dashboard** |
-| **3. Data/ringkasan yang tampil** | **3 Kartu Statistik Hari Ini (khusus milik petugas yang login)**:<br>1. `Tugas Penjemputan Hari Ini` (`{n}`)<br>2. `Setoran Dicatat Hari Ini` (`{n}` + `Nilai: Rp x,xx`)<br>3. `Penarikan Dicatat Hari Ini` (`{n}` + `Nominal: Rp x,xx`)<br>Tidak ada grafik atau peta. |
+| **3. Data/ringkasan yang tampil** | **4 Kartu Statistik**:<br>1. `Tugas Penjemputan Hari Ini` (`{n}`)<br>2. `Setoran Dicatat Hari Ini` (`{n}` + `Nilai: Rp x,xx`)<br>3. `Penarikan Dicatat Hari Ini` (`{n}` + `Nominal: Rp x,xx`)<br>4. `Penarikan Menunggu` (`{n}` pengajuan online menunggu + total nominal)<br>Ditambah banner peringatan bila terdapat pengajuan `Menunggu`. Tanpa grafik atau peta. |
 | **4. Tabel, pencarian, filter, urutan, pagination** | **Tabel `Daftar Tugas Penjemputan Hari Ini`**: kolom `Kode`, `Nasabah`, `Alamat` (dipotong 55 karakter), `Aksi`. Tanpa pencarian, filter, atau pagination. |
-| **5. Tombol/tautan aksi & peran** | Khusus `petugas`:<br>- Tombol **Catat Setoran** (`GET /petugas/setoran/create`)<br>- Tombol **Catat Penarikan** (`GET /petugas/penarikan/create`)<br>- Tautan **Semua Tugas Terjadwal** (`GET /petugas/penjemputan`)<br>- Tombol **Detail & Catat Hasil** per baris (`GET /petugas/penjemputan/{pickupRequest}`) |
+| **5. Tombol/tautan aksi & peran** | Khusus `petugas`:<br>- Tombol **Catat Setoran** (`GET /petugas/setoran/create`)<br>- Tombol **Catat Penarikan** (`GET /petugas/penarikan/create`)<br>- Tombol **Pengajuan Penarikan ({n})** & **Tinjau Pengajuan** (`GET /petugas/penarikan?status=menunggu`)<br>- Tautan **Semua Tugas Terjadwal** (`GET /petugas/penjemputan`)<br>- Tombol **Detail & Catat Hasil** per baris (`GET /petugas/penjemputan/{pickupRequest}`) |
 | **6. Field formulir & validasi** | Tidak ada formulir. |
 | **7. Status/badge & format kode** | - Badge peran: `Petugas` (`badge-petugas`, kuning)<br>- Format kode: `JMP-xxxx`. |
 | **8. Pesan kosong, error, sukses** | - **Pesan kosong**: `"Tidak ada tugas penjemputan terjadwal untuk Anda hari ini."`<br>- **Pesan error/sukses**: Flash global layout. |
@@ -525,13 +525,13 @@ Peran Petugas memiliki **15 halaman antarmuka (UI)** yang tersebar di 6 menu sid
 
 | Aspek | Detail |
 | :--- | :--- |
-| **1. Nama route, URL, metode** | `petugas.penarikan.index` — `GET /petugas/penarikan` (`WithdrawalController@index`, berbagi view `withdrawals/index.blade.php`) |
-| **2. Judul halaman & menu** | - `<title>`: `Riwayat Penarikan — SetorKu` \| Heading: `Riwayat Penarikan Saldo`<br>- Menu sidebar: **Penarikan Saldo** |
-| **3. Data/ringkasan yang tampil** | Daftar riwayat penarikan saldo. |
-| **4. Tabel, pencarian, filter, urutan, pagination** | Sama seperti bagian 2.17: kolom `Kode`, `Waktu`, `Nasabah`, `Nominal Penarikan`, `Petugas`, `Aksi`; pencarian `q` (nama/`NSB-xxxx` atau `TRK-xxxx`); `latest('id')`; paginasi 10 per halaman. |
-| **5. Tombol/tautan aksi & peran** | Untuk `petugas`:<br>- Tombol **Catat Penarikan Baru** (`GET /petugas/penarikan/create`) — **khusus `petugas`**<br>- Tombol **Cari** & **Reset**<br>- Tombol **Bukti** (`GET /petugas/penarikan/{withdrawal}`) |
-| **6. Field formulir & validasi** | Form pencarian GET `q`. |
-| **7. Status/badge & format kode** | Kode `TRK-xxxx`, `NSB-xxxx`. |
+| **1. Nama route, URL, metode** | `petugas.penarikan.index` — `GET /petugas/penarikan` (`WithdrawalController@index`, berbagi view `withdrawals/index.blade.php`; mendukung filter `?status=menunggu`) |
+| **2. Judul halaman & menu** | - `<title>`: `Riwayat Penarikan — SetorKu` \| Heading: `Riwayat Penarikan Saldo`<br>- Menu sidebar: **Penarikan Saldo** (dan **Pengajuan Penarikan** saat filter `?status=menunggu`) |
+| **3. Data/ringkasan yang tampil** | Daftar riwayat penarikan saldo tunai maupun pengajuan online (nomor rekening/HP tersamar) beserta banner pengajuan `Menunggu`. |
+| **4. Tabel, pencarian, filter, urutan, pagination** | Sama seperti bagian 2.17: kolom `Kode`, `Waktu`, `Nasabah`, `Metode`, `Tujuan / Rekening` (tersamar), `Status`, `Nominal Penarikan`, `Petugas` (+ peran pemroses), `Aksi`; pencarian `q` & filter `status`; `latest('id')`; paginasi 10 per halaman. |
+| **5. Tombol/tautan aksi & peran** | Untuk `petugas` aktif:<br>- Tombol **Catat Penarikan Baru** (`GET /petugas/penarikan/create`) — **khusus `petugas`**<br>- Tombol **Cari** & **Reset**<br>- Tombol **Detail & Proses** (`Menunggu`) / **Bukti** (`GET /petugas/penarikan/{withdrawal}`) |
+| **6. Field formulir & validasi** | Form pencarian GET `q` & filter `status`. |
+| **7. Status/badge & format kode** | Pill status (`Menunggu`/`Berhasil`/`Ditolak`), pill peran (`Admin`/`Petugas`), kode `TRK-xxxx`, `NSB-xxxx`. |
 | **8. Pesan kosong, error, sukses** | `"Belum ada riwayat penarikan saldo."` |
 
 ### 3.14 Catat Penarikan Saldo Baru
@@ -547,24 +547,24 @@ Peran Petugas memiliki **15 halaman antarmuka (UI)** yang tersebar di 6 menu sid
 | **7. Status/badge & format kode** | Kode nasabah `NSB-xxxx`; menghasilkan kode penarikan `TRK-xxxx`. |
 | **8. Pesan kosong, error, sukses** | - **Pesan pencarian QR / kamera**: Sama seperti bagian 3.11.<br>- **Pesan error**: Banner `"Penarikan gagal disimpan. Periksa kembali isian berikut."` + pesan kolom (`"Saldo nasabah tidak mencukupi untuk penarikan ini."`, `"Saldo nasabah tidak boleh menjadi negatif."`, `"Nasabah tidak ditemukan atau sedang nonaktif."`, `"Kolom nominal penarikan harus lebih besar dari 0."`).<br>- **Pesan sukses** (redirect ke `petugas.penarikan.show`): `"Penarikan saldo berhasil dicatat dan saldo nasabah telah diperbarui."` |
 
-### 3.15 Bukti Penarikan Saldo (Petugas)
+### 3.15 Bukti & Proses Penarikan Saldo (Petugas)
 
 | Aspek | Detail |
 | :--- | :--- |
-| **1. Nama route, URL, metode** | `petugas.penarikan.show` — `GET /petugas/penarikan/{withdrawal}` (`WithdrawalController@show`, berbagi view `withdrawals/show.blade.php`) |
+| **1. Nama route, URL, metode** | - Detail: `petugas.penarikan.show` — `GET /petugas/penarikan/{withdrawal}` (`WithdrawalController@show`, berbagi view `withdrawals/show.blade.php`)<br>- Tandai Berhasil: `petugas.penarikan.approve` — `PATCH /petugas/penarikan/{withdrawal}/berhasil` (`ApproveWithdrawalRequest`)<br>- Tolak & Kembalikan Saldo: `petugas.penarikan.reject` — `PATCH /petugas/penarikan/{withdrawal}/tolak` (`RejectWithdrawalRequest`) |
 | **2. Judul halaman & menu** | - `<title>`: `Bukti Penarikan Saldo — SetorKu` \| Header kartu: `Bukti Penarikan Saldo — SetorKu`<br>- Breadcrumb: `Riwayat Penarikan > Bukti TRK-xxxx` \| Menu sidebar: **Penarikan Saldo** |
-| **3. Data/ringkasan yang tampil** | Sama seperti bagian 2.18: kode transaksi, waktu, nasabah, petugas pencatat, nominal penarikan, dan saldo akhir nasabah. |
+| **3. Data/ringkasan yang tampil** | Sama seperti bagian 2.18: untuk pengajuan online, nomor rekening/HP tampil **utuh hanya saat status `Menunggu`** dan **otomatis tersamar setelah diproses**; menampilkan nama & peran pemroses (`Admin`/`Petugas`) setelah selesai/ditolak. |
 | **4. Tabel, pencarian, filter, urutan, pagination** | Tidak ada tabel. |
-| **5. Tombol/tautan aksi & peran** | Untuk `petugas`:<br>- Tautan **Riwayat Penarikan** (`GET /petugas/penarikan`)<br>- Tombol **Cetak Bukti** (`window.print()`)<br>- Tombol **Catat Penarikan Baru** (`GET /petugas/penarikan/create`) — **khusus `petugas`** |
-| **6. Field formulir & validasi** | Tidak ada formulir. |
-| **7. Status/badge & format kode** | Kode `TRK-xxxx`, `NSB-xxxx`. |
-| **8. Pesan kosong, error, sukses** | Menampilkan flash `"Penarikan saldo berhasil dicatat dan saldo nasabah telah diperbarui."` sesaat setelah simpan. |
+| **5. Tombol/tautan aksi & peran** | Untuk `petugas` aktif:<br>- Tautan **Riwayat Penarikan** (`GET /petugas/penarikan`) & tombol **Cetak Bukti** (`window.print()`)<br>- Tombol **Catat Penarikan Baru** (`GET /petugas/penarikan/create`) — **khusus `petugas`**<br>- Saat online `Menunggu`: form **Tandai Berhasil** (`PATCH .../berhasil`) & **Tolak Pengajuan** (`PATCH .../tolak`) |
+| **6. Field formulir & validasi** | Sama seperti bagian 2.18 (`transfer_reference` / `rejection_reason`); `petugas` nonaktif ditolak (`403` / auto-logout). |
+| **7. Status/badge & format kode** | Pill status & peran pemroses, kode `TRK-xxxx`, `NSB-xxxx`. |
+| **8. Pesan kosong, error, sukses** | Flash tunai / online sesuai hasil aksi. |
 
 ---
 
 ## 4. Peran Nasabah — Ringkas (Middleware `auth`, `role:nasabah`, Prefix `/nasabah`, Nama `nasabah.`)
 
-Peran Nasabah memiliki **10 halaman antarmuka (UI)** yang seluruhnya kini menggunakan layout `layouts.ui-nasabah` (tema *Ecological Modernism* dengan menu navigasi atas `.sk-topnav` + offcanvas mobile, sub-hero `<x-page-hero>`, pill status `<x-status-pill>`, serta daftar kartu mobile `.sk-mobile-list` pada layar `<768px`). Seluruh akses dibatasi ketat hanya untuk data milik akun nasabah yang sedang login (`403` jika mengakses milik nasabah lain; `404 "Profil nasabah belum tersedia."` jika relasi `customer` belum ada).
+Peran Nasabah memiliki **12 halaman antarmuka (UI)** yang seluruhnya menggunakan layout `layouts.ui-nasabah` (tema *Ecological Modernism* dengan menu navigasi atas `.sk-topnav` + offcanvas mobile, sub-hero `<x-page-hero>`, pill status `<x-status-pill>`, serta daftar kartu mobile `.sk-mobile-list` pada layar `<768px`). Seluruh akses dibatasi ketat hanya untuk data milik akun nasabah yang sedang login (`403` jika mengakses milik nasabah lain; `404 "Profil nasabah belum tersedia."` jika relasi `customer` belum ada).
 
 ### 4.1 Portal / Dashboard Nasabah
 
@@ -572,9 +572,9 @@ Peran Nasabah memiliki **10 halaman antarmuka (UI)** yang seluruhnya kini menggu
 | :--- | :--- |
 | **1. Nama route, URL, metode** | `nasabah.dashboard` — `GET /nasabah/dashboard` (`DashboardController@nasabah` → `CustomerPortalController@dashboard`) |
 | **2. Judul halaman & menu** | `<title>`: `Portal Nasabah — SetorKu` \| Heading: `Portal Nasabah` \| Layout: `layouts.ui-nasabah` \| Menu atas: **Dashboard** |
-| **3. Data/ringkasan yang tampil** | 3 kartu saldo (`Saldo Tabungan Saat Ini`, `Total Setoran`, `Total Penarikan`), panel `Kontribusi saya` (`Total Berat Sampah Disetor` kg & `Jumlah Setoran`), panel `Status Penjemputan Aktif Terakhir` (`menunggu`/`terjadwal`), tanpa grafik/peta. |
-| **4. Tabel, pencarian, filter, urutan, pagination** | Tabel `5 Transaksi Terakhir` (gabungan setoran & penarikan): kolom `Kode`, `Waktu`, `Jenis`, `Keterangan`, `Nominal`, `Bukti`. Urutan waktu terbaru, maks 5 baris, tanpa filter/pagination. |
-| **5. Tombol/tautan aksi & peran** | Khusus `nasabah`: **Kartu Saya** (`nasabah.kartu.show`), **Riwayat Lengkap** / **Lihat Semua** (`nasabah.riwayat.index`), **Ubah Profil** (mengarah ke `nasabah.profil.edit` `/nasabah/profil`), **Ajukan Penjemputan** (`nasabah.penjemputan.create`), **Lihat Detail** penjemputan aktif, dan **Bukti** per transaksi. |
+| **3. Data/ringkasan yang tampil** | 3 kartu saldo (`Saldo Tabungan Saat Ini`, `Total Setoran`, `Total Penarikan` yang hanya menghitung status `berhasil` dengan hint pengajuan `menunggu`), panel `Kontribusi saya`, panel `Status Penjemputan Aktif Terakhir`, widget `Berita Terbaru` (3 artikel terbaru PBI-19), tanpa grafik/peta. |
+| **4. Tabel, pencarian, filter, urutan, pagination** | Tabel `5 Transaksi Terakhir` (gabungan setoran & penarikan beserta status/metode/nomor tersamar & alasan penolakan bila ditolak): kolom `Kode`, `Waktu`, `Jenis`, `Keterangan`, `Nominal`, `Bukti`. Urutan waktu terbaru, maks 5 baris. |
+| **5. Tombol/tautan aksi & peran** | Khusus `nasabah`: **Tarik Saldo** (`nasabah.penarikan.create`), **Kartu Saya** (`nasabah.kartu.show`), **Riwayat Lengkap** (`nasabah.riwayat.index`), **Ubah Profil** (`nasabah.profil.edit`), **Ajukan Penjemputan** (`nasabah.penjemputan.create`), **Lihat semua** berita (`nasabah.berita.index`), dan **Bukti** per transaksi. |
 | **6. Field formulir & validasi** | Tidak ada formulir. |
 | **7. Status/badge & format kode** | Pill peran `Nasabah` (`<x-status-pill>`); jenis transaksi `Setoran` & `Penarikan`; status penjemputan (`Menunggu`/`Terjadwal`); kode `NSB-xxxx`, `STR-xxxx`, `TRK-xxxx`, `JMP-xxxx`. |
 | **8. Pesan kosong, error, sukses** | Kosong penjemputan: `"Tidak ada pengajuan penjemputan yang sedang menunggu atau terjadwal."` \| Kosong transaksi: `"Belum ada transaksi tercatat."` \| Sukses pendaftaran baru Google: `"Pendaftaran berhasil! Selamat datang di Portal Nasabah SetorKu."` |
@@ -650,9 +650,9 @@ Peran Nasabah memiliki **10 halaman antarmuka (UI)** yang seluruhnya kini menggu
 | :--- | :--- |
 | **1. Nama route, URL, metode** | `nasabah.riwayat.withdrawal` — `GET /nasabah/riwayat/penarikan/{withdrawal}` (`CustomerPortalController@showWithdrawal`, view `portal/show-withdrawal.blade.php`, wajib milik sendiri atau `403`) |
 | **2. Judul halaman & menu** | `<title>`: `Bukti Penarikan Saya — SetorKu` \| Breadcrumb hero (`d-print-none`): `Portal Nasabah / Riwayat Transaksi / Bukti TRK-xxxx` \| Layout: `layouts.ui-nasabah` \| Menu atas: **Riwayat Transaksi** |
-| **3. Data/ringkasan yang tampil** | Kartu bukti penarikan siap cetak `max-width: 680px` (`Kode Transaksi`, `Waktu Transaksi`, `Nasabah`, `Petugas Pencatat`, `Nominal Penarikan`). |
+| **3. Data/ringkasan yang tampil** | Kartu bukti penarikan siap cetak `max-width: 680px`: `Kode Transaksi`, `Waktu Transaksi`, `Nasabah`, `Metode Penarikan`, `Status`, plus (Tunai: `Petugas Pencatat` + peran, `Waktu Diproses`; Online: `Penyedia`, `Nomor Rekening / HP` tersamar, `Nama Penerima`, `Diproses Oleh` + pill peran, `Waktu Diproses`, `Nomor Referensi Transfer` / `Alasan Penolakan`) dan `Nominal Penarikan`. |
 | **4. Tabel, pencarian, filter, urutan, pagination** | Tidak ada tabel. |
-| **5. Tombol/tautan aksi & peran** | Khusus `nasabah` pemilik: tautan **Riwayat Transaksi** (`GET /nasabah/riwayat`) dan tombol **Cetak Bukti** (`window.print()`) pada hero & footer (`d-print-none`). |
+| **5. Tombol/tautan aksi & peran** | Khusus `nasabah` pemilik: tautan **Riwayat Transaksi** (`GET /nasabah/riwayat`), **Tarik Saldo** (`GET /nasabah/penarikan/ajukan`), dan tombol **Cetak Bukti** (`window.print()`). |
 | **6. Field formulir & validasi** | Tidak ada formulir. |
 | **7. Status/badge & format kode** | Kode `TRK-xxxx`, `NSB-xxxx`. |
 | **8. Pesan kosong, error, sukses** | Tidak ada pesan khusus. |
@@ -696,6 +696,32 @@ Peran Nasabah memiliki **10 halaman antarmuka (UI)** yang seluruhnya kini menggu
 | **7. Status/badge & format kode** | Pill `<x-status-pill>` `Nasabah`; kode `NSB-xxxx`. |
 | **8. Pesan kosong, error, sukses** | - **Pesan pengaman peta**: `"Titik terkunci agar tidak berpindah tanpa sengaja."` (saat terkunci) / `"Mode ubah titik aktif: klik peta atau geser pin."` (saat dibuka/kosong).<br>- **Pesan error**: Banner `"Profil gagal disimpan. Periksa kembali isian berikut:"` + daftar bullet error.<br>- **Pesan sukses** (redirect ke `/nasabah/profil`): `"Profil berhasil diperbarui."` |
 
+### 4.11 Tarik Saldo Online (Nasabah — PBI-20)
+
+| Aspek | Detail |
+| :--- | :--- |
+| **1. Nama route, URL, metode** | - Form & riwayat online: `nasabah.penarikan.create` — `GET /nasabah/penarikan/ajukan` (`CustomerWithdrawalController@create`, view `portal/withdrawals/create.blade.php`)<br>- Submit pengajuan: `nasabah.penarikan.store` — `POST /nasabah/penarikan` (`StoreOnlineWithdrawalRequest`) |
+| **2. Judul halaman & menu** | `<title>`: `Tarik Saldo Online — SetorKu` \| Layout: `layouts.ui-nasabah` \| Menu atas: **Tarik Saldo** |
+| **3. Data/ringkasan yang tampil** | 2 kartu statistik (`Saldo Tabungan Saat Ini` & minimum penarikan online `Rp 10.000`), peringatan kekurangan saldo bila `< Rp 10.000`, form pengajuan 4 kolom, serta daftar `Riwayat Pengajuan Online Saya` (nomor rekening/HP selalu tersamar, dilengkapi status, nama & peran pemroses, referensi transfer, dan alasan penolakan). |
+| **4. Tabel, pencarian, filter, urutan, pagination** | Daftar kartu `Riwayat Pengajuan Online Saya` berpaginasi 8 item per halaman (`latest('id')`). |
+| **5. Tombol/tautan aksi & peran** | Khusus `nasabah`: radio **Transfer Bank** / **E-Wallet** (selalu dapat diklik meski saldo `< Rp 10.000`), dropdown penyedia dinamis, tombol submit **Ajukan Tarik Saldo** (nonaktif bila saldo `< Rp 10.000` atau akun nonaktif), tombol **Bukti** per pengajuan, serta tautan **Riwayat Transaksi**. |
+| **6. Field formulir & validasi** | `StoreOnlineWithdrawalRequest` + `WithdrawalService` (`account_holder` diisi otomatis dari `$customer->name` di server):<br>- `method`: `required`, `in:bank,e_wallet`<br>- `provider_name`: `required`, cocok dengan `config('setorku.withdrawal.providers')` (`Bank`: BCA/BRI/BNI/Mandiri/BSI; `E-Wallet`: DANA/GoPay/OVO/ShopeePay)<br>- `account_number`: `required`, hanya angka (`/^[0-9]+$/`); `Bank` 8–25 digit; `E-Wallet` wajib diawali `08` (10–15 digit)<br>- `amount`: `required`, `numeric`, min `MIN_ONLINE_WITHDRAWAL` (`10000`), serta tidak melebihi saldo (`lockForUpdate`) |
+| **7. Status/badge & format kode** | Pill status `Menunggu`, `Berhasil`, `Ditolak`; pill peran pemroses (`Admin`/`Petugas`); kode `TRK-xxxx`. |
+| **8. Pesan kosong, error, sukses** | - Kosong riwayat: `"Belum ada pengajuan penarikan online."`<br>- Kurang minimum: `"Saldo Anda kurang Rp x,xx lagi untuk mencapai minimum penarikan online Rp 10.000."`<br>- Sukses (redirect ke `nasabah.riwayat.withdrawal`): `"Pengajuan penarikan saldo berhasil dikirim. Saldo telah dipotong dan menunggu verifikasi transfer."` |
+
+### 4.12 Berita Sampah Indonesia (Nasabah — PBI-19)
+
+| Aspek | Detail |
+| :--- | :--- |
+| **1. Nama route, URL, metode** | `nasabah.berita.index` — `GET /nasabah/berita` (`CustomerNewsController@index`, view `portal/news/index.blade.php`) |
+| **2. Judul halaman & menu** | `<title>`: `Berita Sampah Indonesia — SetorKu` \| Layout: `layouts.ui-nasabah` \| Menu atas: **Berita** |
+| **3. Data/ringkasan yang tampil** | Daftar kartu berita pengelolaan sampah & lingkungan di Indonesia (*read-only* otomatis dari feed RSS pihak ketiga melalui `NewsFeedService::refreshIfStale()`), paginasi 9 item per halaman, gambar opsional `loading="lazy"`, sumber, tanggal dalam `WIB`, serta catatan sumber di bawah halaman. |
+| **4. Tabel, pencarian, filter, urutan, pagination** | Grid kartu paginasi 9 per halaman (`orderByDesc('published_at')`). |
+| **5. Tombol/tautan aksi & peran** | Khusus `nasabah`: tautan judul artikel & tombol **Baca di sumber** (`target="_blank" rel="noopener noreferrer"`). |
+| **6. Field formulir & validasi** | Tidak ada formulir. |
+| **7. Status/badge & format kode** | Sumber berita & waktu publikasi `WIB`. |
+| **8. Pesan kosong, error, sukses** | Empty state: `"Belum ada berita. Berita akan dimuat otomatis, coba lagi beberapa saat."` |
+
 ---
 
 ## Lampiran A — Daftar Menu Navigasi per Peran
@@ -718,21 +744,24 @@ Tidak memiliki menu sidebar. Navigasi hanya berupa tautan antar halaman autentik
 10. **Dampak** (`bi-bar-chart-line`) → `admin.dampak.index` (`/admin/dampak`, aktif pada `admin.dampak.*`)
 - **Keluar** (`bi-box-arrow-left`) → `logout` (`POST /logout`)
 
-### A.3 Petugas (`role:petugas` — 6 Menu + Keluar)
+### A.3 Petugas (`role:petugas` — 7 Menu + Keluar)
 1. **Dashboard** (`bi-house-door`) → `petugas.dashboard` (`/petugas/dashboard`)
-2. **Tugas Penjemputan** (`bi-truck`) → `petugas.penjemputan.index` (`/petugas/penjemputan`, aktif pada `petugas.penjemputan.*`)
+2. **Tugas Penjemputan** (`bi-truck`) → `petugas.penjemputan.index` (`/petugas/penjemputan`, aktif pada `petugas.penjemputan.*`, `petugas.rute.*`)
 3. **Data Nasabah** (`bi-people`) → `petugas.nasabah.index` (`/petugas/nasabah`, aktif pada `petugas.nasabah.*`)
 4. **Jenis & Harga Sampah** (`bi-tags`) → `petugas.jenis-sampah.index` (`/petugas/jenis-sampah`, aktif pada `petugas.jenis-sampah.*`)
 5. **Setoran Sampah** (`bi-arrow-down-circle`) → `petugas.setoran.index` (`/petugas/setoran`, aktif pada `petugas.setoran.*`)
-6. **Penarikan Saldo** (`bi-arrow-up-circle`) → `petugas.penarikan.index` (`/petugas/penarikan`, aktif pada `petugas.penarikan.*`)
+6. **Penarikan Saldo** (`bi-arrow-up-circle`) → `petugas.penarikan.index` (`/petugas/penarikan`, aktif saat bukan filter `?status=menunggu`)
+7. **Pengajuan Penarikan** (`bi-hourglass-split`) → `petugas.penarikan.index?status=menunggu` (`/petugas/penarikan?status=menunggu`, disertai lencana jumlah `menunggu`)
 - **Keluar** (`bi-box-arrow-left`) → `logout` (`POST /logout`)
 
-### A.4 Nasabah (`role:nasabah` — 5 Menu + Keluar)
+### A.4 Nasabah (`role:nasabah` — 7 Menu + Keluar)
 1. **Dashboard** (`bi-house-door`) → `nasabah.dashboard` (`/nasabah/dashboard`)
 2. **Penjemputan Sampah** (`bi-truck`) → `nasabah.penjemputan.index` (`/nasabah/penjemputan`, aktif pada `nasabah.penjemputan.*`)
 3. **Riwayat Transaksi** (`bi-clock-history`) → `nasabah.riwayat.index` (`/nasabah/riwayat`, aktif pada `nasabah.riwayat.*`)
-4. **Kartu Saya** (`bi-qr-code`) → `nasabah.kartu.show` (`/nasabah/kartu`, aktif pada `nasabah.kartu.*`)
-5. **Profil Saya** (`bi-person-gear`) → `nasabah.profil.edit` (`/nasabah/profil`, aktif pada `nasabah.profil.*`)
+4. **Tarik Saldo** (`bi-cash-coin`) → `nasabah.penarikan.create` (`/nasabah/penarikan/ajukan`, aktif pada `nasabah.penarikan.*`)
+5. **Berita** (`bi-newspaper`) → `nasabah.berita.index` (`/nasabah/berita`, aktif pada `nasabah.berita.*`)
+6. **Kartu Saya** (`bi-qr-code`) → `nasabah.kartu.show` (`/nasabah/kartu`, aktif pada `nasabah.kartu.*`)
+7. **Profil Saya** (`bi-person-gear`) → `nasabah.profil.edit` (`/nasabah/profil`, aktif pada `nasabah.profil.*`)
 - **Keluar** (`bi-box-arrow-left`) → `logout` (`POST /logout`)
 
 ---
@@ -748,10 +777,13 @@ Tidak memiliki menu sidebar. Navigasi hanya berupa tautan antar halaman autentik
 3. **Tanpa Hapus Permanen (*No Hard Delete*) & Pemutusan Sesi Otomatis**:
    - Nasabah, Petugas, dan Jenis Sampah hanya dapat dinonaktifkan (`Nonaktif`) atau diaktifkan kembali (`Aktif`) oleh Admin dengan dialog konfirmasi bahwa data historis tidak dihapus.
    - Konfirmasi nonaktifkan petugas menyebutkan sesi aktif akan di-logout otomatis (`EnsureAccountIsActive`), dan akun nonaktif/jenis sampah nonaktif tidak muncul pada dropdown transaksi maupun penjadwalan baru.
-4. **Pemisahan Wewenang Transaksi & Penjemputan**:
-   - **Admin** mengelola master data, menjadwalkan/menolak/mengubah jadwal penjemputan, mengoptimasi rute, serta melihat riwayat transaksi, laporan bulanan, dan dampak — tetapi **tidak** mencatat setoran, penarikan, maupun menyelesaikan penjemputan lapangan (tertulis eksplisit di detail penjemputan Admin).
-   - **Petugas** mencatat setoran, penarikan, menambah nasabah baru, melihat jenis sampah aktif, dan menyelesaikan tugas penjemputan miliknya sendiri (1–10 baris jenis sampah aktif tanpa duplikat dalam satu transaksi atomik) — tetapi **tidak** mengubah/menonaktifkan nasabah atau jenis sampah dan tidak menghitung/menyimpan urutan rute.
-   - **Nasabah** hanya mengakses data miliknya sendiri, mengajukan penjemputan (koordinat wajib berada di wilayah Indonesia: latitude `-11..6`, longitude `95..141`, tanggal tidak boleh lampau), melihat bukti & kartu QR, serta memperbarui profil diri (tanpa bisa mengubah email, kode, peran, atau saldo).
+4. **Pemisahan Wewenang Transaksi, Penarikan Online & Penjemputan**:
+   - **Admin** mengelola master data, menjadwalkan/menolak/mengubah jadwal penjemputan, mengoptimasi rute, memverifikasi & memproses pengajuan penarikan online (`Berhasil`/`Ditolak`), serta melihat riwayat transaksi, laporan bulanan, dan dampak — tetapi **tidak** mencatat setoran maupun penarikan tunai dan tidak menyelesaikan penjemputan lapangan.
+   - **Petugas** mencatat setoran dan penarikan tunai (`tunai`, langsung `berhasil`), **memverifikasi/memproses pengajuan penarikan online** (saat akun aktif), menambah nasabah baru, melihat jenis sampah aktif, dan menyelesaikan tugas penjemputan miliknya sendiri — tetapi **tidak** mengubah/menonaktifkan nasabah atau jenis sampah dan tidak menghitung/menyimpan urutan rute.
+   - **Nasabah** mengakses data miliknya sendiri, mengajukan penarikan online (min `Rp 10.000`, saldo dipotong langsung dengan `lockForUpdate`, nomor rekening tersamar di daftar/riwayat, nama penerima terisi otomatis dari nama nasabah di server), membaca berita sampah Indonesia (`/nasabah/berita`), mengajukan penjemputan, melihat bukti & kartu QR, serta memperbarui profil diri.
+5. **Privasi Nomor Rekening/HP & Akuntansi Penarikan Online**:
+   - Nomor rekening/HP penarikan online **hanya tampil utuh** pada halaman detail Admin/Petugas aktif selama status masih `Menunggu`, dan disamarkan di daftar, riwayat nasabah, serta bukti setelah diproses.
+   - Rekap bulanan & dashboard menghitung total penarikan berstatus `berhasil` berdasarkan `processed_at`, memisahkan `menunggu` berdasarkan `created_at`, dan mengecualikan `ditolak` (dengan pengembalian saldo tunggal).
 5. **Alur Status Penjemputan Ketat**:
    - Transisi satu arah: `Menunggu` → `Ditolak` (wajib mengisi alasan penolakan) atau `Menunggu` → `Terjadwal` (wajib memilih tanggal `>= hari ini` dan petugas aktif) → `Selesai` (ketika petugas menyimpan hasil timbangan menjadi setoran `STR-xxxx`). Perubahan tanggal/petugas saat `Terjadwal` me-reset `route_sequence`.
 6. **Transparansi Metodologi Optimasi Rute & Dampak**:
@@ -797,5 +829,5 @@ Berdasarkan pemeriksaan menyeluruh terhadap `routes/web.php`, Controller, dan Vi
 | **1. Publik (`guest`)** | **2** | `Login` (`/login`) dan `Lengkapi Pendaftaran` (`/daftar/lengkapi`), ditambah endpoint pengalihan OAuth Google (`/auth/google`, `/auth/google/callback`) & redirect `/` |
 | **2. Admin (`role:admin`)** | **23** | Dashboard (1), Nasabah + Kartu QR (5), Kelola Petugas (4), Jenis Sampah (4), Setoran (2), Penarikan (2), Penjemputan (2), Rute Penjemputan (1), Laporan Bulanan (1), Dampak (1) |
 | **3. Petugas (`role:petugas`)** | **15** | Dashboard (1), Tugas Penjemputan & Peta Rute (3), Nasabah + Kartu QR (4), Jenis Sampah Aktif (1), Setoran (3), Penarikan (3) |
-| **4. Nasabah (`role:nasabah`)** | **10** | Dashboard/Portal (1), Penjemputan (3), Riwayat & Bukti Transaksi (3), Kartu Saya (1), Lihat Profil (1), Ubah Profil (1) |
-| **Total Halaman UI** | **50** | Dirender dari 40 file view Blade aktif (seluruhnya telah memakai `layouts.ui-guest`, `layouts.ui-staff`, atau `layouts.ui-nasabah` setelah Batch 5 selesai; 0 view aktif tersisa pada `layouts.app`) + 5 partial pendamping |
+| **4. Nasabah (`role:nasabah`)** | **12** | Dashboard/Portal (1), Penjemputan (3), Riwayat & Bukti Transaksi (3), Tarik Saldo Online (1), Berita Sampah Indonesia (1), Kartu Saya (1), Lihat Profil (1), Ubah Profil (1) |
+| **Total Halaman UI** | **52** | Dirender dari 42 file view Blade aktif (seluruhnya telah memakai `layouts.ui-guest`, `layouts.ui-staff`, atau `layouts.ui-nasabah`; 0 view aktif tersisa pada `layouts.app`) + partial pendamping |

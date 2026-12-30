@@ -80,6 +80,15 @@ Jika deploy menggunakan **New + → Blueprint** (`render.yaml`), variabel dengan
 | `BANK_SAMPAH_LAT` | `-7.7970680` | Opsional | Otomatis | Latitude titik awal & akhir rute |
 | `BANK_SAMPAH_LNG` | `110.3705290` | Opsional | Otomatis | Longitude titik awal & akhir rute |
 
+### F. Berita Sampah Indonesia & Penarikan Online (PBI-19 & PBI-20)
+
+| Key | Contoh / Nilai yang Diisi | Wajib | Sumber di `render.yaml` | Keterangan |
+| :--- | :--- | :---: | :--- | :--- |
+| `BERITA_AKTIF` | `true` | Opsional | Otomatis | Mengaktifkan agregasi otomatis feed RSS berita sampah |
+| `BERITA_INTERVAL_MENIT` | `15` | Opsional | Otomatis | Interval sinkronisasi saat halaman berita/dashboard diakses |
+| `BERITA_INTERVAL_JAM` | `6` | Opsional | Otomatis | Interval cadangan bila `BERITA_INTERVAL_MENIT=0` |
+| `MIN_ONLINE_WITHDRAWAL` | `10000` | Opsional | Otomatis | Batas minimum penarikan saldo online nasabah (Rp) |
+
 > **Catatan `PORT`:** Render otomatis menyuntikkan environment variable `PORT` (umumnya `10000`). Tidak perlu diisi manual; `docker/entrypoint.sh` otomatis menyesuaikan `Listen` dan `<VirtualHost>` Apache ke nilai `${PORT}`.
 
 ---
@@ -136,7 +145,7 @@ Paket **Render Free** tidak menyediakan akses shell interaktif, sehingga seluruh
 **Checklist eksekusi otomatis di Render:**
 - [ ] Pastikan seluruh variabel database TiDB (`DB_HOST`, `DB_PORT=4000`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `DB_SSL_CA=/etc/ssl/certs/ca-certificates.crt`) dan `SEED_ADMIN_EMAIL` sudah terisi **sebelum** deploy pertama dijalankan.
 - [ ] Pantau tab **Logs** di dashboard Render sampai muncul log berurutan:
-  - `==> [SetorKu] Menjalankan migrasi database...` (seluruh 14 migrasi berstatus `DONE` / `Nothing to migrate`)
+  - `==> [SetorKu] Menjalankan migrasi database...` (seluruh 16 migrasi berstatus `DONE` / `Nothing to migrate`)
   - `==> [SetorKu] Menjalankan database seeder...` (`Admin production disiapkan: <email>` dan `Selesai inisialisasi master data production`)
   - `==> [SetorKu] Memulai web server Apache pada port ...`
 - [ ] Jika `SEED_ADMIN_EMAIL` baru diisi atau diubah setelah deploy pertama, simpan perubahan env di Render lalu klik **Manual Deploy → Deploy latest commit** (container akan start ulang dan menjalankan `db:seed --force` secara idempoten).
@@ -162,7 +171,7 @@ php artisan migrate:status
 - [ ] **Master Data Awal**: Buka menu **Jenis & Harga Sampah** di Admin → pastikan 5 jenis sampah awal tersedia.
 - [ ] **Alur Petugas & Nasabah**:
   - Tambahkan 1 akun Petugas melalui **Kelola Petugas** menggunakan email Google petugas, lalu uji login Google Petugas.
-  - Uji pendaftaran mandiri Nasabah via **Daftar dengan Google** → lengkapi formulir + peta → masuk `/nasabah/dashboard` (saldo awal `Rp 0`), cek **Profil Saya** & **Ubah Profil** (peta kunci/buka titik), serta cek **Kartu Saya** (QR Code).
+  - Uji pendaftaran mandiri Nasabah via **Daftar dengan Google** → lengkapi formulir + peta → masuk `/nasabah/dashboard` (saldo awal `Rp 0`), cek **Profil Saya** & **Ubah Profil** (peta kunci/buka titik), cek **Kartu Saya** (QR Code), cek **Berita** (`/nasabah/berita`), serta uji alur **Tarik Saldo** (`/nasabah/penarikan/ajukan`) dan pemrosesan **Berhasil / Tolak** di Admin/Petugas.
 - [ ] **Log Bersih**: Cek tab **Logs** di dashboard Render → tidak ada exception fatal (`PDOException`, `MissingAppKeyException`, atau `Permission denied`).
 - [ ] **Aset Hero, Peta OSM, & Geocoding**:
   - Panel hero halaman login memakai `public/images/bank-sampah.jpg` jika tersedia, atau otomatis fallback ke foto Unsplash. Jika ingin mandiri tanpa bergantung CDN Unsplash, tempatkan gambar lokal di `public/images/bank-sampah.jpg`.

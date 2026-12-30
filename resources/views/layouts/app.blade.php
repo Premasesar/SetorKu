@@ -160,6 +160,11 @@
                             </a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('nasabah.berita.*') ? 'active' : '' }}" href="{{ route('nasabah.berita.index') }}">
+                                <i class="bi bi-newspaper"></i> {{ __('app.nav.news') }}
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('nasabah.kartu.*') ? 'active' : '' }}" href="{{ route('nasabah.kartu.show') }}">
                                 <i class="bi bi-qr-code"></i> {{ __('app.nav.my_card') }}
                             </a>
