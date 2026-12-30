@@ -18,11 +18,14 @@
         <a href="{{ route('petugas.penarikan.create') }}" class="btn btn-warning">
             <i class="bi bi-arrow-up-circle"></i> {{ __('app.dashboard.record_withdrawal') }}
         </a>
+        <a href="{{ route('petugas.penarikan.index', ['status' => \App\Models\Withdrawal::STATUS_MENUNGGU]) }}" class="btn btn-outline-primary">
+            <i class="bi bi-hourglass-split"></i> {{ __('app.dashboard.pending_withdrawals_menu') }} ({{ $stats['pending_online_withdrawals_count'] ?? 0 }})
+        </a>
     </x-slot:actions>
 </x-page-hero>
 
 <div class="row g-3 mb-4">
-    <div class="col-md-4">
+    <div class="col-md-3">
         <x-stat-card
             :label="__('app.dashboard.today_tasks')"
             :value="$stats['today_pickups']->count()"
@@ -30,7 +33,7 @@
             icon="bi-truck"
         />
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
         <x-stat-card
             :label="__('app.dashboard.deposits_recorded_today')"
             :value="$stats['today_deposits_count']"
@@ -39,7 +42,7 @@
             icon="bi-arrow-down-circle"
         />
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
         <x-stat-card
             :label="__('app.dashboard.withdrawals_recorded_today')"
             :value="$stats['today_withdrawals_count']"
@@ -48,7 +51,30 @@
             icon="bi-arrow-up-circle"
         />
     </div>
+    <div class="col-md-3">
+        <x-stat-card
+            :label="__('app.dashboard.pending_withdrawals_label')"
+            :value="$stats['pending_online_withdrawals_count'] ?? 0"
+            :hint="__('app.dashboard.amount_prefix') . ': ' . format_rupiah($stats['pending_online_withdrawals_amount'] ?? 0, 2)"
+            variant="amber"
+            icon="bi-hourglass-split"
+        />
+    </div>
 </div>
+
+@if(($stats['pending_online_withdrawals_count'] ?? 0) > 0)
+    <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <i class="bi bi-hourglass-split me-1"></i>
+            <strong>{{ __('app.dashboard.pending_withdrawals_label') }}:</strong>
+            {{ __('app.withdrawals.admin_pending_banner', ['count' => $stats['pending_online_withdrawals_count']]) }}
+            ({{ format_rupiah($stats['pending_online_withdrawals_amount'] ?? 0, 2) }})
+        </div>
+        <a href="{{ route('petugas.penarikan.index', ['status' => \App\Models\Withdrawal::STATUS_MENUNGGU]) }}" class="btn btn-sm btn-warning fw-semibold">
+            <i class="bi bi-arrow-right-circle me-1"></i>{{ __('app.dashboard.review_pending') }}
+        </a>
+    </div>
+@endif
 
 <div class="card shadow-sm">
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">

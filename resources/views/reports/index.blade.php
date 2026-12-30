@@ -147,8 +147,17 @@
                             <th>{{ __('app.reports.withdrawal_total_amount') }}</th>
                             <td class="text-end fw-bold text-danger">Rp {{ number_format($report['withdrawal_summary']['total_amount'], 2, ',', '.') }}</td>
                         </tr>
+                        <tr>
+                            <th>{{ __('app.reports.withdrawal_pending_count') }}</th>
+                            <td class="text-end fw-semibold text-warning-emphasis">{{ number_format($report['withdrawal_summary']['pending_count'] ?? 0, 0, ',', '.') }}</td>
+                        </tr>
+                        <tr>
+                            <th>{{ __('app.reports.withdrawal_pending_amount') }}</th>
+                            <td class="text-end fw-semibold text-warning-emphasis">Rp {{ number_format($report['withdrawal_summary']['pending_amount'] ?? 0, 2, ',', '.') }}</td>
+                        </tr>
                     </tbody>
                 </table>
+                <small class="text-muted d-block mt-2">{{ __('app.reports.withdrawal_note_processed_at') }}</small>
             </div>
         </div>
     </div>

@@ -55,6 +55,11 @@
                             <i class="bi bi-clock-history"></i>
                             <span>{{ __('app.nav.transactions') }}</span>
                         </a>
+                        <a class="sk-topnav__link {{ request()->routeIs('nasabah.penarikan.*') ? 'active' : '' }}"
+                           href="{{ route('nasabah.penarikan.create') }}">
+                            <i class="bi bi-cash-coin"></i>
+                            <span>{{ __('app.nav.withdraw_balance') }}</span>
+                        </a>
                         <a class="sk-topnav__link {{ request()->routeIs('nasabah.berita.*') ? 'active' : '' }}"
                            href="{{ route('nasabah.berita.index') }}">
                             <i class="bi bi-newspaper"></i>
@@ -141,6 +146,11 @@
                        href="{{ route('nasabah.riwayat.index') }}">
                         <i class="bi bi-clock-history"></i>
                         <span>{{ __('app.nav.transactions') }}</span>
+                    </a>
+                    <a class="sk-topnav__link {{ request()->routeIs('nasabah.penarikan.*') ? 'active' : '' }}"
+                       href="{{ route('nasabah.penarikan.create') }}">
+                        <i class="bi bi-cash-coin"></i>
+                        <span>{{ __('app.nav.withdraw_balance') }}</span>
                     </a>
                     <a class="sk-topnav__link {{ request()->routeIs('nasabah.berita.*') ? 'active' : '' }}"
                        href="{{ route('nasabah.berita.index') }}">

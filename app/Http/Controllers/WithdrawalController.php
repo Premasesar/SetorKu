@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ApproveWithdrawalRequest;
+use App\Http\Requests\RejectWithdrawalRequest;
 use App\Http\Requests\StoreWithdrawalRequest;
 use App\Models\Customer;
 use App\Models\Withdrawal;
@@ -9,10 +11,10 @@ use App\Services\WithdrawalService;
 use Illuminate\Http\Request;
 
 /**
- * Transaksi Penarikan Saldo — PBI-05 / FR-005.
+ * Transaksi Penarikan Saldo — PBI-05 / FR-005 / PBI-20.
  *
- * - Petugas: lihat riwayat, cari nasabah & catat penarikan baru, lihat bukti penarikan.
- * - Admin: hanya melihat riwayat dan bukti penarikan.
+ * - Petugas aktif: catat penarikan tunai, lihat riwayat, lihat detail, & memproses pengajuan penarikan online.
+ * - Admin: melihat riwayat, detail lengkap, & memproses pengajuan penarikan online.
  */
 class WithdrawalController extends Controller
 {
@@ -23,8 +25,13 @@ class WithdrawalController extends Controller
     public function index(Request $request)
     {
         $search = trim((string) $request->query('q', ''));
+        $rawStatus = (string) $request->query('status', '');
+        $status = in_array($rawStatus, Withdrawal::STATUSES, true) ? $rawStatus : '';
 
-        $withdrawals = Withdrawal::with(['customer', 'officer'])
+        $withdrawals = Withdrawal::with(['customer', 'officer', 'requester', 'processor'])
+            ->when($status !== '', function ($query) use ($status) {
+                $query->where('status', $status);
+            })
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->whereHas('customer', function ($cq) use ($search) {
@@ -32,7 +39,9 @@ class WithdrawalController extends Controller
                         if (preg_match('/^NSB-0*(\d+)$/i', $search, $m)) {
                             $cq->orWhere('id', (int) $m[1]);
                         }
-                    });
+                    })
+                        ->orWhere('provider_name', 'like', "%{$search}%")
+                        ->orWhere('transfer_reference', 'like', "%{$search}%");
 
                     if (preg_match('/^TRK-0*(\d+)$/i', $search, $m)) {
                         $q->orWhere('id', (int) $m[1]);
@@ -43,7 +52,9 @@ class WithdrawalController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('withdrawals.index', compact('withdrawals', 'search'));
+        $pendingOnlineCount = Withdrawal::where('status', Withdrawal::STATUS_MENUNGGU)->count();
+
+        return view('withdrawals.index', compact('withdrawals', 'search', 'status', 'pendingOnlineCount'));
     }
 
     public function create(Request $request)
@@ -97,10 +108,46 @@ class WithdrawalController extends Controller
 
     public function show(Request $request, Withdrawal $withdrawal)
     {
-        abort_unless($request->user()?->isAdmin() || $request->user()?->isPetugas(), 403);
+        $user = $request->user();
+        $current = $user?->fresh() ?? $user;
 
-        $withdrawal->load(['customer', 'officer']);
+        abort_unless(
+            $current !== null && ($current->isAdmin() || $current->isPetugas()) && $current->isActiveAccount(),
+            403
+        );
+
+        $withdrawal->load(['customer', 'officer', 'requester', 'processor']);
 
         return view('withdrawals.show', compact('withdrawal'));
+    }
+
+    public function approve(ApproveWithdrawalRequest $request, Withdrawal $withdrawal)
+    {
+        $this->withdrawalService->approveOnlineWithdrawal(
+            withdrawal: $withdrawal,
+            transferReference: $request->validated()['transfer_reference'],
+            processor: $request->user(),
+        );
+
+        $routePrefix = $request->user()->isPetugas() ? 'petugas.penarikan' : 'admin.penarikan';
+
+        return redirect()
+            ->route($routePrefix . '.show', $withdrawal)
+            ->with('success', __('app.withdrawals.flash_approved'));
+    }
+
+    public function reject(RejectWithdrawalRequest $request, Withdrawal $withdrawal)
+    {
+        $this->withdrawalService->rejectOnlineWithdrawal(
+            withdrawal: $withdrawal,
+            reason: $request->validated()['rejection_reason'],
+            processor: $request->user(),
+        );
+
+        $routePrefix = $request->user()->isPetugas() ? 'petugas.penarikan' : 'admin.penarikan';
+
+        return redirect()
+            ->route($routePrefix . '.show', $withdrawal)
+            ->with('success', __('app.withdrawals.flash_rejected'));
     }
 }

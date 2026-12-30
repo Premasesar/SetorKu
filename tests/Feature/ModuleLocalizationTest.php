@@ -434,4 +434,46 @@ class ModuleLocalizationTest extends TestCase
             ->assertSee('--sk-guest-photo:', false)
             ->assertSee('photo-1595278069441-2cf29f8005a4', false);
     }
+
+    public function test_pbi20_online_withdrawal_switches_labels_and_validation_between_en_and_id(): void
+    {
+        $this->actingAs($this->nasabahUser)
+            ->withSession([SetLocale::SESSION_KEY => 'en'])
+            ->get(route('nasabah.penarikan.create'))
+            ->assertOk()
+            ->assertSee('Online Balance Withdrawal')
+            ->assertSee('Withdrawal Request Form')
+            ->assertSee('Submit Withdrawal Request');
+
+        $this->actingAs($this->nasabahUser)
+            ->withSession([SetLocale::SESSION_KEY => 'id'])
+            ->get(route('nasabah.penarikan.create'))
+            ->assertOk()
+            ->assertSee('Tarik Saldo Online')
+            ->assertSee('Formulir Pengajuan Tarik Saldo')
+            ->assertSee('Ajukan Tarik Saldo');
+
+        $this->actingAs($this->nasabahUser)
+            ->withSession([SetLocale::SESSION_KEY => 'en'])
+            ->from(route('nasabah.penarikan.create'))
+            ->post(route('nasabah.penarikan.store'), [
+                'method' => Withdrawal::METHOD_EWALLET,
+                'provider_name' => 'DANA',
+                'account_number' => '628123456789',
+                'amount' => '10000',
+            ])
+            ->assertSessionHasErrors(['account_number' => 'E-wallet phone number must start with 08.']);
+
+        $this->actingAs($this->petugas)
+            ->withSession([SetLocale::SESSION_KEY => 'en'])
+            ->get(route('petugas.dashboard'))
+            ->assertOk()
+            ->assertSee('Pending Withdrawals');
+
+        $this->actingAs($this->admin)
+            ->withSession([SetLocale::SESSION_KEY => 'en'])
+            ->get(route('admin.penarikan.index'))
+            ->assertOk()
+            ->assertSee('All Statuses');
+    }
 }

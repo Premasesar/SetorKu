@@ -62,12 +62,15 @@ class Customer extends Model
     }
 
     /**
-     * Hitung saldo teoritis dari selisih total setoran dikurangi total penarikan.
+     * Hitung saldo teoritis dari selisih total setoran dikurangi penarikan
+     * berstatus 'menunggu' dan 'berhasil' (status 'ditolak' tidak mengurangi saldo).
      */
     public function calculatedBalance(): float
     {
         $totalDeposits = (float) $this->deposits()->sum('total_value');
-        $totalWithdrawals = (float) $this->withdrawals()->sum('amount');
+        $totalWithdrawals = (float) $this->withdrawals()
+            ->whereIn('status', [Withdrawal::STATUS_MENUNGGU, Withdrawal::STATUS_BERHASIL])
+            ->sum('amount');
 
         return round($totalDeposits - $totalWithdrawals, 2);
     }

@@ -91,3 +91,7 @@ services:
         value: "15"
       - key: BERITA_INTERVAL_JAM
         value: "6"
+
+      # Penarikan Saldo Online (PBI-20)
+      - key: MIN_ONLINE_WITHDRAWAL
+        value: "10000"

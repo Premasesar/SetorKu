@@ -51,6 +51,14 @@
             <nav class="sk-sidebar__nav">
                 <ul class="nav flex-column">
                     @auth
+                        @php
+                            $staffPendingWithdrawalsCount = ($currentUser->isAdmin() || $currentUser->isPetugas())
+                                ? \App\Models\Withdrawal::query()
+                                    ->whereIn('method', \App\Models\Withdrawal::ONLINE_METHODS)
+                                    ->where('status', \App\Models\Withdrawal::STATUS_MENUNGGU)
+                                    ->count()
+                                : 0;
+                        @endphp
                         <li class="nav-item">
                             <a class="sk-nav-link {{ request()->routeIs($currentUser->role . '.dashboard') ? 'active' : '' }}"
                                href="{{ route($currentUser->role . '.dashboard') }}">
@@ -93,6 +101,9 @@
                                    href="{{ route('admin.penarikan.index') }}">
                                     <span class="sk-nav-icon"><i class="bi bi-arrow-up-circle"></i></span>
                                     <span>{{ __('app.nav.withdrawals_history') }}</span>
+                                    @if($staffPendingWithdrawalsCount > 0)
+                                        <span class="badge rounded-pill text-bg-warning ms-auto">{{ $staffPendingWithdrawalsCount }}</span>
+                                    @endif
                                 </a>
                             </li>
                             <li class="nav-item">
@@ -155,10 +166,18 @@
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="sk-nav-link {{ request()->routeIs('petugas.penarikan.*') ? 'active' : '' }}"
+                                <a class="sk-nav-link {{ request()->routeIs('petugas.penarikan.*') && request()->query('status') !== \App\Models\Withdrawal::STATUS_MENUNGGU ? 'active' : '' }}"
                                    href="{{ route('petugas.penarikan.index') }}">
                                     <span class="sk-nav-icon"><i class="bi bi-arrow-up-circle"></i></span>
                                     <span>{{ __('app.nav.withdrawals') }}</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="sk-nav-link {{ request()->routeIs('petugas.penarikan.index') && request()->query('status') === \App\Models\Withdrawal::STATUS_MENUNGGU ? 'active' : '' }}"
+                                   href="{{ route('petugas.penarikan.index', ['status' => \App\Models\Withdrawal::STATUS_MENUNGGU]) }}">
+                                    <span class="sk-nav-icon"><i class="bi bi-hourglass-split"></i></span>
+                                    <span>{{ __('app.nav.pending_withdrawals') }}</span>
+                                    <span class="badge rounded-pill {{ $staffPendingWithdrawalsCount > 0 ? 'text-bg-warning' : 'text-bg-secondary' }} ms-auto">{{ $staffPendingWithdrawalsCount }}</span>
                                 </a>
                             </li>
                         @endif

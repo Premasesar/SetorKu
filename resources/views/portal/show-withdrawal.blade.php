@@ -55,8 +55,58 @@
             <dt class="col-sm-5 text-muted">{{ __('app.dashboard.col_customer') }}</dt>
             <dd class="col-sm-7 fw-semibold">{{ $withdrawal->customer?->name }} (<code>{{ $withdrawal->customer?->code }}</code>)</dd>
 
-            <dt class="col-sm-5 text-muted">{{ __('app.deposits.officer_recorder') }}</dt>
-            <dd class="col-sm-7">{{ $withdrawal->officer?->name }}</dd>
+            <dt class="col-sm-5 text-muted">{{ __('app.withdrawals.method_label') }}</dt>
+            <dd class="col-sm-7 fw-semibold">{{ $withdrawal->methodLabel() }}</dd>
+
+            <dt class="col-sm-5 text-muted">{{ __('app.withdrawals.status_label') }}</dt>
+            <dd class="col-sm-7"><x-status-pill :status="$withdrawal->status" /></dd>
+
+            @if($withdrawal->isTunai())
+                <dt class="col-sm-5 text-muted">{{ __('app.deposits.officer_recorder') }}</dt>
+                <dd class="col-sm-7">
+                    {{ $withdrawal->officer?->name ?? '-' }}
+                    @if($withdrawal->officer?->role)
+                        <x-status-pill :status="$withdrawal->officer->role" class="ms-1" />
+                    @endif
+                </dd>
+
+                @if($withdrawal->processed_at)
+                    <dt class="col-sm-5 text-muted">{{ __('app.withdrawals.processed_at') }}</dt>
+                    <dd class="col-sm-7">{{ $withdrawal->processed_at->format('d-m-Y H:i:s') }}</dd>
+                @endif
+            @else
+                <dt class="col-sm-5 text-muted">{{ __('app.withdrawals.provider_name') }}</dt>
+                <dd class="col-sm-7 fw-semibold">{{ $withdrawal->provider_name }}</dd>
+
+                <dt class="col-sm-5 text-muted">{{ __('app.withdrawals.account_number') }}</dt>
+                <dd class="col-sm-7"><code>{{ $withdrawal->maskedAccountNumber() }}</code></dd>
+
+                <dt class="col-sm-5 text-muted">{{ __('app.withdrawals.account_holder') }}</dt>
+                <dd class="col-sm-7">{{ $withdrawal->account_holder }}</dd>
+
+                @if($withdrawal->processor)
+                    <dt class="col-sm-5 text-muted">{{ __('app.withdrawals.processed_by') }}</dt>
+                    <dd class="col-sm-7">
+                        {{ $withdrawal->processor->name }}
+                        <x-status-pill :status="$withdrawal->processor->role" class="ms-1" />
+                    </dd>
+                @endif
+
+                @if($withdrawal->processed_at)
+                    <dt class="col-sm-5 text-muted">{{ __('app.withdrawals.processed_at') }}</dt>
+                    <dd class="col-sm-7">{{ $withdrawal->processed_at->format('d-m-Y H:i:s') }}</dd>
+                @endif
+
+                @if($withdrawal->isBerhasil() && $withdrawal->transfer_reference)
+                    <dt class="col-sm-5 text-muted">{{ __('app.withdrawals.transfer_reference') }}</dt>
+                    <dd class="col-sm-7"><code class="fw-semibold text-success">{{ $withdrawal->transfer_reference }}</code></dd>
+                @endif
+
+                @if($withdrawal->isDitolak() && $withdrawal->rejection_reason)
+                    <dt class="col-sm-5 text-danger fw-semibold">{{ __('app.withdrawals.rejection_reason') }}</dt>
+                    <dd class="col-sm-7 text-danger">{{ $withdrawal->rejection_reason }}</dd>
+                @endif
+            @endif
 
             <div class="col-12"><hr class="my-2"></div>
 
@@ -65,9 +115,14 @@
         </dl>
     </div>
     <div class="card-footer d-flex flex-wrap justify-content-between gap-2 d-print-none py-3">
-        <a href="{{ route('nasabah.riwayat.index') }}" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-1"></i>{{ __('app.portal.transactions_title') }}
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('nasabah.riwayat.index') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>{{ __('app.portal.transactions_title') }}
+            </a>
+            <a href="{{ route('nasabah.penarikan.create') }}" class="btn btn-outline-success">
+                <i class="bi bi-cash-coin me-1"></i>{{ __('app.nav.withdraw_balance') }}
+            </a>
+        </div>
         <button type="button" onclick="window.print()" class="btn btn-outline-primary">
             <i class="bi bi-printer me-1"></i>{{ __('app.deposits.print_receipt') }}
         </button>
